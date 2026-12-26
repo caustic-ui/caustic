@@ -130,7 +130,7 @@ export const fixture: Fixture = defineFixture({
   examples: {
     'proposal-proposal-and-clarification': () => (
       <div className="grid gap-16">
-        <Proposal />
+        <Proposal lead="Proposal" />
         <ChoiceGroup
           layout="answer"
           question="Should saved cards show the expiry date?"

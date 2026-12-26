@@ -91,4 +91,49 @@ export const scenarios = [
       { slot: 'link', attr: { 'aria-expanded': 'true' } },
     ],
   },
+  {
+    name: 'itemProps land on the item, not on its link',
+    props: {
+      itemProps: {
+        'aria-posinset': 41,
+        'aria-setsize': 500,
+        'data-index': 40,
+        'data-slot': 'mine',
+        className: 'scroll-mt-8',
+      },
+    },
+    steps: [],
+    expect: [
+      {
+        slot: 'item',
+        attr: {
+          'aria-posinset': '41',
+          'aria-setsize': '500',
+          'data-index': '40',
+          class: 'grid grid-cols-[minmax(0,1fr)] scroll-mt-8',
+        },
+      },
+      {
+        slot: 'link',
+        attr: { 'aria-posinset': null, 'aria-setsize': null, 'data-index': null },
+      },
+    ],
+  },
+  {
+    name: 'itemProps of a sub-item land on its item, not on its link',
+    props: {
+      subItemProps: { 'aria-posinset': 7, 'aria-setsize': 90, 'data-index': 6 },
+    },
+    steps: [],
+    expect: [
+      {
+        slot: 'sub-item',
+        attr: { 'aria-posinset': '7', 'aria-setsize': '90', 'data-index': '6' },
+      },
+      {
+        slot: 'sub-link',
+        attr: { 'aria-posinset': null, 'aria-setsize': null, 'data-index': null },
+      },
+    ],
+  },
 ] satisfies Scenario[];

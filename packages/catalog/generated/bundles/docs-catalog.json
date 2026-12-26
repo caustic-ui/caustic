@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0-alpha.4",
-  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.4, @caustic-ui/tokens 2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
+  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.5, @caustic-ui/tokens 2.0.0-alpha.5",
   "archetypes": [
     {
       "id": "contextual-product-shell",
@@ -7023,11 +7023,22 @@
           "required": false,
           "description": "Drops the box whatever variant says (the ghost look), for use inside a well or panel that already draws one."
         },
+        "callLabel": {
+          "type": "string",
+          "default": "Tool call",
+          "required": false,
+          "description": "Visually hidden words before a call, naming the kind of row. Default \"Tool call\"."
+        },
+        "failedCallLabel": {
+          "type": "string",
+          "required": false,
+          "description": "Visually hidden words before a failed call. Unset, callLabel and failedLabel in lower case (\"Tool call failed\")."
+        },
         "failedLabel": {
           "type": "string",
           "default": "Failed",
           "required": false,
-          "description": "Visually hidden status word before a failed step or call."
+          "description": "Visually hidden status word before a failed step."
         },
         "gap": {
           "type": "'auto' | 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -7125,11 +7136,22 @@
             "required": false,
             "description": "Drops the box whatever variant says (the ghost look), for use inside a well or panel that already draws one."
           },
+          "callLabel": {
+            "type": "string",
+            "default": "Tool call",
+            "required": false,
+            "description": "Visually hidden words before a call, naming the kind of row. Default \"Tool call\"."
+          },
+          "failedCallLabel": {
+            "type": "string",
+            "required": false,
+            "description": "Visually hidden words before a failed call. Unset, callLabel and failedLabel in lower case (\"Tool call failed\")."
+          },
           "failedLabel": {
             "type": "string",
             "default": "Failed",
             "required": false,
-            "description": "Visually hidden status word before a failed step or call."
+            "description": "Visually hidden status word before a failed step."
           },
           "gap": {
             "type": "'auto' | 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -7387,7 +7409,7 @@
       "a11y": {
         "labelRequired": false,
         "notes": [
-          "A flat list: call rows carry data-depth=\"1\" and follow their step, and a visually hidden \"Tool call\" prefix names the row kind.",
+          "A flat list: call rows carry data-depth=\"1\" and follow their step, and a visually hidden prefix (callLabel, \"Tool call\") names the row kind.",
           "Status is text or a glyph, never colour alone: check for done, the working DotOrb plus the medium label for active, the word \"running\", the help glyph plus the word \"Unassigned\".",
           "The tree is not a live region by itself; the transcript announces progress. aria-busy is set while a step is active.",
           "A collapsible step exposes aria-expanded on its toggle button; pending and skipped are an empty circle or a minus plus a hidden word (pendingLabel, skippedLabel), never colour alone.",
@@ -7519,8 +7541,9 @@
         },
         "lead": {
           "type": "string",
+          "default": "",
           "required": false,
-          "description": "The quiet lead-in before the title, joined to it with a colon. Unset: \"Proposal\" for a proposal, none for the other kinds, so a translated app passes its own word. Pass \"\" for none."
+          "description": "The quiet lead-in before the title, joined to it with a colon. Default: none. A proposal then keeps a hidden \"Proposal: \" for screen readers; a given word replaces it and \"\" drops it."
         },
         "radius": {
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -7580,7 +7603,7 @@
         "title": {
           "type": "ReactNode",
           "required": true,
-          "description": "The request. For a proposal, the plan name (it follows the lead, \"Proposal: name\"). For a review, a count title with AgentRequestCount. On a record, the outcome."
+          "description": "The request. For a proposal, the plan name (it follows the lead, if any). For a review, a count title with AgentRequestCount. On a record, the outcome."
         },
         "tone": {
           "type": "'neutral' | 'success' | 'warning' | 'danger' | 'info'",
@@ -7659,8 +7682,9 @@
           },
           "lead": {
             "type": "string",
+            "default": "",
             "required": false,
-            "description": "The quiet lead-in before the title, joined to it with a colon. Unset: \"Proposal\" for a proposal, none for the other kinds, so a translated app passes its own word. Pass \"\" for none."
+            "description": "The quiet lead-in before the title, joined to it with a colon. Default: none. A proposal then keeps a hidden \"Proposal: \" for screen readers; a given word replaces it and \"\" drops it."
           },
           "onAction": {
             "type": "(id: string) => void",
@@ -7725,7 +7749,7 @@
           "title": {
             "type": "ReactNode",
             "required": true,
-            "description": "The request. For a proposal, the plan name (it follows the lead, \"Proposal: name\"). For a review, a count title with AgentRequestCount. On a record, the outcome."
+            "description": "The request. For a proposal, the plan name (it follows the lead, if any). For a review, a count title with AgentRequestCount. On a record, the outcome."
           },
           "tone": {
             "type": "'neutral' | 'success' | 'warning' | 'danger' | 'info'",
@@ -7977,7 +8001,7 @@
         "labelRequired": false,
         "notes": [
           "proposal and permission are role=\"group\" named by the title; a pending review is role=\"dialog\" with aria-modal false (focus is not trapped, the page is not inert; your code decides what Escape does). The record is a group.",
-          "Provenance is stated in text (\"Proposal\", \"Review\"); the orb and the tile are decorative. The orb stands still while the request waits, so nothing moves.",
+          "Provenance is stated in text (the hidden \"Proposal: \" or your lead, the review title); the orb and the tile are decorative. The orb stands still while the request waits, so nothing moves.",
           "A new request is announced because the transcript is a live region; the component never moves focus on its own.",
           "The decision is stated in text (\"Allowed once\"), not by the tile colour alone. Chip tones carry text (\"AA kept\").",
           "The consequence (how many things change) and the undo path belong in the subtitle of a permission; do not leave it empty for a destructive request."
@@ -7998,7 +8022,7 @@
         {
           "id": "proposal-proposal-and-clarification",
           "title": "Proposal proposal and clarification",
-          "code": "const proposalBody = (\n  <>\n    <AgentRequestProse>\n      I’ll add a list of up to three saved cards above the form, with an “Add card” row.\n    </AgentRequestProse>\n    <AgentRequestSummary>\n      <Chip size=\"sm\">+ 1 component</Chip>\n      <Chip size=\"sm\">4 layers</Chip>\n    </AgentRequestSummary>\n  </>\n);\n\nconst Proposal = (props: Record<string, unknown>) => (\n  <AgentRequest kind=\"proposal\" title=\"Add saved cards\" badge=\"Plan mode\" {...props}>\n    {proposalBody}\n  </AgentRequest>\n);\n\n<div className=\"grid gap-16\">\n  <Proposal />\n  <ChoiceGroup\n    layout=\"answer\"\n    question=\"Should saved cards show the expiry date?\"\n    defaultValue=\"show\"\n  >\n    <ChoiceGroupItem value=\"show\" title=\"Show expiry\" description=\"“Visa •••• 4242, 08/27”\" />\n    <ChoiceGroupItem\n      value=\"hide\"\n      title=\"Hide expiry\"\n      description=\"Shorter rows, details on tap\"\n    />\n  </ChoiceGroup>\n</div>"
+          "code": "const proposalBody = (\n  <>\n    <AgentRequestProse>\n      I’ll add a list of up to three saved cards above the form, with an “Add card” row.\n    </AgentRequestProse>\n    <AgentRequestSummary>\n      <Chip size=\"sm\">+ 1 component</Chip>\n      <Chip size=\"sm\">4 layers</Chip>\n    </AgentRequestSummary>\n  </>\n);\n\nconst Proposal = (props: Record<string, unknown>) => (\n  <AgentRequest kind=\"proposal\" title=\"Add saved cards\" badge=\"Plan mode\" {...props}>\n    {proposalBody}\n  </AgentRequest>\n);\n\n<div className=\"grid gap-16\">\n  <Proposal lead=\"Proposal\" />\n  <ChoiceGroup\n    layout=\"answer\"\n    question=\"Should saved cards show the expiry date?\"\n    defaultValue=\"show\"\n  >\n    <ChoiceGroupItem value=\"show\" title=\"Show expiry\" description=\"“Visa •••• 4242, 08/27”\" />\n    <ChoiceGroupItem\n      value=\"hide\"\n      title=\"Hide expiry\"\n      description=\"Shorter rows, details on tap\"\n    />\n  </ChoiceGroup>\n</div>"
         },
         {
           "id": "review-request-review-request",
@@ -9346,7 +9370,7 @@
           "type": "string",
           "default": "Navigation",
           "required": false,
-          "description": "Accessible title of the mobile navigation Sheet. Default \"Navigation\"."
+          "description": "Title of the mobile navigation Sheet. Default: none shown; the Sheet is named \"Navigation\"."
         },
         "sidebarOpen": {
           "type": "boolean",
@@ -9442,7 +9466,7 @@
             "type": "string",
             "default": "Navigation",
             "required": false,
-            "description": "Accessible title of the mobile navigation Sheet. Default \"Navigation\"."
+            "description": "Title of the mobile navigation Sheet. Default: none shown; the Sheet is named \"Navigation\"."
           },
           "onAsideOpenChange": {
             "type": "(open: boolean) => void",
@@ -9667,6 +9691,12 @@
           }
         },
         "AppShellSidebar": {
+          "closeLabel": {
+            "type": "string",
+            "default": "Close",
+            "required": false,
+            "description": "Accessible name of the close button of the mobile navigation sheet. Default \"Close\"."
+          },
           "label": {
             "type": "string",
             "default": "Primary navigation",
@@ -10902,7 +10932,7 @@
         "labels": {
           "type": "AutoLayoutLabels",
           "required": true,
-          "description": "Every text and accessible name of this part and of the parts it composes: AlignmentPad (pad, padCells), and GridTracks (tracksHeading, addTrack, and the three index functions). The library ships no English defaults. Example values used in the docs: Free, Horizontal, Vertical, Grid; Alignment; Gap; Packed, Space between; Wrap; Padding; All, Axes, Sides; Horizontal padding, Vertical padding; Clip content; Grid tracks; Add column; Track N; Mixed."
+          "description": "Every text and accessible name of this part and of the parts it composes: AlignmentPad (pad, padCells), and GridTracks (tracksHeading, addTrack, and the three index functions). The library ships no English defaults, except the letters T, R, B and L of the four side fields (paddingTopShort, paddingRightShort, paddingBottomShort, paddingLeftShort). Example values used in the docs: Free, Horizontal, Vertical, Grid; Alignment; Gap; Packed, Space between; Wrap; Padding; All, Axes, Sides; Horizontal padding, Vertical padding; Clip content; Grid tracks; Add column; Track N; Mixed."
         },
         "limits": {
           "type": "Partial<Record<AutoLayoutDraftField, AutoLayoutLimit>>",
@@ -11013,7 +11043,7 @@
           "labels": {
             "type": "AutoLayoutLabels",
             "required": true,
-            "description": "Every text and accessible name of this part and of the parts it composes: AlignmentPad (pad, padCells), and GridTracks (tracksHeading, addTrack, and the three index functions). The library ships no English defaults. Example values used in the docs: Free, Horizontal, Vertical, Grid; Alignment; Gap; Packed, Space between; Wrap; Padding; All, Axes, Sides; Horizontal padding, Vertical padding; Clip content; Grid tracks; Add column; Track N; Mixed."
+            "description": "Every text and accessible name of this part and of the parts it composes: AlignmentPad (pad, padCells), and GridTracks (tracksHeading, addTrack, and the three index functions). The library ships no English defaults, except the letters T, R, B and L of the four side fields (paddingTopShort, paddingRightShort, paddingBottomShort, paddingLeftShort). Example values used in the docs: Free, Horizontal, Vertical, Grid; Alignment; Gap; Packed, Space between; Wrap; Padding; All, Axes, Sides; Horizontal padding, Vertical padding; Clip content; Grid tracks; Add column; Track N; Mixed."
           },
           "limits": {
             "type": "Partial<Record<AutoLayoutDraftField, AutoLayoutLimit>>",
@@ -12290,7 +12320,7 @@
       "guidance": [
         "Use layout=\"grouped\" (default) in sidebars and worktree panels; use layout=\"interleaved\" in wide chronological views.",
         "Pass forkFrom and mergedInto on BranchGraphLane so the graph draws connected fork/merge curves when the referenced commit exists in BranchGraphTrunk.",
-        "Localize forkLabel, mergeLabel, and BranchGraphFold label when translating the UI."
+        "Folded, fork and merge rows show an icon with a count or a name: translate their hidden texts with labels, or write forkLabel, mergeLabel and label."
       ],
       "labelRequired": true,
       "import": "import { BranchGraph, BranchGraphTrunk, BranchGraphLane, BranchGraphCommit, BranchGraphFold, BRANCH_GRAPH_LANE_COLORS } from '@caustic-ui/react';",
@@ -12343,6 +12373,11 @@
           "type": "string",
           "required": false,
           "description": "BranchGraphLane / BranchGraphCommit prop. Unique identifier."
+        },
+        "labels": {
+          "type": "Partial<BranchGraphLabels>",
+          "required": false,
+          "description": "Hidden texts for screen readers: folded (count), forkedFrom (trunk, commit) and mergedInto (trunk, commit). Default \"31 commits folded\", \"Forked from main 3c9e1f2\" and \"Merged into main 9f2a1c0\". A row with its own label does not use them."
         },
         "layout": {
           "type": "'grouped' | 'interleaved'",
@@ -12407,6 +12442,11 @@
             "type": "string",
             "required": false,
             "description": "BranchGraphLane / BranchGraphCommit prop. Unique identifier."
+          },
+          "labels": {
+            "type": "Partial<BranchGraphLabels>",
+            "required": false,
+            "description": "Hidden texts for screen readers: folded (count), forkedFrom (trunk, commit) and mergedInto (trunk, commit). Default \"31 commits folded\", \"Forked from main 3c9e1f2\" and \"Merged into main 9f2a1c0\". A row with its own label does not use them."
           },
           "layout": {
             "type": "'grouped' | 'interleaved'",
@@ -12516,7 +12556,7 @@
           "forkLabel": {
             "type": "ReactNode",
             "required": false,
-            "description": "Localized fork row text. Default \"Forked from {trunk} {forkFrom}\"."
+            "description": "Fork row text. Default: a branch icon, the trunk name and forkFrom, with the hidden text of labels.forkedFrom."
           },
           "id": {
             "type": "string",
@@ -12531,7 +12571,7 @@
           "mergeLabel": {
             "type": "ReactNode",
             "required": false,
-            "description": "Localized merge row text. Default \"Merged into {trunk} {mergedInto}\"."
+            "description": "Merge row text. Default: a merge icon, the trunk name and mergedInto, with the hidden text of labels.mergedInto."
           },
           "meta": {
             "type": "ReactNode",
@@ -12628,7 +12668,7 @@
           "label": {
             "type": "ReactNode",
             "required": false,
-            "description": "Custom row label. Default \"{count} commits folded\"."
+            "description": "Custom row label. Default: a fold icon and the count, with the hidden text of labels.folded."
           },
           "loading": {
             "type": "boolean",
@@ -12796,7 +12836,7 @@
         "labelRequired": true,
         "notes": [
           "Grouped layout exposes role=\"tree\" with roving tabindex; interleaved layout exposes role=\"listbox\" with lane names linked via aria-describedby.",
-          "Decorative SVG gutter lines and dots are aria-hidden; state (current, working, fork/merge) is always conveyed in text."
+          "Decorative SVG gutter lines and dots are aria-hidden; folded, fork and merge rows carry a hidden text (labels) beside their icon."
         ]
       },
       "flags": {
@@ -12810,17 +12850,17 @@
         {
           "id": "branch-graph",
           "title": "Branch graph",
-          "code": "function Sample({\n  revealOn,\n  menuGone,\n  parts,\n  ...props\n}: Record<string, unknown> & { parts?: Record<string, unknown> | undefined }) {\n  return (\n    <BranchGraph aria-label=\"Repository branches\" defaultValue=\"a1\" {...props}>\n      <BranchGraphTrunk name=\"main\" end=\"2 commits\">\n        <BranchGraphCommit id=\"9f2a1c0\" title=\"Merge review branch\" hash=\"9f2a1c0\" time=\"47m ago\" />\n        <BranchGraphCommit id=\"3c9e1f2\" title=\"Add settings tab\" hash=\"3c9e1f2\" time=\"1h ago\" />\n      </BranchGraphTrunk>\n      {menuGone === true ? null : (\n        <BranchGraphLane\n          id=\"feat/menu\"\n          name=\"feat/menu\"\n          current\n          revealOn={revealOnOf(revealOn)}\n          forkFrom=\"3c9e1f2\"\n          badges={\n            <Badge size=\"xs\" tone=\"info\">\n              Current\n            </Badge>\n          }\n          end=\"4 commits\"\n          meta=\"worktrees/app-1a2b\"\n        >\n          <BranchGraphCommit id=\"wip\" kind=\"working\" title=\"Uncommitted changes\" end=\"3 files\" />\n          <BranchGraphCommit id=\"a1\" title=\"Add menu\" hash=\"a1b2c3d\" time=\"47m ago\" />\n          <BranchGraphFold count={31} {...parts} />\n        </BranchGraphLane>\n      )}\n      <BranchGraphLane id=\"review\" name=\"review\" forkFrom=\"3c9e1f2\" mergedInto=\"9f2a1c0\" muted />\n    </BranchGraph>\n  );\n}\n\n<Sample />"
+          "code": "function Sample({\n  revealOn,\n  menuGone,\n  written = false,\n  parts,\n  ...props\n}: Record<string, unknown> & {\n  written?: boolean;\n  parts?: Record<string, unknown> | undefined;\n}) {\n  const fork = written ? { forkLabel: 'Forked from main 3c9e1f2' } : {};\n  return (\n    <BranchGraph aria-label=\"Repository branches\" defaultValue=\"a1\" {...props}>\n      <BranchGraphTrunk name=\"main\" end=\"2 commits\">\n        <BranchGraphCommit id=\"9f2a1c0\" title=\"Merge review branch\" hash=\"9f2a1c0\" time=\"47m ago\" />\n        <BranchGraphCommit id=\"3c9e1f2\" title=\"Add settings tab\" hash=\"3c9e1f2\" time=\"1h ago\" />\n      </BranchGraphTrunk>\n      {menuGone === true ? null : (\n        <BranchGraphLane\n          id=\"feat/menu\"\n          name=\"feat/menu\"\n          current\n          revealOn={revealOnOf(revealOn)}\n          forkFrom=\"3c9e1f2\"\n          {...fork}\n          badges={\n            <Badge size=\"xs\" tone=\"info\">\n              Current\n            </Badge>\n          }\n          end=\"4 commits\"\n          meta=\"worktrees/app-1a2b\"\n        >\n          <BranchGraphCommit id=\"wip\" kind=\"working\" title=\"Uncommitted changes\" end=\"3 files\" />\n          <BranchGraphCommit id=\"a1\" title=\"Add menu\" hash=\"a1b2c3d\" time=\"47m ago\" />\n          <BranchGraphFold\n            count={31}\n            {...(written ? { label: '31 commits folded' } : {})}\n            {...parts}\n          />\n        </BranchGraphLane>\n      )}\n      <BranchGraphLane\n        id=\"review\"\n        name=\"review\"\n        forkFrom=\"3c9e1f2\"\n        mergedInto=\"9f2a1c0\"\n        muted\n        {...fork}\n        {...(written ? { mergeLabel: 'Merged into main 9f2a1c0' } : {})}\n      />\n    </BranchGraph>\n  );\n}\n\n<Sample written />"
         },
         {
           "id": "branch-graph-sm",
           "title": "Branch graph sm",
-          "code": "function Sample({\n  revealOn,\n  menuGone,\n  parts,\n  ...props\n}: Record<string, unknown> & { parts?: Record<string, unknown> | undefined }) {\n  return (\n    <BranchGraph aria-label=\"Repository branches\" defaultValue=\"a1\" {...props}>\n      <BranchGraphTrunk name=\"main\" end=\"2 commits\">\n        <BranchGraphCommit id=\"9f2a1c0\" title=\"Merge review branch\" hash=\"9f2a1c0\" time=\"47m ago\" />\n        <BranchGraphCommit id=\"3c9e1f2\" title=\"Add settings tab\" hash=\"3c9e1f2\" time=\"1h ago\" />\n      </BranchGraphTrunk>\n      {menuGone === true ? null : (\n        <BranchGraphLane\n          id=\"feat/menu\"\n          name=\"feat/menu\"\n          current\n          revealOn={revealOnOf(revealOn)}\n          forkFrom=\"3c9e1f2\"\n          badges={\n            <Badge size=\"xs\" tone=\"info\">\n              Current\n            </Badge>\n          }\n          end=\"4 commits\"\n          meta=\"worktrees/app-1a2b\"\n        >\n          <BranchGraphCommit id=\"wip\" kind=\"working\" title=\"Uncommitted changes\" end=\"3 files\" />\n          <BranchGraphCommit id=\"a1\" title=\"Add menu\" hash=\"a1b2c3d\" time=\"47m ago\" />\n          <BranchGraphFold count={31} {...parts} />\n        </BranchGraphLane>\n      )}\n      <BranchGraphLane id=\"review\" name=\"review\" forkFrom=\"3c9e1f2\" mergedInto=\"9f2a1c0\" muted />\n    </BranchGraph>\n  );\n}\n\n<Sample size=\"sm\" />"
+          "code": "function Sample({\n  revealOn,\n  menuGone,\n  written = false,\n  parts,\n  ...props\n}: Record<string, unknown> & {\n  written?: boolean;\n  parts?: Record<string, unknown> | undefined;\n}) {\n  const fork = written ? { forkLabel: 'Forked from main 3c9e1f2' } : {};\n  return (\n    <BranchGraph aria-label=\"Repository branches\" defaultValue=\"a1\" {...props}>\n      <BranchGraphTrunk name=\"main\" end=\"2 commits\">\n        <BranchGraphCommit id=\"9f2a1c0\" title=\"Merge review branch\" hash=\"9f2a1c0\" time=\"47m ago\" />\n        <BranchGraphCommit id=\"3c9e1f2\" title=\"Add settings tab\" hash=\"3c9e1f2\" time=\"1h ago\" />\n      </BranchGraphTrunk>\n      {menuGone === true ? null : (\n        <BranchGraphLane\n          id=\"feat/menu\"\n          name=\"feat/menu\"\n          current\n          revealOn={revealOnOf(revealOn)}\n          forkFrom=\"3c9e1f2\"\n          {...fork}\n          badges={\n            <Badge size=\"xs\" tone=\"info\">\n              Current\n            </Badge>\n          }\n          end=\"4 commits\"\n          meta=\"worktrees/app-1a2b\"\n        >\n          <BranchGraphCommit id=\"wip\" kind=\"working\" title=\"Uncommitted changes\" end=\"3 files\" />\n          <BranchGraphCommit id=\"a1\" title=\"Add menu\" hash=\"a1b2c3d\" time=\"47m ago\" />\n          <BranchGraphFold\n            count={31}\n            {...(written ? { label: '31 commits folded' } : {})}\n            {...parts}\n          />\n        </BranchGraphLane>\n      )}\n      <BranchGraphLane\n        id=\"review\"\n        name=\"review\"\n        forkFrom=\"3c9e1f2\"\n        mergedInto=\"9f2a1c0\"\n        muted\n        {...fork}\n        {...(written ? { mergeLabel: 'Merged into main 9f2a1c0' } : {})}\n      />\n    </BranchGraph>\n  );\n}\n\n<Sample written size=\"sm\" />"
         },
         {
           "id": "branch-graph-interleaved",
           "title": "Branch graph interleaved",
-          "code": "function Sample({\n  revealOn,\n  menuGone,\n  parts,\n  ...props\n}: Record<string, unknown> & { parts?: Record<string, unknown> | undefined }) {\n  return (\n    <BranchGraph aria-label=\"Repository branches\" defaultValue=\"a1\" {...props}>\n      <BranchGraphTrunk name=\"main\" end=\"2 commits\">\n        <BranchGraphCommit id=\"9f2a1c0\" title=\"Merge review branch\" hash=\"9f2a1c0\" time=\"47m ago\" />\n        <BranchGraphCommit id=\"3c9e1f2\" title=\"Add settings tab\" hash=\"3c9e1f2\" time=\"1h ago\" />\n      </BranchGraphTrunk>\n      {menuGone === true ? null : (\n        <BranchGraphLane\n          id=\"feat/menu\"\n          name=\"feat/menu\"\n          current\n          revealOn={revealOnOf(revealOn)}\n          forkFrom=\"3c9e1f2\"\n          badges={\n            <Badge size=\"xs\" tone=\"info\">\n              Current\n            </Badge>\n          }\n          end=\"4 commits\"\n          meta=\"worktrees/app-1a2b\"\n        >\n          <BranchGraphCommit id=\"wip\" kind=\"working\" title=\"Uncommitted changes\" end=\"3 files\" />\n          <BranchGraphCommit id=\"a1\" title=\"Add menu\" hash=\"a1b2c3d\" time=\"47m ago\" />\n          <BranchGraphFold count={31} {...parts} />\n        </BranchGraphLane>\n      )}\n      <BranchGraphLane id=\"review\" name=\"review\" forkFrom=\"3c9e1f2\" mergedInto=\"9f2a1c0\" muted />\n    </BranchGraph>\n  );\n}\n\n<Sample layout=\"interleaved\" />"
+          "code": "function Sample({\n  revealOn,\n  menuGone,\n  written = false,\n  parts,\n  ...props\n}: Record<string, unknown> & {\n  written?: boolean;\n  parts?: Record<string, unknown> | undefined;\n}) {\n  const fork = written ? { forkLabel: 'Forked from main 3c9e1f2' } : {};\n  return (\n    <BranchGraph aria-label=\"Repository branches\" defaultValue=\"a1\" {...props}>\n      <BranchGraphTrunk name=\"main\" end=\"2 commits\">\n        <BranchGraphCommit id=\"9f2a1c0\" title=\"Merge review branch\" hash=\"9f2a1c0\" time=\"47m ago\" />\n        <BranchGraphCommit id=\"3c9e1f2\" title=\"Add settings tab\" hash=\"3c9e1f2\" time=\"1h ago\" />\n      </BranchGraphTrunk>\n      {menuGone === true ? null : (\n        <BranchGraphLane\n          id=\"feat/menu\"\n          name=\"feat/menu\"\n          current\n          revealOn={revealOnOf(revealOn)}\n          forkFrom=\"3c9e1f2\"\n          {...fork}\n          badges={\n            <Badge size=\"xs\" tone=\"info\">\n              Current\n            </Badge>\n          }\n          end=\"4 commits\"\n          meta=\"worktrees/app-1a2b\"\n        >\n          <BranchGraphCommit id=\"wip\" kind=\"working\" title=\"Uncommitted changes\" end=\"3 files\" />\n          <BranchGraphCommit id=\"a1\" title=\"Add menu\" hash=\"a1b2c3d\" time=\"47m ago\" />\n          <BranchGraphFold\n            count={31}\n            {...(written ? { label: '31 commits folded' } : {})}\n            {...parts}\n          />\n        </BranchGraphLane>\n      )}\n      <BranchGraphLane\n        id=\"review\"\n        name=\"review\"\n        forkFrom=\"3c9e1f2\"\n        mergedInto=\"9f2a1c0\"\n        muted\n        {...fork}\n        {...(written ? { mergeLabel: 'Merged into main 9f2a1c0' } : {})}\n      />\n    </BranchGraph>\n  );\n}\n\n<Sample layout=\"interleaved\" />"
         }
       ]
     },
@@ -13882,6 +13922,7 @@
       ],
       "guidance": [
         "Dates and months are ISO strings (YYYY-MM-DD, YYYY-MM); convert Date objects before passing them in.",
+        "Set locale for month names, weekdays and dates, and labels for the other names. The grid is Gregorian and the week starts on Sunday in every locale.",
         "Rests inline with shadow=\"none\" by default; DatePicker passes shadow=\"lg\" when rendering Calendar inside a popup."
       ],
       "labelRequired": false,
@@ -13912,6 +13953,17 @@
           "type": "boolean",
           "required": false,
           "description": "Render in place, without portal or positioning (the calendar is itself the panel, so this only matters inside DatePicker)."
+        },
+        "labels": {
+          "type": "Partial<CalendarLabels>",
+          "required": false,
+          "description": "Texts that are not dates; keys that are left out keep their default. previousMonth, nextMonth, chooseMonthYear, month and year are accessible names with an English default. today, next7Days and thisMonth are the footer presets and have no default: a preset without a text is not shown."
+        },
+        "locale": {
+          "type": "string",
+          "default": "en-US",
+          "required": false,
+          "description": "Language of the month title, month list, weekdays, day names and digits, as a BCP 47 tag (\"ko-KR\"). Default \"en-US\", on the server and in the browser."
         },
         "mode": {
           "type": "'single' | 'range'",
@@ -13958,7 +14010,7 @@
           "type": "boolean | CalendarShortcut[]",
           "default": true,
           "required": false,
-          "description": "true = Today, Next 7 days (today through today + 6), This month (first to last day). false hides the footer."
+          "description": "true (default) = the presets with a text in labels: today, next7Days (today through today + 6), thisMonth (first to last day); single mode has today only. An array of { label, value } replaces them. false hides the footer."
         },
         "size": {
           "type": "'xs' | 'sm' | 'md' | 'lg'",
@@ -14010,6 +14062,17 @@
             "type": "boolean",
             "required": false,
             "description": "Render in place, without portal or positioning (the calendar is itself the panel, so this only matters inside DatePicker)."
+          },
+          "labels": {
+            "type": "Partial<CalendarLabels>",
+            "required": false,
+            "description": "Texts that are not dates; keys that are left out keep their default. previousMonth, nextMonth, chooseMonthYear, month and year are accessible names with an English default. today, next7Days and thisMonth are the footer presets and have no default: a preset without a text is not shown."
+          },
+          "locale": {
+            "type": "string",
+            "default": "en-US",
+            "required": false,
+            "description": "Language of the month title, month list, weekdays, day names and digits, as a BCP 47 tag (\"ko-KR\"). Default \"en-US\", on the server and in the browser."
           },
           "mode": {
             "type": "'single' | 'range'",
@@ -14066,7 +14129,7 @@
             "type": "boolean | CalendarShortcut[]",
             "default": true,
             "required": false,
-            "description": "true = Today, Next 7 days (today through today + 6), This month (first to last day). false hides the footer."
+            "description": "true (default) = the presets with a text in labels: today, next7Days (today through today + 6), thisMonth (first to last day); single mode has today only. An array of { label, value } replaces them. false hides the footer."
           },
           "size": {
             "type": "'xs' | 'sm' | 'md' | 'lg'",
@@ -14280,8 +14343,8 @@
         "labelRequired": false,
         "notes": [
           "role=\"grid\" labelled by the title; one tab stop (roving tabindex) on the selected day, else today, else the first day. Arrow keys move focus; the grid scrolls nothing.",
-          "The title is aria-live=\"polite\" so month changes are announced. It sits in a button that opens the month/year picker (Popover: role=\"dialog\", aria-label “Choose month and year”); the two columns are listboxes with roving tabindex and aria-selected options.",
-          "Each day has an accessible name with the full date (“Thursday, October 8, 2026”) and aria-selected; today also has aria-current=\"date\". The visible number alone is not the name.",
+          "The title is aria-live=\"polite\" so month changes are announced. It sits in a button that opens the month/year picker (Popover: role=\"dialog\", aria-label “Choose month and year”, labels.chooseMonthYear); the two columns are listboxes with roving tabindex and aria-selected options.",
+          "Each day has an accessible name with the full date (“Thursday, October 8, 2026”, in the language of locale) and aria-selected; today also has aria-current=\"date\". The visible number alone is not the name.",
           "Selected endpoints use text-inverse on surface-inverse; in-range days use text-text on fill-selected; the state is also in aria-selected. Today uses a muted fill and aria-current=\"date\".",
           "Inside a DatePicker the panel is role=\"dialog\" with aria-label “Choose dates”; the calendar itself adds no role to its root."
         ]
@@ -14304,6 +14367,16 @@
           "id": "month-year-picker",
           "title": "Month year picker",
           "code": "<Calendar\n  today=\"2026-10-01\"\n  defaultMonth=\"2026-10\"\n  defaultValue={{ from: '2026-10-08', to: '2026-10-14' }}\n  defaultMonthPickerOpen\n/>"
+        },
+        {
+          "id": "presets",
+          "title": "Presets",
+          "code": "<Calendar\n  today=\"2026-10-01\"\n  defaultMonth=\"2026-10\"\n  labels={{ today: 'Today', next7Days: 'Next 7 days', thisMonth: 'This month' }}\n/>"
+        },
+        {
+          "id": "locale",
+          "title": "Locale",
+          "code": "<Calendar\n  today=\"2026-10-01\"\n  defaultMonth=\"2026-10\"\n  locale=\"de-DE\"\n  labels={{\n    previousMonth: 'Voriger Monat',\n    nextMonth: 'Nächster Monat',\n    chooseMonthYear: 'Monat und Jahr wählen',\n    month: 'Monat',\n    year: 'Jahr',\n    today: 'Heute',\n    next7Days: 'Nächste 7 Tage',\n  }}\n/>"
         }
       ]
     },
@@ -15126,6 +15199,11 @@
           "required": false,
           "description": "Accessible name of the list."
         },
+        "labels": {
+          "type": "Partial<ChangeDetailLabels>",
+          "required": false,
+          "description": "ChangeDetail prop (reaches every item). mod, add and del are the tag texts, short words of three or four letters; unset, a tag shows a pencil, a plus or a minus. change builds the accessible name of a row from kind, path, from and to; unset, an English sentence."
+        },
         "radius": {
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
           "default": "none",
@@ -15170,6 +15248,11 @@
             "type": "string",
             "required": false,
             "description": "Accessible name of the list."
+          },
+          "labels": {
+            "type": "Partial<ChangeDetailLabels>",
+            "required": false,
+            "description": "ChangeDetail prop (reaches every item). mod, add and del are the tag texts, short words of three or four letters; unset, a tag shows a pencil, a plus or a minus. change builds the accessible name of a row from kind, path, from and to; unset, an English sentence."
           },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -15224,7 +15307,7 @@
             "type": "'mod' | 'add' | 'del'",
             "default": "mod",
             "required": false,
-            "description": "Kind of change; selects the tag text and tint.",
+            "description": "Kind of change; selects the tag mark (or its text, see labels of ChangeDetail) and tint.",
             "values": [
               "mod",
               "add",
@@ -15256,7 +15339,7 @@
             "ghost"
           ],
           "default": "soft",
-          "description": "Emphasis of the kind tags, in their kind colour: soft (default), outline (border ring, no fill) or ghost (text only).",
+          "description": "Emphasis of the kind tags, in their kind colour: soft (default), outline (border ring, no fill) or ghost (mark or text only).",
           "owner": "root"
         },
         "radius": {
@@ -15372,7 +15455,7 @@
       "a11y": {
         "labelRequired": false,
         "notes": [
-          "The kind is text (\"MOD\", \"ADD\", \"DEL\"), expanded in the row aria-label (\"Modified\", \"Added\", \"Deleted\"); the tint is redundant.",
+          "The kind is a mark (pencil, plus, minus) or your text, and a word in the row aria-label (\"Modified\", \"Added\", \"Deleted\", or labels.change); the tint is redundant.",
           "del and ins carry the removed / added semantics, so the red and green are not the only signal.",
           "Swatches are decorative; a color value is always written as text next to it."
         ]
@@ -15388,7 +15471,12 @@
         {
           "id": "change-detail",
           "title": "Change detail",
-          "code": "const Changes = ({\n  kind,\n  ...props\n}: Partial<ChangeDetailProps> & Pick<Partial<ChangeDetailItemProps>, 'kind'>) => (\n  <ChangeDetail aria-label=\"Changes in this revision\" {...props}>\n    <ChangeDetailItem\n      {...defined({ kind })}\n      path=\"Pro › fill\"\n      from=\"2B1D14\"\n      fromSwatch=\"#2b1d14\"\n      to=\"accent/solid\"\n      toSwatch=\"var(--cs-color-surface-inverse)\"\n    />\n    <ChangeDetailItem path=\"Cards › radius\" from=\"12\" to=\"20\" />\n    <ChangeDetailItem kind=\"add\" path=\"Pro › Badge\" to=\"Popular\" />\n    <ChangeDetailItem kind=\"del\" path=\"Team › Divider\" from=\"Rectangle 14\" />\n  </ChangeDetail>\n);\n\n<Changes />"
+          "code": "const Changes = ({\n  kind,\n  ...props\n}: Partial<ChangeDetailProps> & Pick<Partial<ChangeDetailItemProps>, 'kind'>) => (\n  <ChangeDetail\n    aria-label=\"Changes in this revision\"\n    labels={{ mod: 'MOD', add: 'ADD', del: 'DEL' }}\n    {...props}\n  >\n    <ChangeDetailItem\n      {...defined({ kind })}\n      path=\"Pro › fill\"\n      from=\"2B1D14\"\n      fromSwatch=\"#2b1d14\"\n      to=\"accent/solid\"\n      toSwatch=\"var(--cs-color-surface-inverse)\"\n    />\n    <ChangeDetailItem path=\"Cards › radius\" from=\"12\" to=\"20\" />\n    <ChangeDetailItem kind=\"add\" path=\"Pro › Badge\" to=\"Popular\" />\n    <ChangeDetailItem kind=\"del\" path=\"Team › Divider\" from=\"Rectangle 14\" />\n  </ChangeDetail>\n);\n\n<Changes />"
+        },
+        {
+          "id": "change-detail-marks",
+          "title": "Change detail marks",
+          "code": "<ChangeDetail aria-label=\"Changes in this revision\">\n  <ChangeDetailItem path=\"Cards › radius\" from=\"12\" to=\"20\" />\n  <ChangeDetailItem kind=\"add\" path=\"Pro › Badge\" to=\"Popular\" />\n  <ChangeDetailItem kind=\"del\" path=\"Team › Divider\" from=\"Rectangle 14\" />\n</ChangeDetail>"
         }
       ]
     },
@@ -15461,6 +15549,11 @@
           "default": false,
           "required": false,
           "description": "Disables all rows."
+        },
+        "labels": {
+          "type": "Partial<ChannelSliderLabels>",
+          "required": false,
+          "description": "Accessible names of the sliders and fields: lightness, chroma, hue, saturation and hex. A key left out keeps its English default."
         },
         "note": {
           "type": "ReactNode",
@@ -15550,6 +15643,11 @@
             "default": false,
             "required": false,
             "description": "Disables all rows."
+          },
+          "labels": {
+            "type": "Partial<ChannelSliderLabels>",
+            "required": false,
+            "description": "Accessible names of the sliders and fields: lightness, chroma, hue, saturation and hex. A key left out keeps its English default."
           },
           "note": {
             "type": "ReactNode",
@@ -15732,7 +15830,7 @@
       "a11y": {
         "labelRequired": true,
         "notes": [
-          "Rows are labelled Lightness, Chroma and Hue (the visible L, C, H are abbreviations).",
+          "Rows are named Lightness, Chroma and Hue unless labels says otherwise (the visible L, C, H are abbreviations).",
           "The readout is a polite live region so value changes are announced once per commit.",
           "Track gradients leave sRGB at high chroma; the browser maps the out-of-gamut part, which is why a numeric field is always present."
         ]
@@ -16417,6 +16515,16 @@
           "id": "chips-and-segmented",
           "title": "Chips and segmented",
           "code": "<>\n  <div className=\"flex flex-wrap items-center gap-8\">\n    <Chip>Soft</Chip>\n    <Chip variant=\"outline\">Outline</Chip>\n    <Chip variant=\"outline\" icon={<Plus />}>\n      Add tag\n    </Chip>\n  </div>\n  <div className=\"flex flex-wrap items-center gap-8\">\n    <Chip tone=\"info\" dot>\n      Review\n    </Chip>\n    <Chip tone=\"success\" icon={<Check />}>\n      Passed\n    </Chip>\n    <Chip tone=\"warning\">Draft</Chip>\n    <Chip tone=\"danger\">Broken ref</Chip>\n    <Chip variant=\"outline\" count=\"14\">\n      Frames\n    </Chip>\n  </div>\n  <div className=\"flex flex-wrap items-center gap-8\">\n    <Chip size=\"xs\">xs</Chip>\n    <Chip>sm</Chip>\n    <Chip variant=\"outline\" defaultPressed>\n      Toggle on\n    </Chip>\n    <Chip variant=\"outline\" defaultPressed={false}>\n      Toggle off\n    </Chip>\n  </div>\n  <div className=\"flex flex-wrap items-start gap-12\">\n    <div className=\"grid gap-8\">\n      <SegmentedControl aria-label=\"Soft\" variant=\"soft\" defaultValue=\"a\">\n        <SegmentedControlItem value=\"a\">Soft</SegmentedControlItem>\n        <SegmentedControlItem value=\"b\">B</SegmentedControlItem>\n      </SegmentedControl>\n      <SegmentedControl aria-label=\"Ghost\" variant=\"ghost\" defaultValue=\"a\">\n        <SegmentedControlItem value=\"a\">Ghost</SegmentedControlItem>\n        <SegmentedControlItem value=\"b\">B</SegmentedControlItem>\n      </SegmentedControl>\n    </div>\n    <SegmentedControl aria-label=\"Library\" orientation=\"vertical\" defaultValue=\"color\">\n      <SegmentedControlItem value=\"color\" icon={<Palette />}>\n        Color\n      </SegmentedControlItem>\n      <SegmentedControlItem value=\"type\" icon={<Type />}>\n        Type\n      </SegmentedControlItem>\n      <SegmentedControlItem value=\"space\" icon={<Ruler />} count=\"14\">\n        Space\n      </SegmentedControlItem>\n    </SegmentedControl>\n  </div>\n</>"
+        },
+        {
+          "id": "category-outline-toggles",
+          "title": "Category outline toggles",
+          "code": "const CATEGORIES = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;\n\n<div className=\"flex flex-wrap gap-8\">\n  {CATEGORIES.map((category) => (\n    <Chip key={category} variant=\"outline\" tone=\"category\" category={category} defaultPressed>\n      {`Plugin ${category}`}\n    </Chip>\n  ))}\n  <Chip variant=\"outline\" tone=\"category\" category=\"hook\" count={12} defaultPressed>\n    With a count\n  </Chip>\n</div>"
+        },
+        {
+          "id": "selected-row",
+          "title": "Selected row",
+          "code": "const noop = () => {};\n\nconst CATEGORIES = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;\n\n<div className=\"grid gap-4\">\n  {['selected', ''].map((state) => (\n    <div key={state} className={`grid gap-8 rounded-sm px-12 py-8 ${state}`}>\n      <span>{state ? 'Chosen layer' : 'Other layer'}</span>\n      <div className=\"flex flex-wrap gap-8\">\n        {CATEGORIES.map((category) => (\n          <Chip key={category} variant=\"outline\" tone=\"category\" category={category}>\n            {`Plugin ${category}`}\n          </Chip>\n        ))}\n      </div>\n      {state ? (\n        <div className=\"flex flex-wrap gap-8\">\n          <Chip variant=\"outline\" tone=\"category\" category=\"hook\" count={12}>\n            With a count\n          </Chip>\n          <Chip\n            variant=\"outline\"\n            tone=\"category\"\n            category=\"hook\"\n            radius=\"sm\"\n            icon={<Paperclip />}\n            onRemove={noop}\n          >\n            Removable\n          </Chip>\n          <Chip variant=\"outline\" tone=\"category\" category=\"hook\" live>\n            Running\n          </Chip>\n          <Chip variant=\"outline\" tone=\"category\" category=\"drive\" defaultPressed={false}>\n            Toggle off\n          </Chip>\n          <Chip variant=\"outline\" tone=\"category\" category=\"drive\" defaultPressed>\n            Toggle on\n          </Chip>\n        </div>\n      ) : null}\n    </div>\n  ))}\n</div>"
         }
       ]
     },
@@ -17509,11 +17617,14 @@
       "jobs": [
         "show-diff"
       ],
-      "intent": "Let a person review code the agent wrote as a unified diff with line numbers and Accept or Reject.",
+      "intent": "Let a person review code the agent wrote as a diff, in one column or side by side, with line numbers and Accept or Reject.",
       "keywords": [
         "patch",
         "changes",
         "unified diff",
+        "split diff",
+        "side by side",
+        "compare versions",
         "pull request",
         "code review",
         "changeset",
@@ -17531,7 +17642,9 @@
         }
       ],
       "guidance": [
-        "Inside a hunk put removed lines before added ones; removed lines carry the old number, others the new one."
+        "Inside a hunk put removed lines before added ones; removed lines carry the old number, others the new one.",
+        "Split suits comparing two versions on a wide page (720px or more): give unchanged lines an oldNumber too. Unified suits a chat, a side panel or a short patch.",
+        "In split, pass CodeDiffLine and CodeDiffComment directly or in fragments: a line inside your own component is not paired and spans both columns."
       ],
       "labelRequired": true,
       "import": "import { CodeDiff, CodeDiffComment, CodeDiffHunk, CodeDiffLine, CodeDiffToken } from '@caustic-ui/react';",
@@ -17577,7 +17690,17 @@
         "labels": {
           "type": "CodeDiffLabels",
           "required": false,
-          "description": "CodeDiff prop. Localizable labels for Accept/Reject buttons and added/removed screen-reader prefixes."
+          "description": "CodeDiff prop. Localizable labels for Accept/Reject buttons, added/removed screen-reader prefixes and, in split, the column headings before and after. Without before and after no heading shows, and screen readers get \"Before\" and \"After\"."
+        },
+        "layout": {
+          "type": "'unified' | 'split'",
+          "default": "unified",
+          "required": false,
+          "description": "unified (default) = one column. split = the old text on the left and the new text on the right, with removed and added lines paired by position. Under 720px of its own width, and in the server render, split draws one column; the layout does not change while focus is inside the lines.",
+          "values": [
+            "unified",
+            "split"
+          ]
         },
         "radius": {
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -17623,9 +17746,8 @@
         },
         "wrap": {
           "type": "boolean",
-          "default": false,
           "required": false,
-          "description": "Wrap long lines anywhere instead of scrolling the diff sideways; the line number and sign stay on the first line. Default false."
+          "description": "Wrap long lines anywhere instead of scrolling the diff sideways; the line number and sign stay on the first line. Default: on while split shows two columns, else off. With wrap off in split, both columns scroll together and a long old line pushes the new text out of view."
         }
       },
       "exportProps": {
@@ -17659,7 +17781,17 @@
           "labels": {
             "type": "CodeDiffLabels",
             "required": false,
-            "description": "CodeDiff prop. Localizable labels for Accept/Reject buttons and added/removed screen-reader prefixes."
+            "description": "CodeDiff prop. Localizable labels for Accept/Reject buttons, added/removed screen-reader prefixes and, in split, the column headings before and after. Without before and after no heading shows, and screen readers get \"Before\" and \"After\"."
+          },
+          "layout": {
+            "type": "'unified' | 'split'",
+            "default": "unified",
+            "required": false,
+            "description": "unified (default) = one column. split = the old text on the left and the new text on the right, with removed and added lines paired by position. Under 720px of its own width, and in the server render, split draws one column; the layout does not change while focus is inside the lines.",
+            "values": [
+              "unified",
+              "split"
+            ]
           },
           "onAccept": {
             "type": "(event: MouseEvent<HTMLButtonElement>) => void",
@@ -17715,9 +17847,8 @@
           },
           "wrap": {
             "type": "boolean",
-            "default": false,
             "required": false,
-            "description": "Wrap long lines anywhere instead of scrolling the diff sideways; the line number and sign stay on the first line. Default false."
+            "description": "Wrap long lines anywhere instead of scrolling the diff sideways; the line number and sign stay on the first line. Default: on while split shows two columns, else off. With wrap off in split, both columns scroll together and a long old line pushes the new text out of view."
           }
         },
         "CodeDiffComment": {
@@ -17803,6 +17934,11 @@
             "type": "number",
             "required": true,
             "description": "Line number (old for removed, new for added and context)."
+          },
+          "oldNumber": {
+            "type": "number",
+            "required": false,
+            "description": "The old line number of an unchanged line. The split layout shows it in the left column, which has no number without it.\nRemoved and added lines do not need it."
           },
           "onComment": {
             "type": "() => void",
@@ -17908,7 +18044,7 @@
           "el": "span",
           "parent": "CodeDiffHunk",
           "required": false,
-          "description": "One unified diff line: number, sign and content."
+          "description": "One diff line: number, sign and content."
         },
         {
           "name": "CodeDiffToken",
@@ -18030,30 +18166,53 @@
           "optional": true
         },
         {
-          "slot": "hunk",
-          "dataSlot": "code-diff-hunk",
+          "slot": "table",
+          "dataSlot": "code-diff-table",
           "el": "span",
           "optional": false
         },
         {
-          "slot": "hunk-header",
-          "dataSlot": "code-diff-hunk-header",
+          "slot": "columns",
+          "dataSlot": "code-diff-columns",
           "el": "span",
-          "parent": "hunk",
+          "parent": "table",
+          "optional": false
+        },
+        {
+          "slot": "column",
+          "dataSlot": "code-diff-column",
+          "el": "span",
+          "parent": "columns",
+          "optional": false
+        },
+        {
+          "slot": "row",
+          "dataSlot": "code-diff-row",
+          "el": "span",
+          "optional": true
+        },
+        {
+          "slot": "comments",
+          "dataSlot": "code-diff-comments",
+          "el": "span",
+          "optional": false
+        },
+        {
+          "slot": "blank",
+          "dataSlot": "code-diff-blank",
+          "el": "span",
           "optional": false
         },
         {
           "slot": "hunk-title",
           "dataSlot": "code-diff-hunk-title",
           "el": "span",
-          "parent": "hunk-header",
           "optional": false
         },
         {
           "slot": "hunk-actions",
           "dataSlot": "code-diff-hunk-actions",
           "el": "span",
-          "parent": "hunk-header",
           "optional": true
         },
         {
@@ -18068,6 +18227,19 @@
           "dataSlot": "code-diff-hunk-accept",
           "el": "any",
           "parent": "hunk-actions",
+          "optional": true
+        },
+        {
+          "slot": "hunk",
+          "dataSlot": "code-diff-hunk",
+          "el": "span",
+          "optional": true
+        },
+        {
+          "slot": "hunk-header",
+          "dataSlot": "code-diff-hunk-header",
+          "el": "span",
+          "parent": "hunk",
           "optional": true
         },
         {
@@ -18125,7 +18297,8 @@
           "Added and removed lines are told apart by the sign column text (+ / −), not by the wash alone; added and removed lines carry a visually hidden \"added\" / \"removed\" prefix (overridable via CodeDiff labels or CodeDiffLine signLabel) for screen readers.",
           "Line numbers and the sign are not selectable (user-select none) so copied code is clean.",
           "Text on the added and removed washes passes 7:1. Syntax colours (syntax-*) and the sign colours (success-text, danger-text, semibold) pass 4.5:1 on both washes.",
-          "The body is a pre; when it scrolls horizontally it has role=\"region\" and the figure label, and it is a tab stop only while no comment button inside can take focus."
+          "The body is a pre; when it scrolls horizontally it has role=\"region\" and the figure label, and it is a tab stop only while no comment button inside can take focus.",
+          "In split the body is a table: a row holds the old line and the new line as two cells, with column headings. The comment button, id and ref of an unchanged line are on the right one only."
         ]
       },
       "flags": {
@@ -18144,9 +18317,24 @@
           "code": "<div className=\"w-[320px]\">\n  <CodeDiff aria-label=\"Changes to parser.ts\" filename=\"parser.ts\" wrap>\n    <CodeDiffLine number={1}>{'const a = 1;'}</CodeDiffLine>\n    <CodeDiffLine kind=\"add\" number={2}>\n      {\n        'const veryLongIdentifierName = someFunction(argumentNumberOne, argumentNumberTwo, argumentNumberThree);'\n      }\n    </CodeDiffLine>\n  </CodeDiff>\n</div>"
         },
         {
+          "id": "split",
+          "title": "Split",
+          "code": "<div className=\"w-[960px]\">\n  <CodeDiff\n    aria-label=\"Changes to parser.ts\"\n    filename=\"parser.ts\"\n    layout=\"split\"\n    labels={{ before: 'Version 3', after: 'Version 4' }}\n  >\n    <CodeDiffHunk header=\"@@ -12,5 +12,4 @@ parse\">\n      <CodeDiffLine oldNumber={12} number={12}>\n        {'export function parse(input: string) {'}\n      </CodeDiffLine>\n      <CodeDiffLine kind=\"remove\" number={13}>\n        {'  const parts = input.split(\",\");'}\n      </CodeDiffLine>\n      <CodeDiffLine kind=\"remove\" number={14}>\n        {'  const trimmed = parts.map((part) => part.trim());'}\n      </CodeDiffLine>\n      <CodeDiffLine kind=\"remove\" number={15}>\n        {'  return trimmed.filter(Boolean);'}\n      </CodeDiffLine>\n      <CodeDiffLine kind=\"add\" number={13}>\n        {'  return tokenize(input, { separator: \",\", trim: true });'}\n      </CodeDiffLine>\n      <CodeDiffLine oldNumber={16} number={14}>\n        {'}'}\n      </CodeDiffLine>\n    </CodeDiffHunk>\n  </CodeDiff>\n</div>"
+        },
+        {
+          "id": "split-comments",
+          "title": "Split comments",
+          "code": "<div className=\"w-[960px]\">\n  <CodeDiff aria-label=\"Changes to parser.ts\" filename=\"parser.ts\" layout=\"split\">\n    <CodeDiffHunk header=\"@@ -12,2 +12,2 @@ parse\">\n      <CodeDiffLine\n        oldNumber={12}\n        number={12}\n        onComment={() => {}}\n        commentLabel=\"Comment on line 12\"\n      >\n        {'export function parse(input: string) {'}\n      </CodeDiffLine>\n      <CodeDiffLine kind=\"remove\" number={13}>\n        {'  return input.split(\",\");'}\n      </CodeDiffLine>\n      <CodeDiffComment author=\"Mina\">This kept empty parts.</CodeDiffComment>\n      <CodeDiffLine kind=\"add\" number={13}>\n        {'  return tokenize(input);'}\n      </CodeDiffLine>\n      <CodeDiffComment author=\"Joon\">Does the tokenizer trim each part?</CodeDiffComment>\n    </CodeDiffHunk>\n  </CodeDiff>\n</div>"
+        },
+        {
+          "id": "split-scroll",
+          "title": "Split scroll",
+          "code": "<div className=\"w-[960px]\">\n  <CodeDiff\n    aria-label=\"Changes to parser.ts\"\n    filename=\"parser.ts\"\n    layout=\"split\"\n    wrap={false}\n  >\n    <CodeDiffHunk header=\"@@ -4,2 +4,2 @@\">\n      <CodeDiffLine oldNumber={4} number={4}>\n        {'const separator = \",\";'}\n      </CodeDiffLine>\n      <CodeDiffLine kind=\"remove\" number={5}>\n        {'const parts = input.split(separator).map((part) => part.trim()).filter(Boolean);'}\n      </CodeDiffLine>\n      <CodeDiffLine kind=\"add\" number={5}>\n        {\n          'const parts = tokenize(input, { separator, trim: true, skipEmpty: true, onError: reportTokenError });'\n        }\n      </CodeDiffLine>\n    </CodeDiffHunk>\n  </CodeDiff>\n</div>"
+        },
+        {
           "id": "realization-review",
           "title": "Realization review",
-          "code": "const lines = (kind?: CodeDiffKind, syntax?: CodeDiffSyntax) => (\n  <>\n    <CodeDiffLine number={12} {...defined({ kind })}>\n      <T {...defined({ syntax })}>export function</T> PricingCard({'{ plan }'}) {'{'}\n    </CodeDiffLine>\n    <CodeDiffLine number={13} kind=\"remove\">\n      {'  '}\n      <T syntax=\"keyword\">return</T> &lt;Card <T syntax=\"property\">radius</T>=\n      <T syntax=\"string\">\"lg\"</T> <T syntax=\"property\">padding</T>=<T syntax=\"string\">\"6\"</T>&gt;\n    </CodeDiffLine>\n    <CodeDiffLine number={14} kind=\"remove\">\n      {'    '}&lt;Price <T syntax=\"property\">size</T>=<T syntax=\"string\">\"md\"</T> /&gt;\n    </CodeDiffLine>\n    <CodeDiffLine number={13} kind=\"add\">\n      {'  '}\n      <T syntax=\"keyword\">return</T> &lt;Card <T syntax=\"property\">radius</T>=\n      <T syntax=\"string\">\"card\"</T> <T syntax=\"property\">padding</T>=<T syntax=\"string\">\"card\"</T>\n      &gt;\n    </CodeDiffLine>\n    <CodeDiffLine number={14} kind=\"add\">\n      {'    '}&lt;Price <T syntax=\"property\">size</T>=<T syntax=\"string\">\"lg\"</T>{' '}\n      <T syntax=\"property\">badge</T>={'{plan.badge}'} /&gt;\n    </CodeDiffLine>\n    <CodeDiffLine number={15} kind=\"add\">\n      {'    '}\n      <T syntax=\"comment\">{'{/* agent: tokens bound, no literals */}'}</T>\n    </CodeDiffLine>\n    <CodeDiffLine number={16}>\n      {'    '}&lt;Features <T syntax=\"property\">items</T>={'{plan.features}'} /&gt;\n    </CodeDiffLine>\n  </>\n);\n\n<CodeDiff aria-label=\"Changes to PricingCard.tsx\" filename=\"PricingCard.tsx\">\n  {lines()}\n</CodeDiff>"
+          "code": "const lines = (kind?: CodeDiffKind, syntax?: CodeDiffSyntax) => (\n  <>\n    <CodeDiffLine oldNumber={12} number={12} {...defined({ kind })}>\n      <T {...defined({ syntax })}>export function</T> PricingCard({'{ plan }'}) {'{'}\n    </CodeDiffLine>\n    <CodeDiffLine number={13} kind=\"remove\">\n      {'  '}\n      <T syntax=\"keyword\">return</T> &lt;Card <T syntax=\"property\">radius</T>=\n      <T syntax=\"string\">\"lg\"</T> <T syntax=\"property\">padding</T>=<T syntax=\"string\">\"6\"</T>&gt;\n    </CodeDiffLine>\n    <CodeDiffLine number={14} kind=\"remove\">\n      {'    '}&lt;Price <T syntax=\"property\">size</T>=<T syntax=\"string\">\"md\"</T> /&gt;\n    </CodeDiffLine>\n    <CodeDiffLine number={13} kind=\"add\">\n      {'  '}\n      <T syntax=\"keyword\">return</T> &lt;Card <T syntax=\"property\">radius</T>=\n      <T syntax=\"string\">\"card\"</T> <T syntax=\"property\">padding</T>=<T syntax=\"string\">\"card\"</T>\n      &gt;\n    </CodeDiffLine>\n    <CodeDiffLine number={14} kind=\"add\">\n      {'    '}&lt;Price <T syntax=\"property\">size</T>=<T syntax=\"string\">\"lg\"</T>{' '}\n      <T syntax=\"property\">badge</T>={'{plan.badge}'} /&gt;\n    </CodeDiffLine>\n    <CodeDiffLine number={15} kind=\"add\">\n      {'    '}\n      <T syntax=\"comment\">{'{/* agent: tokens bound, no literals */}'}</T>\n    </CodeDiffLine>\n    <CodeDiffLine oldNumber={15} number={16}>\n      {'    '}&lt;Features <T syntax=\"property\">items</T>={'{plan.features}'} /&gt;\n    </CodeDiffLine>\n  </>\n);\n\n<CodeDiff aria-label=\"Changes to PricingCard.tsx\" filename=\"PricingCard.tsx\">\n  {lines()}\n</CodeDiff>"
         }
       ]
     },
@@ -19366,6 +19554,12 @@
           "required": true,
           "description": "CSS color of the whole tile (a hex or a token var); set as --tile-bg."
         },
+        "failLabel": {
+          "type": "string",
+          "default": "fails",
+          "required": false,
+          "description": "Hidden word after the ratio of a failing audit. Default \"fails\"."
+        },
         "name": {
           "type": "string",
           "required": true,
@@ -19375,6 +19569,12 @@
           "type": "string",
           "required": false,
           "description": "Text color on the tile; set as --tile-fg. Unset: white or black, whichever contrasts more with a hex color (white for any other CSS color)."
+        },
+        "passLabel": {
+          "type": "string",
+          "default": "passes",
+          "required": false,
+          "description": "Hidden word after the ratio of a passing audit. Default \"passes\"."
         },
         "radius": {
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -19420,6 +19620,12 @@
             "required": true,
             "description": "CSS color of the whole tile (a hex or a token var); set as --tile-bg."
           },
+          "failLabel": {
+            "type": "string",
+            "default": "fails",
+            "required": false,
+            "description": "Hidden word after the ratio of a failing audit. Default \"fails\"."
+          },
           "name": {
             "type": "string",
             "required": true,
@@ -19429,6 +19635,12 @@
             "type": "string",
             "required": false,
             "description": "Text color on the tile; set as --tile-fg. Unset: white or black, whichever contrasts more with a hex color (white for any other CSS color)."
+          },
+          "passLabel": {
+            "type": "string",
+            "default": "passes",
+            "required": false,
+            "description": "Hidden word after the ratio of a passing audit. Default \"passes\"."
           },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -23055,7 +23267,7 @@
         }
       ],
       "guidance": [
-        "Values are ISO date strings; the trigger formats them in English, as in Oct 8 – Oct 14, 2026.",
+        "Values are ISO date strings; the trigger formats them for locale, as in Oct 8 – Oct 14, 2026 for en-US.",
         "In range mode the panel stays open between the start and the end; a shortcut sets both at once."
       ],
       "labelRequired": true,
@@ -23084,7 +23296,7 @@
         "formatRangeLength": {
           "type": "((days: number) => ReactNode) | false",
           "required": false,
-          "description": "Formats the range length shown at the right end of the trigger after a complete range (“7 days”). Receives the day count, both ends included. Default “N days” (“1 day”); false hides it."
+          "description": "Formats the range length shown at the right end of the trigger after a complete range (“7 days”). Receives the day count, both ends included. Default: none, as with false."
         },
         "inline": {
           "type": "boolean",
@@ -23096,6 +23308,17 @@
           "type": "boolean",
           "required": false,
           "description": "Danger trigger edge; also taken from an enclosing Field with an error."
+        },
+        "labels": {
+          "type": "Partial<CalendarLabels>",
+          "required": false,
+          "description": "Texts of the Calendar: its accessible names, and today, next7Days and thisMonth for the footer presets, which have no default text."
+        },
+        "locale": {
+          "type": "string",
+          "default": "en-US",
+          "required": false,
+          "description": "Language of the dates in the trigger and of the Calendar, as a BCP 47 tag (\"ko-KR\"). Default \"en-US\"."
         },
         "mode": {
           "type": "'single' | 'range'",
@@ -23117,11 +23340,15 @@
           "required": false,
           "description": "Controlled panel visibility."
         },
+        "panelLabel": {
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the calendar panel, and hidden text of an empty trigger without a placeholder. Defaults to \"Choose dates\", or \"Choose a date\" in single mode."
+        },
         "placeholder": {
           "type": "ReactNode",
-          "default": "Select a date",
           "required": false,
-          "description": "Shown in the trigger until a value exists."
+          "description": "Shown in the trigger until a value exists. Default: none, the calendar icon alone; screen readers then get panelLabel."
         },
         "radius": {
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full'",
@@ -23152,7 +23379,7 @@
         "shortcuts": {
           "type": "boolean | CalendarShortcut[]",
           "required": false,
-          "description": "Passed to the Calendar footer."
+          "description": "Passed to the Calendar footer: true (default) shows the presets with a text in labels."
         },
         "size": {
           "type": "'sm' | 'md' | 'lg'",
@@ -23207,7 +23434,7 @@
           "formatRangeLength": {
             "type": "((days: number) => ReactNode) | false",
             "required": false,
-            "description": "Formats the range length shown at the right end of the trigger after a complete range (“7 days”). Receives the day count, both ends included. Default “N days” (“1 day”); false hides it."
+            "description": "Formats the range length shown at the right end of the trigger after a complete range (“7 days”). Receives the day count, both ends included. Default: none, as with false."
           },
           "inline": {
             "type": "boolean",
@@ -23219,6 +23446,17 @@
             "type": "boolean",
             "required": false,
             "description": "Danger trigger edge; also taken from an enclosing Field with an error."
+          },
+          "labels": {
+            "type": "Partial<CalendarLabels>",
+            "required": false,
+            "description": "Texts of the Calendar: its accessible names, and today, next7Days and thisMonth for the footer presets, which have no default text."
+          },
+          "locale": {
+            "type": "string",
+            "default": "en-US",
+            "required": false,
+            "description": "Language of the dates in the trigger and of the Calendar, as a BCP 47 tag (\"ko-KR\"). Default \"en-US\"."
           },
           "mode": {
             "type": "'single' | 'range'",
@@ -23250,11 +23488,15 @@
             "required": false,
             "description": "Controlled panel visibility."
           },
+          "panelLabel": {
+            "type": "string",
+            "required": false,
+            "description": "Accessible name of the calendar panel, and hidden text of an empty trigger without a placeholder. Defaults to \"Choose dates\", or \"Choose a date\" in single mode."
+          },
           "placeholder": {
             "type": "ReactNode",
-            "default": "Select a date",
             "required": false,
-            "description": "Shown in the trigger until a value exists."
+            "description": "Shown in the trigger until a value exists. Default: none, the calendar icon alone; screen readers then get panelLabel."
           },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full'",
@@ -23285,7 +23527,7 @@
           "shortcuts": {
             "type": "boolean | CalendarShortcut[]",
             "required": false,
-            "description": "Passed to the Calendar footer."
+            "description": "Passed to the Calendar footer: true (default) shows the presets with a text in labels."
           },
           "size": {
             "type": "'sm' | 'md' | 'lg'",
@@ -23379,7 +23621,7 @@
       "a11y": {
         "labelRequired": true,
         "notes": [
-          "Trigger aria-haspopup=\"dialog\"; the panel is role=\"dialog\" aria-label “Choose dates” (“Choose a date” in single mode) and returns focus to the trigger on close.",
+          "Trigger aria-haspopup=\"dialog\"; the panel is role=\"dialog\" aria-label “Choose dates” (“Choose a date” in single mode; panelLabel) and returns focus to the trigger on close.",
           "Wrap in Field for the visible label. The trigger’s accessible name is label + current value.",
           "The calendar icon is aria-hidden.",
           "Typing a date into the trigger is not supported; a keyboard user uses the calendar grid."
@@ -23400,7 +23642,7 @@
         {
           "id": "range-calendar",
           "title": "Range calendar",
-          "code": "const range = { from: '2026-10-08', to: '2026-10-14' };\n\n<div className=\"grid w-full max-w-300 gap-16\">\n  <Field label=\"Publish window\">\n    <DatePicker inline defaultOpen today=\"2026-10-01\" defaultValue={range} />\n  </Field>\n</div>"
+          "code": "const range = { from: '2026-10-08', to: '2026-10-14' };\n\n<div className=\"grid w-full max-w-300 gap-16\">\n  <Field label=\"Publish window\">\n    <DatePicker\n      inline\n      defaultOpen\n      today=\"2026-10-01\"\n      defaultValue={range}\n      labels={{ today: 'Today', next7Days: 'Next 7 days', thisMonth: 'This month' }}\n      formatRangeLength={(days) => (days === 1 ? '1 day' : `${days} days`)}\n    />\n  </Field>\n</div>"
         }
       ]
     },
@@ -25242,7 +25484,13 @@
           "type": "ReactNode",
           "default": "browse",
           "required": false,
-          "description": "The accent word."
+          "description": "The accent word, which says where to press. Defaults to \"browse\"."
+        },
+        "cancelLabel": {
+          "type": "string",
+          "default": "Cancel upload",
+          "required": false,
+          "description": "Accessible name of the row action while the file uploads. Defaults to \"Cancel upload\"."
         },
         "disabled": {
           "type": "boolean",
@@ -25283,15 +25531,25 @@
         },
         "label": {
           "type": "ReactNode",
-          "default": "Drop files or",
           "required": false,
-          "description": "Text before the accent \"browse\" word."
+          "description": "Text before the accent \"browse\" word. Default: none."
         },
         "multiple": {
           "type": "boolean",
           "default": true,
           "required": false,
           "description": "Allow several files."
+        },
+        "removeLabel": {
+          "type": "string",
+          "default": "Remove",
+          "required": false,
+          "description": "Row action of a finished or failed file: an accessible name, and the text of the button on a failed row. Defaults to \"Remove\"."
+        },
+        "uploadingLabel": {
+          "type": "(name: string) => string",
+          "required": false,
+          "description": "Accessible name of the progress bar of a row: (name) => string. Defaults to \"Uploading <name>\"."
         },
         "uploadLabel": {
           "type": "string",
@@ -25311,7 +25569,13 @@
             "type": "ReactNode",
             "default": "browse",
             "required": false,
-            "description": "The accent word."
+            "description": "The accent word, which says where to press. Defaults to \"browse\"."
+          },
+          "cancelLabel": {
+            "type": "string",
+            "default": "Cancel upload",
+            "required": false,
+            "description": "Accessible name of the row action while the file uploads. Defaults to \"Cancel upload\"."
           },
           "disabled": {
             "type": "boolean",
@@ -25352,9 +25616,8 @@
           },
           "label": {
             "type": "ReactNode",
-            "default": "Drop files or",
             "required": false,
-            "description": "Text before the accent \"browse\" word."
+            "description": "Text before the accent \"browse\" word. Default: none."
           },
           "multiple": {
             "type": "boolean",
@@ -25371,6 +25634,17 @@
             "type": "(id: string) => void",
             "required": false,
             "description": "a row action is pressed; the payload is the row id (cancel while uploading, remove otherwise)"
+          },
+          "removeLabel": {
+            "type": "string",
+            "default": "Remove",
+            "required": false,
+            "description": "Row action of a finished or failed file: an accessible name, and the text of the button on a failed row. Defaults to \"Remove\"."
+          },
+          "uploadingLabel": {
+            "type": "(name: string) => string",
+            "required": false,
+            "description": "Accessible name of the progress bar of a row: (name) => string. Defaults to \"Uploading <name>\"."
           },
           "uploadLabel": {
             "type": "string",
@@ -25540,7 +25814,7 @@
         {
           "id": "file-upload",
           "title": "File upload",
-          "code": "const rows: Record<FileUploadItem['status'], FileUploadItem> = {\n  uploading: {\n    id: 'u1',\n    name: 'hero-photo.avif',\n    status: 'uploading',\n    progress: 64,\n    description: '2.6 of 4.1 MB, 4s left',\n  },\n  done: { id: 'd1', name: 'brand-guidelines.pdf', status: 'done', description: '1.2 MB, Uploaded' },\n  warning: {\n    id: 'w1',\n    name: 'pitch-deck.pdf',\n    status: 'warning',\n    description: 'Uploaded, 2 fonts were replaced.',\n  },\n  error: {\n    id: 'e1',\n    name: 'export-final-final.fig',\n    status: 'error',\n    description: '72 MB is over the 50 MB limit.',\n  },\n};\n\nconst hint = 'PNG, SVG, PDF or Figma file, up to 50 MB';\n\n<div className=\"grid w-full max-w-[calc(var(--cs-size-dialog-md)+var(--spacing-control-xl))] gap-16\">\n  <FileUpload hint={hint} files={[rows.uploading, rows.done, rows.warning, rows.error]} />\n</div>"
+          "code": "const rows: Record<FileUploadItem['status'], FileUploadItem> = {\n  uploading: {\n    id: 'u1',\n    name: 'hero-photo.avif',\n    status: 'uploading',\n    progress: 64,\n    description: '2.6 of 4.1 MB, 4s left',\n  },\n  done: { id: 'd1', name: 'brand-guidelines.pdf', status: 'done', description: '1.2 MB, Uploaded' },\n  warning: {\n    id: 'w1',\n    name: 'pitch-deck.pdf',\n    status: 'warning',\n    description: 'Uploaded, 2 fonts were replaced.',\n  },\n  error: {\n    id: 'e1',\n    name: 'export-final-final.fig',\n    status: 'error',\n    description: '72 MB is over the 50 MB limit.',\n  },\n};\n\nconst hint = 'PNG, SVG, PDF or Figma file, up to 50 MB';\n\n<div className=\"grid w-full max-w-[calc(var(--cs-size-dialog-md)+var(--spacing-control-xl))] gap-16\">\n  <FileUpload\n    label=\"Drop files or\"\n    hint={hint}\n    files={[rows.uploading, rows.done, rows.warning, rows.error]}\n  />\n</div>"
         }
       ]
     },
@@ -26603,7 +26877,7 @@
         "axes": {
           "type": "FontAxis[]",
           "required": true,
-          "description": "Variable axes of the font. label names the axis for assistive tech (\"Weight\", \"Optical size\")."
+          "description": "Variable axes of the font. label is the accessible name of the slider and the field, used as it is (\"Weight\", \"Optical size\")."
         },
         "cssFamily": {
           "type": "string",
@@ -26659,7 +26933,7 @@
           "axes": {
             "type": "FontAxis[]",
             "required": true,
-            "description": "Variable axes of the font. label names the axis for assistive tech (\"Weight\", \"Optical size\")."
+            "description": "Variable axes of the font. label is the accessible name of the slider and the field, used as it is (\"Weight\", \"Optical size\")."
           },
           "cssFamily": {
             "type": "string",
@@ -26806,7 +27080,7 @@
       "a11y": {
         "labelRequired": true,
         "notes": [
-          "Each axis slider has an aria-label (\"Weight axis\") shared with its field.",
+          "Each axis slider is named by the label of its axis (\"Weight\"), as is its field.",
           "The sample is decorative: it repeats text that already exists in the preview; mark it aria-hidden or give it a role=\"img\" label."
         ]
       },
@@ -26866,6 +27140,11 @@
       ],
       "el": "div",
       "props": {
+        "aria-label": {
+          "type": "string",
+          "required": false,
+          "description": "GradientEditorStrip prop. Accessible name of the group of stops; the editor passes labels.stops. Unset, the group has no name."
+        },
         "children": {
           "type": "ReactNode",
           "required": false,
@@ -27002,6 +27281,11 @@
       },
       "exportProps": {
         "GradientEditor": {
+          "aria-label": {
+            "type": "string",
+            "required": false,
+            "description": "GradientEditorStrip prop. Accessible name of the group of stops; the editor passes labels.stops. Unset, the group has no name."
+          },
           "children": {
             "type": "ReactNode",
             "required": false,
@@ -27172,6 +27456,11 @@
           }
         },
         "GradientEditorStrip": {
+          "aria-label": {
+            "type": "string",
+            "required": false,
+            "description": "Accessible name of the group of stops; unset, the group has none (each handle is named by stopLabel)."
+          },
           "disabled": {
             "type": "boolean",
             "default": false,
@@ -27607,7 +27896,7 @@
         {
           "id": "gradient-strip-part",
           "title": "Gradient strip part",
-          "code": "const labels: GradientEditorLabels = {\n  handleStart: 'Gradient start, drag to move',\n  handleEnd: 'Gradient end, drag to set angle and length',\n  handleValueText: (x, y) => `${x} %, ${y} %`,\n  typesGroup: 'Gradient type',\n  types: { linear: 'Linear', radial: 'Radial', angular: 'Angular' },\n  dial: 'Angle',\n  dialValueText: (degrees) => `${degrees} degrees`,\n  angle: 'Angle',\n  rotate: 'Rotate 90°',\n  flip: 'Flip',\n  stops: 'Stops',\n  add: 'Add stop',\n  stop: (n) => `Stop ${n}`,\n  position: 'Position',\n  color: 'Color',\n  remove: 'Remove stop',\n  details: 'Start & end',\n  startX: 'Start X',\n  startY: 'Start Y',\n  endX: 'End X',\n  endY: 'End Y',\n  startXShort: 'X1',\n  startYShort: 'Y1',\n  endXShort: 'X2',\n  endYShort: 'Y2',\n  radiusReadout: (px) => `r ${px}px`,\n  mixed: 'Mixed',\n};\n\n<div className=\"w-392\">\n  <GradientEditor.Strip\n    stopLabel={labels.stop}\n    stops={[\n      { position: 0, color: '#E2763F' },\n      { position: 52, color: '#F4C26B' },\n      { position: 100, color: '#5F4994' },\n    ]}\n    selected={1}\n  />\n</div>"
+          "code": "const labels: GradientEditorLabels = {\n  handleStart: 'Gradient start, drag to move',\n  handleEnd: 'Gradient end, drag to set angle and length',\n  handleValueText: (x, y) => `${x} %, ${y} %`,\n  typesGroup: 'Gradient type',\n  types: { linear: 'Linear', radial: 'Radial', angular: 'Angular' },\n  dial: 'Angle',\n  dialValueText: (degrees) => `${degrees} degrees`,\n  angle: 'Angle',\n  rotate: 'Rotate 90°',\n  flip: 'Flip',\n  stops: 'Stops',\n  add: 'Add stop',\n  stop: (n) => `Stop ${n}`,\n  position: 'Position',\n  color: 'Color',\n  remove: 'Remove stop',\n  details: 'Start & end',\n  startX: 'Start X',\n  startY: 'Start Y',\n  endX: 'End X',\n  endY: 'End Y',\n  startXShort: 'X1',\n  startYShort: 'Y1',\n  endXShort: 'X2',\n  endYShort: 'Y2',\n  radiusReadout: (px) => `r ${px}px`,\n  mixed: 'Mixed',\n};\n\n<div className=\"w-392\">\n  <GradientEditor.Strip\n    aria-label=\"Gradient stops\"\n    stopLabel={labels.stop}\n    stops={[\n      { position: 0, color: '#E2763F' },\n      { position: 52, color: '#F4C26B' },\n      { position: 100, color: '#5F4994' },\n    ]}\n    selected={1}\n  />\n</div>"
         }
       ]
     },
@@ -27648,6 +27937,11 @@
       ],
       "el": "div",
       "props": {
+        "aria-label": {
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the group when there is no heading, or instead of it."
+        },
         "autoLabel": {
           "type": "string",
           "required": true,
@@ -27686,7 +27980,7 @@
         "heading": {
           "type": "ReactNode",
           "required": false,
-          "description": "Optional heading above the list."
+          "description": "Optional heading above the list; it also names the group."
         },
         "removeLabel": {
           "type": "(index: number) => string",
@@ -27723,6 +28017,11 @@
       },
       "exportProps": {
         "GridTracks": {
+          "aria-label": {
+            "type": "string",
+            "required": false,
+            "description": "Accessible name of the group when there is no heading, or instead of it."
+          },
           "autoLabel": {
             "type": "string",
             "required": true,
@@ -27761,7 +28060,7 @@
           "heading": {
             "type": "ReactNode",
             "required": false,
-            "description": "Optional heading above the list."
+            "description": "Optional heading above the list; it also names the group."
           },
           "onTracksChange": {
             "type": "(tracks: TrackList) => void",
@@ -28299,7 +28598,6 @@
         "floating-panel",
         "gradient-editor",
         "grid-tracks",
-        "info-tip",
         "inspector-bindings",
         "list",
         "list-description",
@@ -28341,328 +28639,6 @@
           "id": "inset",
           "title": "Inset",
           "code": "<div className=\"grid w-320 gap-blocks rounded-md bg-surface p-card font-ui text-body text-text\">\n  <div className=\"flex items-center gap-header-items\">\n    <IconButton label=\"Undo\" inset=\"start\">\n      <Undo2 />\n    </IconButton>\n    <span className=\"flex-1 font-medium\">History</span>\n    <IconButton label=\"More\" inset=\"end\">\n      <Ellipsis />\n    </IconButton>\n  </div>\n  <p className=\"text-pretty\">Every change to this file, newest first.</p>\n</div>"
-        }
-      ]
-    },
-    "info-tip": {
-      "id": "info-tip",
-      "name": "InfoTip",
-      "scope": "core",
-      "category": "overlay",
-      "jobs": [],
-      "intent": "A small info button beside a label that opens a short help panel on press.",
-      "keywords": [
-        "info icon",
-        "help tooltip",
-        "hint",
-        "help button",
-        "explain a setting",
-        "what is this",
-        "learn more"
-      ],
-      "pairs": [
-        "settings-list",
-        "section-header",
-        "field"
-      ],
-      "consider": [
-        {
-          "id": "tooltip",
-          "when": "the text only names or labels a control and needs no interaction"
-        },
-        {
-          "id": "popover",
-          "when": "the panel has a title, controls or more than a short note"
-        }
-      ],
-      "guidance": [
-        "Use it for one or two sentences of help next to a label, a SettingsRow info slot or a SectionHeader slot.",
-        "It opens on press, never on hover: a popover is not a tooltip. A hover hint that cannot be pressed is a Tooltip.",
-        "A string child renders as a description; pass nodes for richer content (links are allowed because the panel is a popover)."
-      ],
-      "labelRequired": false,
-      "import": "import { InfoTip } from '@caustic-ui/react';",
-      "exports": [
-        "InfoTip"
-      ],
-      "el": "button",
-      "props": {
-        "align": {
-          "type": "'center' | 'start' | 'end'",
-          "default": "start",
-          "required": false,
-          "description": "Alignment of the panel against the button. Default start.",
-          "values": [
-            "center",
-            "start",
-            "end"
-          ]
-        },
-        "buttonSize": {
-          "type": "'xs' | 'sm' | 'inline'",
-          "default": "xs",
-          "required": false,
-          "description": "Hit target of the info button: xs (28, default), sm (32), or inline (20 visual box with expanded 24 hit target for tight label lines).",
-          "values": [
-            "xs",
-            "sm",
-            "inline"
-          ]
-        },
-        "children": {
-          "type": "ReactNode",
-          "required": true,
-          "description": "The help text. A string renders as a description."
-        },
-        "defaultOpen": {
-          "type": "boolean",
-          "default": true,
-          "required": false,
-          "description": "Initial open state when uncontrolled."
-        },
-        "inline": {
-          "type": "boolean",
-          "default": false,
-          "required": false,
-          "description": "Render the surface in place, open, directly after the anchor; no portal or positioning."
-        },
-        "label": {
-          "type": "string",
-          "required": true,
-          "description": "Accessible name of the info button, for example \"About retention\". Required."
-        },
-        "open": {
-          "type": "boolean",
-          "required": false,
-          "description": "Controlled open state."
-        },
-        "radius": {
-          "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
-          "required": false,
-          "description": "Corner radius of the panel. Default md.",
-          "values": [
-            "none",
-            "xs",
-            "sm",
-            "md",
-            "lg",
-            "xl"
-          ]
-        },
-        "shadow": {
-          "type": "'none' | 'sm' | 'md' | 'lg'",
-          "required": false,
-          "description": "Elevation of the panel. Default md.",
-          "values": [
-            "none",
-            "sm",
-            "md",
-            "lg"
-          ]
-        },
-        "side": {
-          "type": "'top' | 'bottom' | 'left' | 'right'",
-          "default": "top",
-          "required": false,
-          "description": "Side of the button the panel opens on. Default top.",
-          "values": [
-            "top",
-            "bottom",
-            "left",
-            "right"
-          ]
-        },
-        "size": {
-          "type": "'xs' | 'sm' | 'md' | 'lg'",
-          "default": "md",
-          "required": false,
-          "description": "Panel width and inset, and the space between the blocks inside. The space follows the inset. Default md.",
-          "values": [
-            "xs",
-            "sm",
-            "md",
-            "lg"
-          ]
-        },
-        "title": {
-          "type": "ReactNode",
-          "required": false,
-          "description": "Optional heading that names the panel."
-        },
-        "triggerProps": {
-          "type": "InfoTipTriggerProps",
-          "default": {},
-          "required": false,
-          "description": "Extra props forwarded to the trigger button (such as disabled, id, className, or data-*)."
-        }
-      },
-      "exportProps": {
-        "InfoTip": {
-          "align": {
-            "type": "'center' | 'start' | 'end'",
-            "default": "start",
-            "required": false,
-            "description": "Alignment of the panel against the button. Default start.",
-            "values": [
-              "center",
-              "start",
-              "end"
-            ]
-          },
-          "buttonSize": {
-            "type": "'xs' | 'sm' | 'inline'",
-            "default": "xs",
-            "required": false,
-            "description": "Hit target of the info button: xs (28, default), sm (32), or inline (20 visual box with expanded 24 hit target for tight label lines).",
-            "values": [
-              "xs",
-              "sm",
-              "inline"
-            ]
-          },
-          "children": {
-            "type": "ReactNode",
-            "required": true,
-            "description": "The help text. A string renders as a description."
-          },
-          "defaultOpen": {
-            "type": "boolean",
-            "default": true,
-            "required": false,
-            "description": "Initial open state when uncontrolled."
-          },
-          "inline": {
-            "type": "boolean",
-            "default": false,
-            "required": false,
-            "description": "Render the surface in place, open, directly after the anchor; no portal or positioning."
-          },
-          "label": {
-            "type": "string",
-            "required": true,
-            "description": "Accessible name of the info button, for example \"About retention\". Required."
-          },
-          "onOpenChange": {
-            "type": "(open: boolean) => void",
-            "required": false,
-            "description": "the panel opens or closes"
-          },
-          "open": {
-            "type": "boolean",
-            "required": false,
-            "description": "Controlled open state."
-          },
-          "radius": {
-            "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
-            "required": false,
-            "description": "Corner radius of the panel. Default md.",
-            "values": [
-              "none",
-              "xs",
-              "sm",
-              "md",
-              "lg",
-              "xl"
-            ]
-          },
-          "shadow": {
-            "type": "'none' | 'sm' | 'md' | 'lg'",
-            "required": false,
-            "description": "Elevation of the panel. Default md.",
-            "values": [
-              "none",
-              "sm",
-              "md",
-              "lg"
-            ]
-          },
-          "side": {
-            "type": "'top' | 'bottom' | 'left' | 'right'",
-            "default": "top",
-            "required": false,
-            "description": "Side of the button the panel opens on. Default top.",
-            "values": [
-              "top",
-              "bottom",
-              "left",
-              "right"
-            ]
-          },
-          "size": {
-            "type": "'xs' | 'sm' | 'md' | 'lg'",
-            "default": "md",
-            "required": false,
-            "description": "Panel width and inset, and the space between the blocks inside. The space follows the inset. Default md.",
-            "values": [
-              "xs",
-              "sm",
-              "md",
-              "lg"
-            ]
-          },
-          "title": {
-            "type": "ReactNode",
-            "required": false,
-            "description": "Optional heading that names the panel."
-          },
-          "triggerProps": {
-            "type": "InfoTipTriggerProps",
-            "default": {},
-            "required": false,
-            "description": "Extra props forwarded to the trigger button (such as disabled, id, className, or data-*)."
-          }
-        }
-      },
-      "variants": {},
-      "sizes": {
-        "values": [
-          "xs",
-          "sm",
-          "md",
-          "lg"
-        ],
-        "default": "md"
-      },
-      "parts": [],
-      "slots": [
-        {
-          "slot": "root",
-          "dataSlot": "info-tip",
-          "el": "button",
-          "optional": true
-        }
-      ],
-      "events": {
-        "onOpenChange": {
-          "payload": "boolean",
-          "when": "the panel opens or closes",
-          "owner": "root"
-        }
-      },
-      "keyboard": {},
-      "pointer": [],
-      "a11y": {
-        "labelRequired": false,
-        "notes": [
-          "The button is named by label and exposes aria-expanded and aria-controls. Escape and an outside press close the panel and focus returns to the button.",
-          "The panel is non-modal and does not open on hover or focus alone."
-        ]
-      },
-      "flags": {
-        "agent": false,
-        "floating": false,
-        "field": false
-      },
-      "uses": [
-        "icon-button",
-        "popover"
-      ],
-      "usedBy": [],
-      "examples": [
-        {
-          "id": "open",
-          "title": "Open",
-          "code": "<div className=\"flex min-h-[120px] items-end gap-4 text-small text-text\">\n  Retention\n  <InfoTip label=\"About retention\" defaultOpen inline>\n    Runs are kept for 30 days, then deleted.\n  </InfoTip>\n</div>"
         }
       ]
     },
@@ -29901,6 +29877,11 @@
             "swipe"
           ]
         },
+        "rowActionsLabel": {
+          "type": "string",
+          "required": false,
+          "description": "List prop. Names the group of hover action buttons in each row. Unset, the buttons are no group; each keeps the name of its action."
+        },
         "rowSize": {
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
@@ -30093,6 +30074,11 @@
               "hover",
               "swipe"
             ]
+          },
+          "rowActionsLabel": {
+            "type": "string",
+            "required": false,
+            "description": "List prop. Names the group of hover action buttons in each row. Unset, the buttons are no group; each keeps the name of its action."
           },
           "rowSize": {
             "type": "'xs' | 'sm' | 'md' | 'lg'",
@@ -30788,7 +30774,7 @@
         {
           "id": "list-actions-row-actions",
           "title": "List actions row actions",
-          "code": "const tray = (): ListRowAction[] => [\n  { id: 'archive', label: 'Archive', icon: <Archive /> },\n  { id: 'flag', label: 'Flag', icon: <Flag /> },\n  { id: 'delete', label: 'Delete', icon: <Trash2 /> },\n];\n\nconst tools: ListRowAction[] = [\n  { id: 'copy', label: 'Copy', icon: <Copy /> },\n  { id: 'download', label: 'Download', icon: <Download /> },\n  { id: 'delete', label: 'Delete', icon: <Trash2 /> },\n];\n\n<div className=\"grid w-full grid-cols-2 items-start gap-14\">\n  <List heading=\"Swipe left\" rowActions=\"swipe\">\n    <ListRow\n      leading={<Avatar name=\"Mina Kang\" color=\"coral\" size=\"lg\" />}\n      title=\"Mina commented\"\n      description=\"Total should be bold, not the label.\"\n      end=\"2m\"\n      actions={tray()}\n    />\n    <ListRow\n      defaultOpen\n      leading={<Avatar name=\"Assistant\" kind=\"agent\" size=\"lg\" />}\n      title=\"Assistant needs approval\"\n      description=\"Edit the shared Button component?\"\n      end=\"5m\"\n      actions={tray()}\n    />\n  </List>\n  <List heading=\"Hover\" rowActions=\"hover\">\n    <ListRow title=\"tokens.css\" description=\"112 lines\" actions={tools} />\n    <ListRow title=\"PricingCard.tsx\" description=\"48 lines\" actions={tools} />\n  </List>\n</div>"
+          "code": "const tray = (): ListRowAction[] => [\n  { id: 'archive', label: 'Archive', icon: <Archive /> },\n  { id: 'flag', label: 'Flag', icon: <Flag /> },\n  { id: 'delete', label: 'Delete', icon: <Trash2 /> },\n];\n\nconst tools: ListRowAction[] = [\n  { id: 'copy', label: 'Copy', icon: <Copy /> },\n  { id: 'download', label: 'Download', icon: <Download /> },\n  { id: 'delete', label: 'Delete', icon: <Trash2 /> },\n];\n\n<div className=\"grid w-full grid-cols-2 items-start gap-14\">\n  <List heading=\"Swipe left\" rowActions=\"swipe\">\n    <ListRow\n      leading={<Avatar name=\"Mina Kang\" color=\"coral\" size=\"lg\" />}\n      title=\"Mina commented\"\n      description=\"Total should be bold, not the label.\"\n      end=\"2m\"\n      actions={tray()}\n    />\n    <ListRow\n      defaultOpen\n      leading={<Avatar name=\"Assistant\" kind=\"agent\" size=\"lg\" />}\n      title=\"Assistant needs approval\"\n      description=\"Edit the shared Button component?\"\n      end=\"5m\"\n      actions={tray()}\n    />\n  </List>\n  <List heading=\"Hover\" rowActions=\"hover\" rowActionsLabel=\"Row actions\">\n    <ListRow title=\"tokens.css\" description=\"112 lines\" actions={tools} />\n    <ListRow title=\"PricingCard.tsx\" description=\"48 lines\" actions={tools} />\n  </List>\n</div>"
         },
         {
           "id": "append-list",
@@ -32862,7 +32848,7 @@
         {
           "id": "messages-and-thinking",
           "title": "Messages and thinking",
-          "code": "<div className=\"grid gap-16\">\n  <Message>Generate a dark variant of the theme. Keep the buttons recognizable.</Message>\n  <Thinking defaultOpen>\n    Dark surfaces need the text colour to flip. Moving the fill from surface-inverse to\n    text-inverse keeps the contrast on the surface.\n  </Thinking>\n  <Message\n    meta=\"Agent, 3 tool calls, 12s\"\n    onCopy={() => {}}\n    onRetry={() => {}}\n    copyLabel=\"Copy\"\n    retryLabel=\"Retry\"\n  >\n    <p>\n      I derived 14 tokens for dark. The fill moves from{' '}\n      <MessageCode>surface-inverse</MessageCode> to <MessageCode>text-inverse</MessageCode>,\n      so buttons stay recognizable and pass AA on every surface.\n    </p>\n  </Message>\n</div>"
+          "code": "<div className=\"grid gap-16\">\n  <Message>Generate a dark variant of the theme. Keep the buttons recognizable.</Message>\n  <Thinking label=\"Thinking\" defaultOpen>\n    Dark surfaces need the text colour to flip. Moving the fill from surface-inverse to\n    text-inverse keeps the contrast on the surface.\n  </Thinking>\n  <Message\n    meta=\"Agent, 3 tool calls, 12s\"\n    onCopy={() => {}}\n    onRetry={() => {}}\n    copyLabel=\"Copy\"\n    retryLabel=\"Retry\"\n  >\n    <p>\n      I derived 14 tokens for dark. The fill moves from{' '}\n      <MessageCode>surface-inverse</MessageCode> to <MessageCode>text-inverse</MessageCode>,\n      so buttons stay recognizable and pass AA on every surface.\n    </p>\n  </Message>\n</div>"
         }
       ]
     },
@@ -32900,7 +32886,7 @@
         }
       ],
       "guidance": [
-        "Keep icons consistent: every top-level item has one, or none does.",
+        "Keep icons consistent: every top-level item has one, or none does. In a windowed list a mix also shifts the labels as rows mount.",
         "Put a row menu in rowActions, never inside the item text: a link must not hold a button.",
         "In sessions, only running shows the agent orb; review means a person must act."
       ],
@@ -33180,6 +33166,11 @@
             "required": false,
             "description": "Leading glyph (sized to the icon column)."
           },
+          "itemProps": {
+            "type": "NavListItemElementProps",
+            "required": false,
+            "description": "Attributes and ref of the outer `li`; every other prop goes to the link or button in it. In a windowed list, set\naria-posinset and aria-setsize here on every mounted row, and measure the row with ref."
+          },
           "leading": {
             "type": "ReactNode",
             "required": false,
@@ -33269,6 +33260,11 @@
             "type": "string",
             "required": false,
             "description": "Link target; without it the entry renders a button."
+          },
+          "itemProps": {
+            "type": "NavListItemElementProps",
+            "required": false,
+            "description": "Attributes and ref of the outer `li`; every other prop goes to the link or button in it. In a windowed list, set\naria-posinset and aria-setsize here on every mounted row, and measure the row with ref."
           },
           "onClick": {
             "type": "(event: MouseEvent<HTMLElement>) => void",
@@ -33591,6 +33587,7 @@
           "A nav landmark with ul / li groups. The current page uses aria-current=\"page\"; do not rely on the selected fill alone.",
           "A disclosure item is a button with aria-expanded and aria-controls pointing to its sub list; the chevron is decorative. A level-2 sub-item with children works the same way; nested lists are ul inside the parent li, so the levels are exposed by the list structure.",
           "Row actions are siblings of the link, so each keeps its own name and Tab stop. Name the row in the label (\"Actions for Pricing\"), because every row has the same button.",
+          "A windowed list mounts only the rows in view: give every mounted row aria-posinset (its place, from 1) and aria-setsize (the length of the whole list) through itemProps, so a screen reader announces the real position.",
           "The nesting guide is decorative (a pseudo-element).",
           "The hot count is a pill with the number as text; give the link a name that includes the meaning when it matters (\"Sessions, 3 need attention\") with aria-label or visually hidden text.",
           "Section headings label the group that follows (aria-labelledby on the ul).",
@@ -33615,6 +33612,11 @@
           "id": "in-scroll",
           "title": "In scroll",
           "code": "<div className=\"h-160 w-260 overflow-y-auto\">\n  <NavList aria-label=\"Pages\">\n    <NavListGroup>\n      {['Home', 'Sessions', 'Projects', 'Files', 'Members', 'Billing'].map((page) => (\n        <NavListItem key={page} current={page === 'Home'}>\n          {page}\n        </NavListItem>\n      ))}\n    </NavListGroup>\n  </NavList>\n</div>"
+        },
+        {
+          "id": "windowed-rows",
+          "title": "Windowed rows",
+          "code": "<div className=\"h-160 w-260 overflow-y-auto\">\n  <NavList aria-label=\"Runs\">\n    <NavListGroup>\n      {[41, 42, 43, 44, 45, 46].map((run) => (\n        <NavListItem\n          key={run}\n          href={`#run-${run}`}\n          current={run === 42}\n          itemProps={{ 'aria-posinset': run, 'aria-setsize': 500, 'data-index': run - 1 }}\n        >\n          Run {run}\n        </NavListItem>\n      ))}\n    </NavListGroup>\n  </NavList>\n</div>"
         },
         {
           "id": "navigation-list",
@@ -34529,6 +34531,12 @@
       ],
       "el": "div",
       "props": {
+        "aria-label": {
+          "type": "string",
+          "default": "Verification code",
+          "required": false,
+          "description": "Accessible name of the group of cells. Default \"Verification code\"."
+        },
         "autoFocus": {
           "type": "boolean",
           "default": false,
@@ -34624,6 +34632,12 @@
       },
       "exportProps": {
         "OtpInput": {
+          "aria-label": {
+            "type": "string",
+            "default": "Verification code",
+            "required": false,
+            "description": "Accessible name of the group of cells. Default \"Verification code\"."
+          },
           "autoFocus": {
             "type": "boolean",
             "default": false,
@@ -34916,7 +34930,7 @@
           "type": "string",
           "default": "More items",
           "required": false,
-          "description": "Heading shown inside the overflow Popover and announced on the trigger. Defaults to More items."
+          "description": "Heading shown inside the overflow Popover and announced on the trigger. Default: no heading; the Popover and the trigger are named \"More items\"."
         }
       },
       "exportProps": {
@@ -34946,7 +34960,7 @@
             "type": "string",
             "default": "More items",
             "required": false,
-            "description": "Heading shown inside the overflow Popover and announced on the trigger. Defaults to More items."
+            "description": "Heading shown inside the overflow Popover and announced on the trigger. Default: no heading; the Popover and the trigger are named \"More items\"."
           }
         }
       },
@@ -35004,7 +35018,7 @@
         "labelRequired": false,
         "notes": [
           "The hidden measurement track uses aria-hidden and inert so screen readers and keyboard focus never see duplicate nodes.",
-          "The +N trigger includes both the visible count text and popoverLabel in its accessible name."
+          "The +N trigger includes both the visible count text and popoverLabel (else \"More items\") in its accessible name."
         ]
       },
       "flags": {
@@ -35561,7 +35575,7 @@
       "jobs": [
         "go-to-page"
       ],
-      "intent": "Move between pages of a long result, with page numbers and Prev and Next.",
+      "intent": "Move between pages of a long result, with page numbers between a previous and a next button.",
       "keywords": [
         "pager",
         "page numbers",
@@ -35599,11 +35613,28 @@
           "required": false,
           "description": "Uncontrolled initial page."
         },
+        "nextLabel": {
+          "type": "string",
+          "default": "Next page",
+          "required": false,
+          "description": "Accessible name of the next button, and the word on it with stepLabel text. The name defaults to \"Next page\"; no word is written by default."
+        },
         "pageCount": {
           "type": "number",
           "default": 1,
           "required": false,
           "description": "Total pages."
+        },
+        "pageLabel": {
+          "type": "(page: number) => string",
+          "required": false,
+          "description": "Accessible name of a page number that is not the current one: (page) => string. Defaults to \"Page <n>\"."
+        },
+        "previousLabel": {
+          "type": "string",
+          "default": "Previous page",
+          "required": false,
+          "description": "Accessible name of the previous button, and the word on it with stepLabel text. The name defaults to \"Previous page\"; no word is written by default."
         },
         "radius": {
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full'",
@@ -35640,9 +35671,9 @@
         },
         "stepLabel": {
           "type": "'text' | 'icon'",
-          "default": "text",
+          "default": "icon",
           "required": false,
-          "description": "Prev and Next as chevron and word (text) or as square chevron-only buttons (icon), keeping aria-label \"Previous page\" / \"Next page\".",
+          "description": "The previous and next buttons as square chevrons (icon, default), or with previousLabel and nextLabel written beside the chevron (text). A button without its label stays a chevron.",
           "values": [
             "text",
             "icon"
@@ -35672,16 +35703,33 @@
             "required": false,
             "description": "Uncontrolled initial page."
           },
+          "nextLabel": {
+            "type": "string",
+            "default": "Next page",
+            "required": false,
+            "description": "Accessible name of the next button, and the word on it with stepLabel text. The name defaults to \"Next page\"; no word is written by default."
+          },
           "onValueChange": {
             "type": "(value: number) => void",
             "required": false,
-            "description": "a page number or Prev / Next changes the page"
+            "description": "a page number or the previous or next button changes the page"
           },
           "pageCount": {
             "type": "number",
             "default": 1,
             "required": false,
             "description": "Total pages."
+          },
+          "pageLabel": {
+            "type": "(page: number) => string",
+            "required": false,
+            "description": "Accessible name of a page number that is not the current one: (page) => string. Defaults to \"Page <n>\"."
+          },
+          "previousLabel": {
+            "type": "string",
+            "default": "Previous page",
+            "required": false,
+            "description": "Accessible name of the previous button, and the word on it with stepLabel text. The name defaults to \"Previous page\"; no word is written by default."
           },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full'",
@@ -35718,9 +35766,9 @@
           },
           "stepLabel": {
             "type": "'text' | 'icon'",
-            "default": "text",
+            "default": "icon",
             "required": false,
-            "description": "Prev and Next as chevron and word (text) or as square chevron-only buttons (icon), keeping aria-label \"Previous page\" / \"Next page\".",
+            "description": "The previous and next buttons as square chevrons (icon, default), or with previousLabel and nextLabel written beside the chevron (text). A button without its label stays a chevron.",
             "values": [
               "text",
               "icon"
@@ -35772,8 +35820,8 @@
             "text",
             "icon"
           ],
-          "default": "text",
-          "description": "Prev and Next. text = chevron and word; icon = the chevron alone in a square button the height of the page buttons. The aria-labels stay.",
+          "default": "icon",
+          "description": "The previous and next buttons. icon (default) = the chevron alone in a square button the height of the page buttons; text = chevron and the word from previousLabel or nextLabel.",
           "owner": "root"
         }
       },
@@ -35826,7 +35874,7 @@
       "events": {
         "onValueChange": {
           "payload": "number",
-          "when": "a page number or Prev / Next changes the page",
+          "when": "a page number or the previous or next button changes the page",
           "owner": "root"
         }
       },
@@ -35837,13 +35885,13 @@
       },
       "pointer": [
         "click on a page number selects it",
-        "Prev / Next step one page and are disabled at the ends"
+        "the previous and next buttons step one page and are disabled at the ends"
       ],
       "a11y": {
         "labelRequired": true,
         "notes": [
-          "The current page has aria-current=\"page\"; other numbers have aria-label \"Page N\".",
-          "Prev and Next keep their accessible names when their text is shortened.",
+          "The current page has aria-current=\"page\"; other numbers have aria-label \"Page N\" (pageLabel).",
+          "The previous and next buttons have an accessible name with or without a word. Written words are also the name, so both say the same.",
           "The disabled end button uses the disabled attribute."
         ]
       },
@@ -35863,7 +35911,7 @@
         {
           "id": "pagination-icon-steps",
           "title": "Pagination icon steps",
-          "code": "<>\n  <Pagination aria-label=\"Pagination, text steps\" pageCount={12} value={2} />\n  <Pagination aria-label=\"Pagination, icon steps\" pageCount={12} value={2} stepLabel=\"icon\" />\n</>"
+          "code": "<>\n  <Pagination\n    aria-label=\"Pagination, text steps\"\n    pageCount={12}\n    value={2}\n    stepLabel=\"text\"\n    previousLabel=\"Previous\"\n    nextLabel=\"Next\"\n  />\n  <Pagination aria-label=\"Pagination, icon steps\" pageCount={12} value={2} stepLabel=\"icon\" />\n</>"
         }
       ]
     },
@@ -36811,7 +36859,7 @@
         "aria-label": {
           "type": "string",
           "required": false,
-          "description": "PolicyFindingsList prop. Accessible name of the findings list."
+          "description": "Accessible name of the findings list, or of the summary. A summary without one is no group."
         },
         "title": {
           "type": "string",
@@ -36824,7 +36872,7 @@
           "aria-label": {
             "type": "string",
             "required": false,
-            "description": "PolicyFindingsList prop. Accessible name of the findings list."
+            "description": "Accessible name of the findings list, or of the summary. A summary without one is no group."
           },
           "title": {
             "type": "string",
@@ -36833,10 +36881,25 @@
           }
         },
         "PolicyFindingsSummary": {
+          "aria-label": {
+            "type": "string",
+            "required": false,
+            "description": "Names the three counts as a group; unset, they are no group."
+          },
+          "countLabel": {
+            "type": "(severity: 'error' | 'warning' | 'pass', count: number) => string",
+            "required": false,
+            "description": "Visible text of a chip, count included (\"2 warnings\"). Unset, a chip shows the mark of its severity and the number."
+          },
           "counts": {
             "type": "{ errors: number; warnings: number; passes: number }",
             "required": true,
             "description": "Counts shown in the summary chips."
+          },
+          "labels": {
+            "type": "Partial<PolicyFindingsLabels>",
+            "required": false,
+            "description": "Hidden word before the number while countLabel is unset; a key left out keeps its English default (Error, Warning, Pass)."
           }
         },
         "PolicyFindingsList": {
@@ -36844,6 +36907,11 @@
             "type": "ReactNode",
             "required": false,
             "description": "PolicyFindingsItem rows: violations first, passes last."
+          },
+          "labels": {
+            "type": "Partial<PolicyFindingsLabels>",
+            "required": false,
+            "description": "Hidden severity word before each title; a key left out keeps its English default (Error, Warning, Pass)."
           },
           "size": {
             "type": "'xs' | 'sm' | 'md' | 'lg'",
@@ -36906,7 +36974,7 @@
           "el": "div",
           "parent": "PolicyFindings",
           "required": false,
-          "description": "The counts of errors, warnings and passes as three chips."
+          "description": "The counts of errors, warnings and passes as three chips: the mark of the severity and the number, or the text of countLabel."
         },
         {
           "name": "PolicyFindingsList",
@@ -36996,8 +37064,8 @@
       "a11y": {
         "labelRequired": false,
         "notes": [
-          "A list of findings; the severity is a visually hidden word before the title, so the line colour is redundant (\"Error: Literal color in a component\").",
-          "The summary chips state the number in text (\"1 error\"); their tint is redundant.",
+          "A list of findings; the severity is a visually hidden word (labels) before the title, so the line colour is redundant (\"Error: Literal color in a component\").",
+          "A summary chip shows a mark and the number, with a hidden severity word before it (\"Error: 1\"), or your countLabel text (\"1 error\"); its tint is redundant.",
           "Each action button needs a name that includes its target when several look alike: aria-label \"Fix: Literal color in a component\".",
           "The chip text keeps 4.5:1 on its soft fill in both themes. The severity line is decorative (the hidden word carries it)."
         ]
@@ -37015,7 +37083,7 @@
         {
           "id": "policy-findings",
           "title": "Policy findings",
-          "code": "const counts = { errors: 1, warnings: 2, passes: 38 };\n\nconst findings = (severity?: PolicyFindingsItemProps['severity']) => (\n  <>\n    <PolicyFindingsItem\n      severity={severity}\n      title=\"Literal color in a component\"\n      location=\"Button / Ghost › hover › fill\"\n      action={\n        <Button variant=\"soft\" size=\"xs\" aria-label=\"Fix: Literal color in a component\">\n          Fix\n        </Button>\n      }\n    />\n    <PolicyFindingsItem\n      severity=\"warning\"\n      title=\"Radius not concentric\"\n      location=\"Card › Media, 16 inside 12\"\n      action={\n        <Button tone=\"neutral\" variant=\"soft\" size=\"xs\" aria-label=\"Show: Radius not concentric\">\n          Show\n        </Button>\n      }\n    />\n    <PolicyFindingsItem\n      severity=\"warning\"\n      title=\"Deprecated token in use\"\n      location=\"color/brand/legacy × 4\"\n      action={\n        <Button\n          tone=\"neutral\"\n          variant=\"soft\"\n          size=\"xs\"\n          aria-label=\"Migrate: Deprecated token in use\"\n        >\n          Migrate\n        </Button>\n      }\n    />\n    <PolicyFindingsItem severity=\"pass\" title=\"All text meets AA\" location=\"42 pairs, 3 themes\" />\n  </>\n);\n\n<PolicyFindings>\n  <PolicyFindingsSummary counts={counts} />\n  <PolicyFindingsList aria-label=\"Policy findings\">{findings()}</PolicyFindingsList>\n</PolicyFindings>"
+          "code": "const counts = { errors: 1, warnings: 2, passes: 38 };\n\nconst countLabel = (severity: 'error' | 'warning' | 'pass', count: number) =>\n  severity === 'pass' || count === 1 ? `${count} ${severity}` : `${count} ${severity}s`;\n\nconst findings = (severity?: PolicyFindingsItemProps['severity']) => (\n  <>\n    <PolicyFindingsItem\n      severity={severity}\n      title=\"Literal color in a component\"\n      location=\"Button / Ghost › hover › fill\"\n      action={\n        <Button variant=\"soft\" size=\"xs\" aria-label=\"Fix: Literal color in a component\">\n          Fix\n        </Button>\n      }\n    />\n    <PolicyFindingsItem\n      severity=\"warning\"\n      title=\"Radius not concentric\"\n      location=\"Card › Media, 16 inside 12\"\n      action={\n        <Button tone=\"neutral\" variant=\"soft\" size=\"xs\" aria-label=\"Show: Radius not concentric\">\n          Show\n        </Button>\n      }\n    />\n    <PolicyFindingsItem\n      severity=\"warning\"\n      title=\"Deprecated token in use\"\n      location=\"color/brand/legacy × 4\"\n      action={\n        <Button\n          tone=\"neutral\"\n          variant=\"soft\"\n          size=\"xs\"\n          aria-label=\"Migrate: Deprecated token in use\"\n        >\n          Migrate\n        </Button>\n      }\n    />\n    <PolicyFindingsItem severity=\"pass\" title=\"All text meets AA\" location=\"42 pairs, 3 themes\" />\n  </>\n);\n\n<PolicyFindings>\n  <PolicyFindingsSummary counts={counts} countLabel={countLabel} />\n  <PolicyFindingsList aria-label=\"Policy findings\">{findings()}</PolicyFindingsList>\n</PolicyFindings>"
         },
         {
           "id": "policy-findings-parts",
@@ -37030,13 +37098,18 @@
       "scope": "core",
       "category": "overlay",
       "jobs": [],
-      "intent": "A floating panel anchored to an element, with an optional title and close button: compact controls on press.",
+      "intent": "A floating panel anchored to an element, with an optional title and close button: compact controls or help on press.",
       "keywords": [
         "flyout",
         "popup",
         "callout",
         "dropdown panel",
-        "peek"
+        "peek",
+        "info icon",
+        "info tip",
+        "help button",
+        "explain a setting",
+        "what is this"
       ],
       "pairs": [
         "button",
@@ -37055,13 +37128,13 @@
         },
         {
           "id": "tooltip",
-          "when": "it only names an icon control or shows its shortcut"
+          "when": "it only names an icon control, shows its shortcut or adds a hint that nobody needs to finish the task"
         }
       ],
       "guidance": [
         "Give it a title (and showClose with closeLabel) when it holds controls; a tooltip is the compact hint, a popover is a panel you can operate.",
         "Width comes from size, not content; lay out the inner grid or rows yourself.",
-        "A hover preview is a Tooltip; a popover always opens on press."
+        "It opens on press, so touch users can read it: hang help from an info IconButton. An extra hint is a Tooltip; text that everyone needs stays visible."
       ],
       "labelRequired": true,
       "import": "import { Popover, PopoverTitle, PopoverDescription } from '@caustic-ui/react';",
@@ -37422,6 +37495,7 @@
         "labelRequired": true,
         "notes": [
           "The anchor has aria-haspopup=\"dialog\" and aria-expanded; the panel is role=\"dialog\" labelled by its title (or aria-label).",
+          "For help on an info button, give the IconButton a label (\"About retention\") and the panel the same aria-label, because it has no title.",
           "The arrow is aria-hidden and has no hit area."
         ]
       },
@@ -37435,7 +37509,6 @@
       ],
       "usedBy": [
         "calendar",
-        "info-tip",
         "overflow-cluster",
         "property-stack"
       ],
@@ -37444,6 +37517,11 @@
           "id": "help",
           "title": "Help",
           "code": "<Popover inline title=\"Sharing\">\n  <div className=\"flex items-center gap-4\">\n    Link access\n    <span className=\"inline-flex h-lh items-center\">\n      <IconButton size=\"xs\" radius=\"full\" label=\"About link access\">\n        <Info />\n      </IconButton>\n    </span>\n  </div>\n</Popover>"
+        },
+        {
+          "id": "info-button",
+          "title": "Info button",
+          "code": "<div className=\"flex items-center gap-4 text-small text-text\">\n  Retention\n  <Popover\n    aria-label=\"About retention\"\n    side=\"top\"\n    anchor={\n      <IconButton label=\"About retention\" size=\"xs\" radius=\"full\">\n        <Info />\n      </IconButton>\n    }\n  >\n    <PopoverDescription>Kept for 30 days.</PopoverDescription>\n  </Popover>\n</div>"
         },
         {
           "id": "anchored",
@@ -38457,7 +38535,7 @@
         "labels": {
           "type": "PropertyStackLabels",
           "required": true,
-          "description": "All accessible names and text come from here. The library ships no English defaults. list names the row list (\"Fill layers\", \"Effects\"). The row action labels are a stem that the row name is appended to (\"Hide\" gives \"Hide Linear\"), or a builder (n => \"Hide \" + n). styles and add name the header buttons (\"Styles\", \"Add fill\"), and add is drawn only while it is set. mixedPaints is the mixed summary text, and replaceAll names its Replace all button. opacity is the aria-label of the paint opacity field, and mixed is its placeholder while the value is mixed. detailClose names the popover close button."
+          "description": "All accessible names and text come from here. Only controls that would have no name keep an English default: color (\"Linear color\"), styles, replaceAll, opacity and detailClose. color names the swatch of a paint row. list names the row list (\"Fill layers\", \"Effects\"). The row action labels are a stem that the row name is appended to (\"Hide\" gives \"Hide Linear\"), or a builder (n => \"Hide \" + n). styles and add name the header buttons (\"Styles\", \"Add fill\"), and add is drawn only while it is set. mixedPaints is the mixed summary text, and replaceAll names its Replace all button. opacity is the aria-label of the paint opacity field, and mixed is its placeholder while the value is mixed. detailClose names the popover close button."
         },
         "limits": {
           "type": "| {\n        opacity?:\n          | { min?: number | undefined; max?: number | undefined; step?: number | undefined }\n          | undefined;\n      }",
@@ -38619,7 +38697,7 @@
           "labels": {
             "type": "PropertyStackLabels",
             "required": true,
-            "description": "All accessible names and text come from here. The library ships no English defaults. list names the row list (\"Fill layers\", \"Effects\"). The row action labels are a stem that the row name is appended to (\"Hide\" gives \"Hide Linear\"), or a builder (n => \"Hide \" + n). styles and add name the header buttons (\"Styles\", \"Add fill\"), and add is drawn only while it is set. mixedPaints is the mixed summary text, and replaceAll names its Replace all button. opacity is the aria-label of the paint opacity field, and mixed is its placeholder while the value is mixed. detailClose names the popover close button."
+            "description": "All accessible names and text come from here. Only controls that would have no name keep an English default: color (\"Linear color\"), styles, replaceAll, opacity and detailClose. color names the swatch of a paint row. list names the row list (\"Fill layers\", \"Effects\"). The row action labels are a stem that the row name is appended to (\"Hide\" gives \"Hide Linear\"), or a builder (n => \"Hide \" + n). styles and add name the header buttons (\"Styles\", \"Add fill\"), and add is drawn only while it is set. mixedPaints is the mixed summary text, and replaceAll names its Replace all button. opacity is the aria-label of the paint opacity field, and mixed is its placeholder while the value is mixed. detailClose names the popover close button."
           },
           "limits": {
             "type": "| {\n        opacity?:\n          | { min?: number | undefined; max?: number | undefined; step?: number | undefined }\n          | undefined;\n      }",
@@ -39035,6 +39113,11 @@
           "code": "const items: PropertyItem[] = [\n  {\n    id: 'linear',\n    color: 'linear-gradient(90deg, #e2763f, #5f4994)',\n    label: 'Linear',\n    meta: '2 stops',\n    opacity: 100,\n  },\n  {\n    id: 'token',\n    color: 'var(--cs-color-surface-inverse)',\n    label: 'accent/solid',\n    meta: 'token',\n    opacity: 100,\n  },\n  { id: 'hidden', color: '#2b1d1480', label: '2B1D14', meta: 'hidden', opacity: 50, hidden: true },\n];\n\nconst labels: PropertyStackLabels = {\n  list: 'Fill layers',\n  styles: 'Styles',\n  add: 'Add fill',\n  mixedPaints: 'Mixed paints',\n  replaceAll: 'Replace all',\n  hide: 'Hide',\n  show: 'Show',\n  remove: 'Remove',\n  moveUp: 'Move up',\n  moveDown: 'Move down',\n  opacity: 'Opacity',\n  mixed: 'Mixed',\n};\n\n<div className=\"grid gap-12\">\n  {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (\n    <PropertyStack key={size} size={size} labels={labels} items={items.slice(0, 2)} />\n  ))}\n</div>"
         },
         {
+          "id": "selected-paint",
+          "title": "Selected paint",
+          "code": "const items: PropertyItem[] = [\n  {\n    id: 'linear',\n    color: 'linear-gradient(90deg, #e2763f, #5f4994)',\n    label: 'Linear',\n    meta: '2 stops',\n    opacity: 100,\n  },\n  {\n    id: 'token',\n    color: 'var(--cs-color-surface-inverse)',\n    label: 'accent/solid',\n    meta: 'token',\n    opacity: 100,\n  },\n  { id: 'hidden', color: '#2b1d1480', label: '2B1D14', meta: 'hidden', opacity: 50, hidden: true },\n];\n\nconst labels: PropertyStackLabels = {\n  list: 'Fill layers',\n  styles: 'Styles',\n  add: 'Add fill',\n  mixedPaints: 'Mixed paints',\n  replaceAll: 'Replace all',\n  hide: 'Hide',\n  show: 'Show',\n  remove: 'Remove',\n  moveUp: 'Move up',\n  moveDown: 'Move down',\n  opacity: 'Opacity',\n  mixed: 'Mixed',\n};\n\n<PropertyStack\n  labels={labels}\n  selected=\"token\"\n  items={[\n    {\n      id: 'token',\n      color: 'var(--cs-color-surface-inverse)',\n      label: 'accent/solid',\n      meta: (\n        <Button size=\"xs\" variant=\"soft\" className=\"focus-visible:-outline-offset-2\">\n          Detach\n        </Button>\n      ),\n      opacity: 100,\n    },\n    { id: 'plain', color: '#e2763f', label: 'E2763F', opacity: 60 },\n  ]}\n/>"
+        },
+        {
           "id": "effects-stack-editing-effect",
           "title": "Effects stack editing effect",
           "code": "const items: PropertyItem[] = [\n  {\n    id: 'linear',\n    color: 'linear-gradient(90deg, #e2763f, #5f4994)',\n    label: 'Linear',\n    meta: '2 stops',\n    opacity: 100,\n  },\n  {\n    id: 'token',\n    color: 'var(--cs-color-surface-inverse)',\n    label: 'accent/solid',\n    meta: 'token',\n    opacity: 100,\n  },\n  { id: 'hidden', color: '#2b1d1480', label: '2B1D14', meta: 'hidden', opacity: 50, hidden: true },\n];\n\nconst labels: PropertyStackLabels = {\n  list: 'Fill layers',\n  styles: 'Styles',\n  add: 'Add fill',\n  mixedPaints: 'Mixed paints',\n  replaceAll: 'Replace all',\n  hide: 'Hide',\n  show: 'Show',\n  remove: 'Remove',\n  moveUp: 'Move up',\n  moveDown: 'Move down',\n  opacity: 'Opacity',\n  mixed: 'Mixed',\n};\n\nconst effects: PropertyItem[] = [\n  { id: 'shadow', icon: <SquareStack />, label: 'Drop shadow', meta: '24 px' },\n  { id: 'blur', icon: <Droplet />, label: 'Background blur', meta: 'hidden', hidden: true },\n];\n\nconst effectLabels: PropertyStackLabels = {\n  list: 'Effects',\n  hide: (n) => `Hide ${n}`,\n  show: (n) => `Show ${n}`,\n  remove: (n) => `Remove ${n}`,\n  moveUp: (n) => `Move ${n} up`,\n  moveDown: (n) => `Move ${n} down`,\n};\n\n<PropertyStack\n  kind=\"effect\"\n  items={effects}\n  labels={effectLabels}\n  selected=\"shadow\"\n  onSelect={() => undefined}\n/>"
@@ -39436,6 +39519,11 @@
       ],
       "el": "ol",
       "props": {
+        "announce": {
+          "type": "(event: ReadingOrderAnnouncement) => string",
+          "required": false,
+          "description": "Builds the live message from an event: type (picked, moved, dropped or cancelled), title, position (1-based) and size. Unset, an English sentence. A function written for List fits here too."
+        },
         "aria-label": {
           "type": "string",
           "required": true,
@@ -39450,6 +39538,12 @@
           "type": "string[]",
           "required": false,
           "description": "Uncontrolled initial order. Defaults to the order of the children."
+        },
+        "instructions": {
+          "type": "string",
+          "default": "Press Space to pick up, arrow keys to move, Space to drop, Escape to cancel.",
+          "required": false,
+          "description": "Hidden instruction the rows are described by. Unset, it lists the keys in English."
         },
         "order": {
           "type": "string[]",
@@ -39496,6 +39590,11 @@
       },
       "exportProps": {
         "ReadingOrder": {
+          "announce": {
+            "type": "(event: ReadingOrderAnnouncement) => string",
+            "required": false,
+            "description": "Builds the live message from an event: type (picked, moved, dropped or cancelled), title, position (1-based) and size. Unset, an English sentence. A function written for List fits here too."
+          },
           "aria-label": {
             "type": "string",
             "required": true,
@@ -39510,6 +39609,12 @@
             "type": "string[]",
             "required": false,
             "description": "Uncontrolled initial order. Defaults to the order of the children."
+          },
+          "instructions": {
+            "type": "string",
+            "default": "Press Space to pick up, arrow keys to move, Space to drop, Escape to cancel.",
+            "required": false,
+            "description": "Hidden instruction the rows are described by. Unset, it lists the keys in English."
           },
           "onReorder": {
             "type": "(event: ReadingOrderEvent) => void",
@@ -39682,6 +39787,13 @@
           "optional": true
         },
         {
+          "slot": "instructions",
+          "dataSlot": "reading-order-instructions",
+          "el": "span",
+          "parent": "item",
+          "optional": true
+        },
+        {
           "slot": "status",
           "dataSlot": "reading-order-status",
           "el": "div",
@@ -39712,8 +39824,8 @@
       "a11y": {
         "labelRequired": true,
         "notes": [
-          "Dragging is never the only way: every row is a real button; aria-pressed while picked up; aria-describedby points to a hidden instruction (\"Press Space to pick up, arrow keys to move, Space to drop, Escape to cancel\").",
-          "The live region announces \"Picked up Plan name, position 1 of 5\", \"Moved to position 2 of 5\", \"Dropped at position 2 of 5\" and \"Cancelled, back at position 1 of 5\".",
+          "Dragging is never the only way: every row is a real button; aria-pressed while picked up; aria-describedby points to a hidden instruction (instructions; by default \"Press Space to pick up, arrow keys to move, Space to drop, Escape to cancel\").",
+          "The live region reads the text of announce, by default \"Picked up Plan name, position 1 of 5\", \"Moved to position 2 of 5\", \"Dropped at position 2 of 5\" and \"Cancelled, back at position 1 of 5\".",
           "The warning is text (\"Reads after price\") in a Badge, not only the tinted number.",
           "The list is an ordered list: the number is also the position for assistive technology; the visual badge is decorative (aria-hidden)."
         ]
@@ -39792,6 +39904,12 @@
           "default": false,
           "required": false,
           "description": "Controlled collapsed state of the sized panel; keeps the other panel mounted without remounting."
+        },
+        "collapsedLabel": {
+          "type": "string",
+          "default": "Collapsed",
+          "required": false,
+          "description": "Value text of the handle while the sized panel is collapsed. Default \"Collapsed\"."
         },
         "collapsible": {
           "type": "boolean",
@@ -39924,6 +40042,12 @@
             "default": false,
             "required": false,
             "description": "Controlled collapsed state of the sized panel; keeps the other panel mounted without remounting."
+          },
+          "collapsedLabel": {
+            "type": "string",
+            "default": "Collapsed",
+            "required": false,
+            "description": "Value text of the handle while the sized panel is collapsed. Default \"Collapsed\"."
           },
           "collapsible": {
             "type": "boolean",
@@ -40183,7 +40307,7 @@
         "notes": [
           "Composes ResizeHandle as a focusable role=\"separator\" wired via aria-controls to ResizableSplitPrimary with percentage aria-valuetext.",
           "When collapsed, ResizableSplitPrimary receives inert so keyboard focus skips hidden controls inside it.",
-          "Supply a localized handleLabel when the application is translated."
+          "Supply a localized handleLabel and collapsedLabel when the application is translated."
         ]
       },
       "flags": {
@@ -41143,7 +41267,7 @@
         "info": {
           "type": "ReactNode",
           "required": false,
-          "description": "Slot after the title for an IconButton with a Tooltip or other small help control."
+          "description": "Slot after the title for a small help control: an info IconButton (xs) in a Tooltip for a short extra hint, or as the anchor of a Popover for help that touch users must be able to read or that holds links. Text that everyone needs goes in description."
         },
         "size": {
           "type": "'sm' | 'md' | 'lg'",
@@ -41199,7 +41323,7 @@
           "info": {
             "type": "ReactNode",
             "required": false,
-            "description": "Slot after the title for an IconButton with a Tooltip or other small help control."
+            "description": "Slot after the title for a small help control: an info IconButton (xs) in a Tooltip for a short extra hint, or as the anchor of a Popover for help that touch users must be able to read or that holds links. Text that everyone needs goes in description."
           },
           "size": {
             "type": "'sm' | 'md' | 'lg'",
@@ -42742,7 +42866,7 @@
           "info": {
             "type": "ReactNode",
             "required": false,
-            "description": "Info mark after the label: an InfoTip or any node. Rendered in an inline-flex box."
+            "description": "Info mark after the label, in an inline-flex box: an info IconButton (xs) in a Tooltip for a short extra hint, or as the\nanchor of a Popover for help that touch users must be able to read or that holds links."
           },
           "label": {
             "type": "ReactNode",
@@ -47422,6 +47546,11 @@
           "id": "toggles",
           "title": "Toggles",
           "code": "const Row = ({ children }: { children: ReactNode }) => (\n  <div className=\"flex min-h-28 items-center gap-10\">{children}</div>\n);\n\n<div className=\"grid gap-10\">\n  <Row>\n    <span className=\"min-w-0 flex-1\">Snap to pixel grid</span>\n    <Switch defaultChecked aria-label=\"Snap to pixel grid\" />\n  </Row>\n  <Row>\n    <span className=\"min-w-0 flex-1\">Let agent edit shared components</span>\n    <Switch aria-label=\"Let agent edit shared components\" />\n  </Row>\n  <Row>\n    <Checkbox defaultChecked aria-label=\"Light\" />\n    <span className=\"min-w-0 flex-1\">Light theme</span>\n  </Row>\n  <Row>\n    <Checkbox defaultChecked=\"indeterminate\" aria-label=\"All themes\" />\n    <span className=\"min-w-0 flex-1\">\n      All themes <span className=\"text-text-tertiary\">2 of 3</span>\n    </span>\n  </Row>\n  <Row>\n    <Checkbox aria-label=\"High contrast\" />\n    <span className=\"min-w-0 flex-1\">High contrast</span>\n  </Row>\n  <RadioGroup defaultValue=\"hug\" orientation=\"horizontal\" className=\"min-h-28 gap-[22px]\">\n    <RadioGroupItem value=\"hug\" aria-label=\"Hug\">\n      Hug\n    </RadioGroupItem>\n    <RadioGroupItem value=\"fill\" aria-label=\"Fill\">\n      Fill\n    </RadioGroupItem>\n    <RadioGroupItem value=\"fixed\" aria-label=\"Fixed\">\n      Fixed\n    </RadioGroupItem>\n  </RadioGroup>\n</div>"
+        },
+        {
+          "id": "selected-row",
+          "title": "Selected row",
+          "code": "<div className=\"grid gap-4\">\n  {['selected', ''].map((state) => (\n    <div key={state} className={`flex items-center gap-12 rounded-sm px-12 py-8 ${state}`}>\n      <span className=\"min-w-0 flex-1\">{state ? 'Chosen layer' : 'Other layer'}</span>\n      <Switch defaultChecked aria-label={`Visible ${state}`} />\n      <Switch aria-label={`Locked ${state}`} />\n      <Switch defaultChecked disabled aria-label={`Inherited ${state}`} />\n      <Switch disabled aria-label={`Shared ${state}`} />\n      {state\n        ? (['success', 'warning', 'danger', 'info'] as const).map((tone) => (\n            <Switch key={tone} defaultChecked tone={tone} aria-label={`${tone} ${state}`} />\n          ))\n        : null}\n    </div>\n  ))}\n</div>"
         }
       ]
     },
@@ -47905,6 +48034,12 @@
           "required": false,
           "description": "Caps the scroll area height in px; the body scrolls under the sticky header. Unset, the table grows with its rows and nothing scrolls under the header. With variant ghost the header is filled (bg) only when maxHeight is set."
         },
+        "nextLabel": {
+          "type": "string",
+          "default": "Next page",
+          "required": false,
+          "description": "Accessible name of the next button of the pager. Defaults to \"Next page\"."
+        },
         "page": {
           "type": "number",
           "required": false,
@@ -47920,6 +48055,12 @@
           "default": "Pagination",
           "required": false,
           "description": "Accessible name of the pager nav. Distinguish it when several tables share a page."
+        },
+        "previousLabel": {
+          "type": "string",
+          "default": "Previous page",
+          "required": false,
+          "description": "Accessible name of the previous button of the pager. Defaults to \"Previous page\"."
         },
         "radius": {
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -47943,12 +48084,18 @@
         "rowActions": {
           "type": "(row: TableRow) => ReactNode",
           "required": false,
-          "description": "Adds a trailing 40px column with an empty header; render an IconButton xs with aria-label \"Row actions\"."
+          "description": "Adds a trailing 40px column whose header is visually hidden; render an IconButton xs with aria-label \"Row actions\"."
+        },
+        "rowActionsLabel": {
+          "type": "string",
+          "default": "Actions",
+          "required": false,
+          "description": "Visually hidden header of the rowActions column. Defaults to \"Actions\"."
         },
         "rowLabel": {
           "type": "(row: TableRow) => string",
           "required": false,
-          "description": "Accessible name for the row checkbox (\"Select Mina\"). Defaults to the first column value."
+          "description": "Name of a row, given to selectRowLabel for its checkbox (\"Mina\"). Defaults to the first column value."
         },
         "rows": {
           "type": "TableRow[]",
@@ -47961,10 +48108,21 @@
           "required": false,
           "description": "Adds the checkbox column and aria-selected on rows."
         },
+        "selectAllLabel": {
+          "type": "string",
+          "default": "Select all",
+          "required": false,
+          "description": "Accessible name of the checkbox in the header. Defaults to \"Select all\"."
+        },
         "selectedKeys": {
           "type": "string[]",
           "required": false,
           "description": "Controlled selection."
+        },
+        "selectedLabel": {
+          "type": "(selected: number, total: number) => string",
+          "required": false,
+          "description": "Hidden text of the default summary, for screen readers: (selected, total) => string. Defaults to \"<n> of <total> selected\"."
         },
         "selectionMode": {
           "type": "'none' | 'single'",
@@ -47975,6 +48133,11 @@
             "none",
             "single"
           ]
+        },
+        "selectRowLabel": {
+          "type": "(name: string) => string",
+          "required": false,
+          "description": "Accessible name of a row checkbox, from the name of the row: (name) => string. Defaults to \"Select <name>\"."
         },
         "size": {
           "type": "'sm' | 'md' | 'lg' | 'xl'",
@@ -47996,7 +48159,7 @@
         "summary": {
           "type": "ReactNode",
           "required": false,
-          "description": "Footer summary; defaults to \"<n> of <total> selected\" when selectable."
+          "description": "Footer summary. Default when selectable: the selected and the total count, \"3 / 12\"."
         },
         "toolbar": {
           "type": "ReactNode",
@@ -48049,6 +48212,12 @@
             "required": false,
             "description": "Caps the scroll area height in px; the body scrolls under the sticky header. Unset, the table grows with its rows and nothing scrolls under the header. With variant ghost the header is filled (bg) only when maxHeight is set."
           },
+          "nextLabel": {
+            "type": "string",
+            "default": "Next page",
+            "required": false,
+            "description": "Accessible name of the next button of the pager. Defaults to \"Next page\"."
+          },
           "onPageChange": {
             "type": "(page: number) => void",
             "required": false,
@@ -48085,6 +48254,12 @@
             "required": false,
             "description": "Accessible name of the pager nav. Distinguish it when several tables share a page."
           },
+          "previousLabel": {
+            "type": "string",
+            "default": "Previous page",
+            "required": false,
+            "description": "Accessible name of the previous button of the pager. Defaults to \"Previous page\"."
+          },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
             "default": "md",
@@ -48107,12 +48282,18 @@
           "rowActions": {
             "type": "(row: TableRow) => ReactNode",
             "required": false,
-            "description": "Adds a trailing 40px column with an empty header; render an IconButton xs with aria-label \"Row actions\"."
+            "description": "Adds a trailing 40px column whose header is visually hidden; render an IconButton xs with aria-label \"Row actions\"."
+          },
+          "rowActionsLabel": {
+            "type": "string",
+            "default": "Actions",
+            "required": false,
+            "description": "Visually hidden header of the rowActions column. Defaults to \"Actions\"."
           },
           "rowLabel": {
             "type": "(row: TableRow) => string",
             "required": false,
-            "description": "Accessible name for the row checkbox (\"Select Mina\"). Defaults to the first column value."
+            "description": "Name of a row, given to selectRowLabel for its checkbox (\"Mina\"). Defaults to the first column value."
           },
           "rows": {
             "type": "TableRow[]",
@@ -48125,10 +48306,21 @@
             "required": false,
             "description": "Adds the checkbox column and aria-selected on rows."
           },
+          "selectAllLabel": {
+            "type": "string",
+            "default": "Select all",
+            "required": false,
+            "description": "Accessible name of the checkbox in the header. Defaults to \"Select all\"."
+          },
           "selectedKeys": {
             "type": "string[]",
             "required": false,
             "description": "Controlled selection."
+          },
+          "selectedLabel": {
+            "type": "(selected: number, total: number) => string",
+            "required": false,
+            "description": "Hidden text of the default summary, for screen readers: (selected, total) => string. Defaults to \"<n> of <total> selected\"."
           },
           "selectionMode": {
             "type": "'none' | 'single'",
@@ -48139,6 +48331,11 @@
               "none",
               "single"
             ]
+          },
+          "selectRowLabel": {
+            "type": "(name: string) => string",
+            "required": false,
+            "description": "Accessible name of a row checkbox, from the name of the row: (name) => string. Defaults to \"Select <name>\"."
           },
           "size": {
             "type": "'sm' | 'md' | 'lg' | 'xl'",
@@ -48160,7 +48357,7 @@
           "summary": {
             "type": "ReactNode",
             "required": false,
-            "description": "Footer summary; defaults to \"<n> of <total> selected\" when selectable."
+            "description": "Footer summary. Default when selectable: the selected and the total count, \"3 / 12\"."
           },
           "toolbar": {
             "type": "ReactNode",
@@ -48384,9 +48581,9 @@
       "a11y": {
         "labelRequired": false,
         "notes": [
-          "Native table: th scope=\"col\" in thead; the actions column header is empty but present.",
+          "Native table: th scope=\"col\" in thead; the header of the actions column is visually hidden text (rowActionsLabel).",
           "A sorted heading sets aria-sort=\"ascending\" or \"descending\"; the sort control is a real button and its glyph is aria-hidden.",
-          "Row checkboxes are named \"Select <name>\"; the header one \"Select all\", with the mixed state.",
+          "Row checkboxes are named \"Select <name>\" (rowLabel, selectRowLabel); the header one \"Select all\" (selectAllLabel), with the mixed state.",
           "With selectionMode single or onRowActivate the rows are focusable (roving tabindex, arrow keys); the chosen row is also marked by aria-selected, not by its fill alone.",
           "Selected rows set aria-selected; selection is also shown by the checkbox, not by tint alone.",
           "The pager is a nav labelled \"Pagination\"; the current page has aria-current=\"page\".",
@@ -48411,7 +48608,7 @@
         {
           "id": "table",
           "title": "Table",
-          "code": "<Table\n  columns={columns}\n  rows={rows}\n  renderCell={renderCell}\n  rowActions={rowActions}\n  toolbar={toolbar}\n  selectable\n  defaultSelectedKeys={['mina']}\n  sort={{ key: 'member', direction: 'descending' }}\n  page={1}\n  pageCount={2}\n  rowLabel={(row) => String(row.member).split(' ')[0] ?? ''}\n/>"
+          "code": "<Members />"
         },
         {
           "id": "sticky-header",
@@ -48919,6 +49116,11 @@
       ],
       "el": "div",
       "props": {
+        "addedLabel": {
+          "type": "(tags: string[]) => string",
+          "required": false,
+          "description": "Live message after tags are added, from the list of added tags."
+        },
         "allowDuplicates": {
           "type": "boolean",
           "default": false,
@@ -48992,6 +49194,17 @@
             "full"
           ]
         },
+        "removedLabel": {
+          "type": "(tag: string) => string",
+          "required": false,
+          "description": "Live message after a tag is removed, from the tag."
+        },
+        "removeLabel": {
+          "type": "string",
+          "default": "Remove",
+          "required": false,
+          "description": "Accessible name of the remove button of a tag; the tag is appended. Default \"Remove\"."
+        },
         "size": {
           "type": "'sm' | 'md' | 'lg'",
           "default": "md",
@@ -49022,6 +49235,11 @@
       },
       "exportProps": {
         "TagInput": {
+          "addedLabel": {
+            "type": "(tags: string[]) => string",
+            "required": false,
+            "description": "Live message after tags are added, from the list of added tags."
+          },
           "allowDuplicates": {
             "type": "boolean",
             "default": false,
@@ -49099,6 +49317,17 @@
               "xl",
               "full"
             ]
+          },
+          "removedLabel": {
+            "type": "(tag: string) => string",
+            "required": false,
+            "description": "Live message after a tag is removed, from the tag."
+          },
+          "removeLabel": {
+            "type": "string",
+            "default": "Remove",
+            "required": false,
+            "description": "Accessible name of the remove button of a tag; the tag is appended. Default \"Remove\"."
           },
           "size": {
             "type": "'sm' | 'md' | 'lg'",
@@ -49191,6 +49420,13 @@
           "el": "input",
           "parent": "root",
           "optional": false
+        },
+        {
+          "slot": "status",
+          "dataSlot": "tag-input-status",
+          "el": "span",
+          "parent": "root",
+          "optional": false
         }
       ],
       "events": {
@@ -49215,7 +49451,7 @@
         "notes": [
           "Wrap in Field; the Field label targets the control (htmlFor).",
           "The Chip remove button is 16px (below 24px); Backspace gives an equivalent keyboard path.",
-          "Announce additions and removals politely (aria-live region), for example \"pricing added\"."
+          "Additions and removals are announced politely (aria-live region), by default \"pricing added\" and \"pricing removed\"; addedLabel and removedLabel set the text."
         ]
       },
       "flags": {
@@ -51107,7 +51343,7 @@
       "jobs": [
         "show-thinking"
       ],
-      "intent": "Show the agent reasoning as one quiet line that opens into the thought, with a moving orb and a shimmering word while the agent is still thinking.",
+      "intent": "Show the agent reasoning as one quiet line that opens into the thought, with a moving orb while the agent is still thinking.",
       "keywords": [
         "reasoning",
         "chain of thought",
@@ -51154,9 +51390,8 @@
         },
         "label": {
           "type": "string",
-          "default": "Thinking",
           "required": false,
-          "description": "The word of the head."
+          "description": "The word of the head. Default: none, the orb or the chevron stands alone."
         },
         "open": {
           "type": "boolean",
@@ -51176,11 +51411,17 @@
           "type": "'thinking' | 'done'",
           "default": "done",
           "required": false,
-          "description": "thinking moves the orb and shimmers the word.",
+          "description": "thinking moves the orb and shimmers the label.",
           "values": [
             "thinking",
             "done"
           ]
+        },
+        "statusLabel": {
+          "type": "string",
+          "default": "Thinking",
+          "required": false,
+          "description": "Hidden word that names the head while it has no label. Defaults to \"Thinking\"."
         }
       },
       "exportProps": {
@@ -51198,9 +51439,8 @@
           },
           "label": {
             "type": "string",
-            "default": "Thinking",
             "required": false,
-            "description": "The word of the head."
+            "description": "The word of the head. Default: none, the orb or the chevron stands alone."
           },
           "onOpenChange": {
             "type": "(open: boolean) => void",
@@ -51225,11 +51465,17 @@
             "type": "'thinking' | 'done'",
             "default": "done",
             "required": false,
-            "description": "thinking moves the orb and shimmers the word.",
+            "description": "thinking moves the orb and shimmers the label.",
             "values": [
               "thinking",
               "done"
             ]
+          },
+          "statusLabel": {
+            "type": "string",
+            "default": "Thinking",
+            "required": false,
+            "description": "Hidden word that names the head while it has no label. Defaults to \"Thinking\"."
           }
         }
       },
@@ -51293,7 +51539,7 @@
         "labelRequired": false,
         "notes": [
           "The head is a disclosure button; a closed body is inert and aria-hidden.",
-          "The orb and chevron are aria-hidden; the word is the name."
+          "The orb and chevron are aria-hidden; the label is the name, or the hidden statusLabel without one."
         ]
       },
       "flags": {
@@ -51307,7 +51553,7 @@
         {
           "id": "states",
           "title": "States",
-          "code": "const thought =\n  'Dark surfaces need a lighter accent step to hold contrast.\\nMoving accent/solid from 600 to 400 keeps the hue and passes on surface.';\n\n<div className=\"grid w-420 max-w-full gap-8\">\n  <Thinking status=\"thinking\" />\n  <Thinking status=\"thinking\" label=\"Thinking\">\n    {thought}\n  </Thinking>\n  <Thinking>{thought}</Thinking>\n  <Thinking defaultOpen>{thought}</Thinking>\n</div>"
+          "code": "const thought =\n  'Dark surfaces need a lighter accent step to hold contrast.\\nMoving accent/solid from 600 to 400 keeps the hue and passes on surface.';\n\n<div className=\"grid w-420 max-w-full gap-8\">\n  <Thinking status=\"thinking\" label=\"Thinking\" />\n  <Thinking status=\"thinking\" label=\"Thinking\">\n    {thought}\n  </Thinking>\n  <Thinking label=\"Thinking\">{thought}</Thinking>\n  <Thinking label=\"Thinking\" defaultOpen>\n    {thought}\n  </Thinking>\n</div>"
         }
       ]
     },
@@ -51778,6 +52024,11 @@
           "id": "revision-history-revisions",
           "title": "Revision history revisions",
           "code": "const Revisions = ({ selected, running, ...props }: Partial<TimelineProps> & First) => (\n  <Timeline aria-label=\"Revisions\" selectionMode=\"single\" defaultValue=\"pro-card-copy\" {...props}>\n    <TimelineItem\n      itemId=\"spacing-radius\"\n      {...defined({ selected, running })}\n      title=\"Caustic: spacing and radius\"\n      detail=\"6 tokens, 3 layers\"\n      time=\"2:41\"\n    />\n    <TimelineItem\n      itemId=\"pro-card-copy\"\n      title=\"Mina: Pro card copy\"\n      detail=\"2 layers\"\n      time=\"2:36\"\n    />\n    <TimelineItem\n      itemId=\"contrast-fixes\"\n      title=\"Caustic: contrast fixes\"\n      detail=\"2 tokens\"\n      time=\"2:12\"\n    />\n    <TimelineItem itemId=\"v2-3\" title=\"Published v2.3\" detail=\"orbit-pay.caustic.app\" time=\"1:20\" />\n    <TimelineItem itemId=\"figma-import\" title=\"Imported from Figma\" detail=\"14 frames\" time=\"Mon\" />\n  </Timeline>\n);\n\n<Revisions />"
+        },
+        {
+          "id": "version-badges",
+          "title": "Version badges",
+          "code": "const CATEGORIES = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;\n\nconst Plugins = () => (\n  <span className=\"flex flex-wrap gap-4\">\n    {CATEGORIES.map((category) => (\n      <Badge key={category} variant=\"outline\" tone=\"category\" category={category}>\n        {`Plugin ${category}`}\n      </Badge>\n    ))}\n  </span>\n);\n\n<Timeline aria-label=\"Versions\" selectionMode=\"single\" defaultValue=\"v2\">\n  <TimelineItem\n    itemId=\"v2\"\n    title=\"Release 2.0\"\n    detail={\n      <>\n        Restore with <Kbd>R</Kbd>\n      </>\n    }\n    time={\n      <span className=\"flex gap-4\">\n        <Badge variant=\"outline\" tone=\"success\" icon={<Check />}>\n          Passed\n        </Badge>\n        <Badge variant=\"outline\" tone=\"warning\">\n          2 warnings\n        </Badge>\n        <Badge variant=\"outline\" tone=\"danger\">\n          1 failed\n        </Badge>\n        <Badge variant=\"outline\" tone=\"info\">\n          3 notes\n        </Badge>\n        <Badge variant=\"soft\">Current</Badge>\n      </span>\n    }\n  >\n    <Plugins />\n  </TimelineItem>\n  <TimelineItem\n    itemId=\"v1\"\n    title=\"Release 1.0\"\n    detail=\"First release\"\n    time={<Badge variant=\"soft\">Archived</Badge>}\n  >\n    <Plugins />\n  </TimelineItem>\n</Timeline>"
         },
         {
           "id": "list-activity-activity-feed",
@@ -52781,6 +53032,11 @@
       ],
       "el": "div",
       "props": {
+        "changeLabel": {
+          "type": "(row: TokenDiffRow) => string",
+          "required": false,
+          "description": "Accessible name of a row, from the row. Unset, \"<name> changed from <from> to <to>\"."
+        },
         "radius": {
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full'",
           "default": "xs",
@@ -52827,6 +53083,11 @@
       },
       "exportProps": {
         "TokenDiff": {
+          "changeLabel": {
+            "type": "(row: TokenDiffRow) => string",
+            "required": false,
+            "description": "Accessible name of a row, from the row. Unset, \"<name> changed from <from> to <to>\"."
+          },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full'",
             "default": "xs",
@@ -52973,7 +53234,7 @@
       "a11y": {
         "labelRequired": false,
         "notes": [
-          "The change is stated in the row aria-label (\"changed from 12 to 20\"); del and ins carry the removed / added semantics, so the colors are not the only signal.",
+          "The change is stated in the row aria-label (changeLabel, by default \"changed from 12 to 20\"); del and ins carry the removed / added semantics, so the colors are not the only signal.",
           "text-text-tertiary is used for the decorative arrow (not the disabled colour: nothing here is disabled)."
         ]
       },
@@ -53516,7 +53777,10 @@
         "hover text",
         "info tip",
         "title text",
-        "label tip"
+        "label tip",
+        "info icon",
+        "help tooltip",
+        "what is this"
       ],
       "pairs": [
         "icon-button",
@@ -53526,13 +53790,13 @@
       "consider": [
         {
           "id": "popover",
-          "when": "the content is longer or holds links or controls"
+          "when": "the content is longer, holds links or controls, or is help that touch users must be able to read"
         }
       ],
       "guidance": [
         "It opens after 250 ms, and a neighbouring tooltip opens at once while you move along a toolbar (skipDelayDuration).",
         "Pass the shortcut prop instead of building Kbds by hand.",
-        "The trigger keeps its own aria-label; the tooltip only adds to it. Keep essential instructions out of it; touch users never see a tooltip."
+        "A tap does not open it: help that touch users must read goes in a Popover on an info IconButton, and text that everyone needs in a visible description."
       ],
       "labelRequired": false,
       "import": "import { Tooltip, TooltipProvider } from '@caustic-ui/react';",
@@ -54067,9 +54331,8 @@
         },
         "emptyLabel": {
           "type": "ReactNode",
-          "default": "Empty",
           "required": false,
-          "description": "Text of the line in an open branch that has no children. Unset is Empty; pass it to translate."
+          "description": "Text of the line in an open branch that has no children. Default: none, and no line."
         },
         "expanded": {
           "type": "readonly string[]",
@@ -54099,9 +54362,8 @@
         },
         "loadingLabel": {
           "type": "string",
-          "default": "Loading",
           "required": false,
-          "description": "Text of the busy line in a loading branch. Unset is Loading; pass it to translate."
+          "description": "Text beside the busy mark in a loading branch. Default: none, the mark alone."
         },
         "size": {
           "type": "'sm' | 'md'",
@@ -54145,9 +54407,8 @@
           },
           "emptyLabel": {
             "type": "ReactNode",
-            "default": "Empty",
             "required": false,
-            "description": "Text of the line in an open branch that has no children. Unset is Empty; pass it to translate."
+            "description": "Text of the line in an open branch that has no children. Default: none, and no line."
           },
           "expanded": {
             "type": "readonly string[]",
@@ -54177,9 +54438,8 @@
           },
           "loadingLabel": {
             "type": "string",
-            "default": "Loading",
             "required": false,
-            "description": "Text of the busy line in a loading branch. Unset is Loading; pass it to translate."
+            "description": "Text beside the busy mark in a loading branch. Default: none, the mark alone."
           },
           "onExpandedChange": {
             "type": "(expanded: readonly string[]) => void",
@@ -54952,6 +55212,7 @@
       "popover",
       "dialog",
       "tray",
+      "code-body",
       "divider",
       "title-desc",
       "display-desc",
@@ -54989,6 +55250,7 @@
       "turns",
       "turn-items",
       "tool-rows",
+      "anchor-popup",
       "container-y",
       "container-x",
       "container-x-sm",
@@ -55375,12 +55637,24 @@
       "p-cell",
       "px-cell",
       "py-cell",
+      "pt-cell",
+      "pb-cell",
+      "ps-cell",
+      "pe-cell",
       "p-bubble",
       "px-bubble",
       "py-bubble",
+      "pt-bubble",
+      "pb-bubble",
+      "ps-bubble",
+      "pe-bubble",
       "p-bar",
       "px-bar",
       "py-bar",
+      "pt-bar",
+      "pb-bar",
+      "ps-bar",
+      "pe-bar",
       "surface-inset-8",
       "surface-inset-12",
       "surface-inset-16",
@@ -55451,7 +55725,7 @@
   },
   "semantic": {
     "name": "Caustic",
-    "version": "2.0.0-alpha.4",
+    "version": "2.0.0-alpha.5",
     "groups": {
       "surface": "Backgrounds and surfaces",
       "text": "Text",
@@ -57361,6 +57635,6 @@
   "guide": {
     "choosing": "1. **Describe the need as a task, not as a widget name.** For a screen or a part of one, start with `npx @caustic-ui/cli plan \"<requirement>\"`: it gives a frame when the request needs one, the sections, and for every slot what to put there and why. It picks by words: when a pick is not what you mean, or it picks nothing, choose from the list by meaning and run it again with `--use <id,...>`. For one place, pass the task to `npx @caustic-ui/cli find \"<task>\"`. To look around first, run `npx @caustic-ui/cli discover`.\n2. **Match the task first, then the context.** Components that do the same task belong in different contexts: in a form, `select` fits; in a toolbar, `segmented-control` fits.\n3. **Read every `when` in `consider`.** Compare candidates with `npx @caustic-ui/cli show <id...> --depth api`. If a line describes your situation, switch to that component; otherwise keep your first pick.\n4. **Prefer tailored composites over hand-assembled primitives.** For check results, use `policy-findings` rather than building rows with `list`.\n5. **If nothing fits, do not force one in.** See \"When no component fits\" below.\n\n### When no component fits\n\n- **Several existing components can be placed together**: Compose them. Do not create a new component.\n- **A composite is nearly right, but the design must differ**: Do not bend the composite. Drop down to the primitives it uses and assemble them directly.\n- **No suitable primitive exists**: Prefer Caustic layout primitives (`PageContainer`, `SplitLayout`, `ResizableSplit`, `AutoGrid`, `BentoGrid`, `MasonryGrid`, `Switcher`, `Cover`, `AspectFrame`, `ScrollRail`, `OverflowCluster`) first; otherwise build the smallest possible part directly with token utilities and flex/grid. Record in one line what you looked for and why it did not fit.\n- **The same composition repeats across several screens**: Wrap it in a component inside the product code.\n\nBuilding something small from scratch is better than forcing a component against its intended meaning. Conversely, do not hand-build a component that already exists.",
     "adapting": "- **Place parts inside their parent.** A part name starts with its parent name (`Card` and `CardHeader`, `Tabs` and `TabsList`). Verify every part prop with `npx @caustic-ui/cli show <id> --depth api`.\n- **Put content in slots.** Pass other Caustic components to slot props such as `leading`, `trailing`, and `footer`. For a menu in a card corner, pass `trailing={<Menu ... />}`; `Menu` manages its open state.\n- **Let the component that owns a behavior handle it.** Prefer `Button`, `IconButton`, and `Menu` over hand-built triggers when they fit; reserve raw `<button>` for minimal bespoke token-styled primitives when no component fits.\n- **Do not reassemble what is already assembled.** Check `parts` and `guidance` in `npx @caustic-ui/cli show <id> --depth api` before building inner structure by hand.\n- **Pass state in one way only.** Use `value`, `defaultValue`, and `onValueChange` for values; `open`, `defaultOpen`, and `onOpenChange` for open state; and `checked`, `defaultChecked`, and `onCheckedChange` for checked state. Never mix a controlled prop with its default prop on the same instance.\n- **Give icon-only controls an accessible name.** Keyboard behavior is built into the component, so do not add duplicate key handlers.\n\n### Adapting a component\n\nStart with the least invasive option.\n\n1. **Choose an axis.** First check whether `variant`, `size`, `radius`, and (where exposed) `tone`, `shadow`, or `gap` produce the shape you want.\n2. **Change the content with slots and parts.**\n3. **Apply class names only for outer layout.** Use `className` on a component only to control width, outer position, or grid cell assignment. Use token utilities only.\n4. **Do not override the inner shape.** Overriding inner color, padding, typography step, or radius with classes breaks state, contrast, and sizing parity. If the shape you need is not on an axis, see \"When no component fits\".",
-    "checking": "After you draw the screen, measure it first: `npx @caustic-ui/cli audit <url>` opens the running app in both themes and reports what is off (see below). Then look at what it does not measure:\n\n- **An icon and one line of text**: The icon center and text cap center align; the icon sits in a `1lh` box matching the adjacent text line height.\n- **An icon beside wrapping text**: The icon aligns with the first line (`items-start`), never vertically centered (`items-center`) against the whole multi-line block.\n- **Text inside a fixed-height control**: The text centers cleanly inside the control height and line height does not stretch the box.\n- **Mixed text sizes on one line**: Baselines align cleanly across adjacent labels, controls, and badges.\n- **Rows of the same kind**: `audit` measures start edges and heights; check that baselines and end edges align too.\n- **An item that runs and finishes**: Nothing opens, closes or moves when its status changes.\n- **Interactive states**: Hover, pressed, keyboard focus rings, and disabled states respond cleanly without custom overrides.\n- **Primary action**: Each viewport band has at most one solid neutral primary button.\n- **Empty, loading, and error states**: Every data-backed area handles all three states with a single loading signal per area.\n- **Light and dark themes**: Text, surfaces, and hairlines stay legible in both themes using semantic tokens alone, with no `dark:` variants.\n\nFor boundary escalation, spacing ladder, typography pairing, and geometry rules, read `grammar.md` or run `npx @caustic-ui/cli grammar`.\n\n### `npx @caustic-ui/cli check`\n\nAfter you write code, run `npx @caustic-ui/cli check <files...>`. Fix every error and review every warning.\n\n- `token-unknown-class`, `token-literal`, `token-dark-variant`: unknown utility classes, literal colors or lengths, or `dark:` variants.\n- `component-unknown`, `prop-unknown`, `prop-invalid-value`, `prop-deprecated`, `prop-missing-label`: unknown components or props, invalid literal values, deprecated props, or missing accessible names.\n- `compose-outside-parent`, `compose-reinvented`, `compose-multi-primary`, `compose-decorative-button-tone`: parts outside their parent, hand-rebuilt primitives, competing primary CTAs, or decorative button tones.\n- `layout-*`, `typo-*`, `geometry-*`, `color-*`: spacing ladder, sibling margins, proximity, card nesting, weight, balance, measure, depth cue, and disabled-opacity checks.\n- `fold-threshold`, `signal-budget` (advisory), `type-role-count`: a fold around short content, three or more badges, chips or dots in one group, and more than four text roles in one region.\n- `raised-active-row`, `hairline-asymmetry`, `layout-tier-jump`, `control-size-mixed`, `geometry-nested-radius`, `layout-nested-scroll`: an element that does not fit the one around it.\n- `navlist-mixed-leading`, `media-unconstrained-img`, `css-custom-layout`, `cli-version-mismatch`: NavList leading consistency, constrained `<img>` sizing, custom CSS grid/`@media` checks, and package/CLI version alignment.\n- `motion-literal`, `motion-overshoot`, `a11y-*`: hard-coded motion, unapproved overshoot curves, and static-element click/tabIndex/alt/aria-hidden issues.\n\nExit code `0` means pass; exit `1` means fixes are needed; exit `2` means the catalog or input could not be read. Static checks inspect code only, so the rendered screen is measured by `audit`.\n\n### `npx @caustic-ui/cli audit`\n\nRun `npx @caustic-ui/cli audit <url>` on the running app, with `--route <path>` for each screen you changed. It needs Playwright and says how to install it when it is missing. It only reads: it opens the pages, measures them and presses Tab, and never clicks, types or submits.\n\n- `audit-axis-drift`: one row of a list starts at another x or has another height than the rest.\n- `audit-handle-offset`: a resize handle is not centred on the line it moves.\n- `audit-region-focus`: a focus ring is drawn around a region instead of a control.\n- `audit-nested-outline`: an outlined box sits directly inside another outlined box.\n- `audit-hidden-nav`: at a desktop width the main navigation or search is only behind a menu button.\n- `audit-chroma-area` (advisory): strong colour covers much of the first screen.\n\nIt reports only what it can measure for certain, so contrast, wrapped text and the states behind a click stay yours to review. Exit codes are those of `check`; `2` also means that Playwright is missing or the page did not open."
+    "checking": "After you draw the screen, measure it first: `npx @caustic-ui/cli audit <url>` opens the running app in both themes and reports what is off (see below). Then look at what it does not measure:\n\n- **An icon and one line of text**: The icon center and text cap center align; the icon sits in a `1lh` box matching the adjacent text line height.\n- **An icon beside wrapping text**: The icon aligns with the first line (`items-start`), never vertically centered (`items-center`) against the whole multi-line block.\n- **Text inside a fixed-height control**: The text centers cleanly inside the control height and line height does not stretch the box.\n- **Mixed text sizes on one line**: Baselines align cleanly across adjacent labels, controls, and badges.\n- **Rows of the same kind**: `audit` measures start edges and heights; check that baselines and end edges align too.\n- **An item that runs and finishes**: Nothing opens, closes or moves when its status changes.\n- **Interactive states**: Hover, pressed, keyboard focus rings, and disabled states respond cleanly without custom overrides.\n- **Primary action**: Each viewport band has at most one solid neutral primary button.\n- **Empty, loading, and error states**: Every data-backed area handles all three states with a single loading signal per area.\n- **Light and dark themes**: Text, surfaces, and hairlines stay legible in both themes using semantic tokens alone, with no `dark:` variants.\n\nFor boundary escalation, spacing ladder, typography pairing, and geometry rules, read `grammar.md` or run `npx @caustic-ui/cli grammar`.\n\n### `npx @caustic-ui/cli check`\n\nAfter you write code, run `npx @caustic-ui/cli check <files...>`. Fix every error and review every warning.\n\n- `token-unknown-class`, `token-literal`, `token-dark-variant`: unknown utility classes, literal colors or lengths, or `dark:` variants.\n- `component-unknown`, `prop-unknown`, `prop-invalid-value`, `prop-deprecated`, `prop-missing-label`: unknown components or props, invalid literal values, deprecated props, or missing accessible names.\n- `compose-outside-parent`, `compose-reinvented`, `compose-multi-primary`, `compose-decorative-button-tone`: parts outside their parent, hand-rebuilt primitives, competing primary CTAs, or decorative button tones.\n- `layout-*`, `typo-*`, `geometry-*`, `color-*`: spacing ladder, sibling margins, proximity, card nesting, weight, balance, measure, depth cue, and disabled-opacity checks.\n- `fold-threshold`, `signal-budget` (advisory), `type-role-count`: a fold around short content, three or more badges, chips or dots in one group, and more than four text roles in one region.\n- `raised-active-row`, `hairline-asymmetry`, `layout-tier-jump`, `control-size-mixed`, `geometry-nested-radius`, `layout-nested-scroll`: an element that does not fit the one around it.\n- `navlist-mixed-leading`, `media-unconstrained-img`, `css-custom-layout`, `cli-version-mismatch`: NavList leading consistency, constrained `<img>` sizing, custom CSS grid/`@media` checks, and package/CLI version alignment.\n- `motion-literal`, `motion-overshoot`, `a11y-*`: hard-coded motion, unapproved overshoot curves, and static-element click/tabIndex/alt/aria-hidden issues.\n\nExit code `0` means pass; exit `1` means fixes are needed; exit `2` means the catalog or input could not be read. Static checks inspect code only, so the rendered screen is measured by `audit`.\n\n### `npx @caustic-ui/cli audit`\n\nRun `npx @caustic-ui/cli audit <url>` on the running app, with `--route <path>` for each screen you changed. It needs Playwright and says how to install it when it is missing. It only reads: it opens the pages, measures them and presses Tab, and never clicks, types or submits.\n\nAdd `--viewport 390x844` (repeatable) to measure a narrow window too; the default is 1440x900. For a screen behind a sign-in or a few clicks, start the browser with `--remote-debugging-port=9222` (Chrome also needs `--user-data-dir=<folder>`), go to the screen and run `npx @caustic-ui/cli audit --cdp http://127.0.0.1:9222`: it measures the open page without reloading it. A `not run:` line names a rule that was skipped and why.\n\n- `audit-axis-drift`: one row of a list starts at another x or has another height than the rest.\n- `audit-handle-offset`: a resize handle is not centred on the line it moves.\n- `audit-region-focus`: a focus ring is drawn around a region instead of a control.\n- `audit-nested-outline`: an outlined box sits directly inside another outlined box.\n- `audit-hidden-nav`: at a desktop width the main navigation or search is only behind a menu button.\n- `audit-chroma-area` (advisory): strong colour covers much of the first screen.\n\nIt reports only what it can measure for certain, so contrast, wrapped text and the states behind a click stay yours to review. Exit codes are those of `check`; `2` also means that Playwright is missing, the page did not open, or no rule could run."
   }
 }

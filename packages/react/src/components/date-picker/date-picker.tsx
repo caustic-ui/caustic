@@ -5,18 +5,21 @@ import { useRef, type ComponentProps, type KeyboardEvent, type ReactNode, type J
 import { cn } from '../../lib/cn.ts';
 import { usePortalContainer } from '../../lib/portal-container.ts';
 import { defined } from '../../lib/defined.ts';
-import { EDGE_GAP } from '../../lib/floating.ts';
+import { ANCHOR_GAP, EDGE_GAP } from '../../lib/floating.ts';
 import type { Radius, Shadow, Size } from '../../lib/common-props.ts';
 import type { FieldVariant } from '../../lib/field-face.ts';
-import { formatValue, parseIso, type DateValue } from '../../lib/calendar-date.ts';
+import { DEFAULT_LOCALE, formatValue, parseIso, type DateValue } from '../../lib/calendar-date.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import { usePresence } from '../../hooks/use-presence.ts';
-import { Calendar, type CalendarProps, type CalendarShortcut } from '../calendar/calendar.tsx';
+import {
+  Calendar,
+  type CalendarLabels,
+  type CalendarProps,
+  type CalendarShortcut,
+} from '../calendar/calendar.tsx';
 import { useFieldContext } from '../field/field-context.ts';
 import { PickerTrigger, PickerTriggerChevron } from '../picker-trigger/picker-trigger.tsx';
 import { datePickerLengthVariants, datePickerVariants } from './date-picker.variants.ts';
-
-const defaultRangeLength = (days: number) => `${days} ${days === 1 ? 'day' : 'days'}`;
 
 export interface DatePickerProps extends Omit<
   ComponentProps<'div'>,
@@ -30,9 +33,15 @@ export interface DatePickerProps extends Omit<
   /** Controlled panel visibility. */
   open?: boolean;
   defaultOpen?: boolean;
-  /** Shown in the trigger until a value exists. */
+  /** Shown in the trigger until a value exists. Default: none, the calendar icon alone; screen readers then get panelLabel. */
   placeholder?: ReactNode;
-  /** Passed to the Calendar footer. */
+  /** Language of the dates in the trigger and of the Calendar, as a BCP 47 tag ("ko-KR"). Default "en-US". */
+  locale?: string | undefined;
+  /** Accessible name of the calendar panel, and hidden text of an empty trigger without a placeholder. Default "Choose dates", or "Choose a date" in single mode. */
+  panelLabel?: string | undefined;
+  /** Texts of the Calendar: its accessible names and the footer presets. */
+  labels?: Partial<CalendarLabels> | undefined;
+  /** Passed to the Calendar footer: true (default) shows the presets that have a text in `labels`. */
   shortcuts?: boolean | CalendarShortcut[];
   /** Override of today (ISO date). */
   today?: string;
@@ -40,7 +49,7 @@ export interface DatePickerProps extends Omit<
   invalid?: boolean;
   /**
    * Range length after a complete range, at the right end of the trigger just left of the chevron, in tertiary
-   * (“7 days”). Receives the day count (both ends included). Default: “N days” (“1 day”); false hides it.
+   * (“7 days”). Receives the day count (both ends included). Default: none, as with false.
    */
   formatRangeLength?: ((days: number) => ReactNode) | false | undefined;
   /** Form field name (ISO value; a range posts name-from / name-to). */
@@ -66,14 +75,17 @@ export function DatePicker({
   defaultValue,
   open,
   defaultOpen,
-  placeholder = 'Select a date',
+  placeholder,
+  locale = DEFAULT_LOCALE,
+  panelLabel,
+  labels,
   shortcuts,
   today,
   disabled,
   invalid,
   name,
   inline = false,
-  formatRangeLength = defaultRangeLength,
+  formatRangeLength,
   onValueChange,
   onOpenChange,
   variant,
@@ -105,7 +117,7 @@ export function DatePicker({
   const presence = usePresence(inline && isOpen ? ['calendar'] : [], (key) => key);
   const panel = presence.entries[0];
 
-  const text = formatValue(val);
+  const text = formatValue(val, locale);
   const complete = (v: DateValue) =>
     mode === 'single' || typeof v === 'string' || v.to !== undefined;
   const choose = (v: DateValue) => {
@@ -124,11 +136,14 @@ export function DatePicker({
   const length =
     days !== null && days !== undefined && formatRangeLength ? formatRangeLength(days) : null;
 
+  const label = panelLabel ?? (mode === 'single' ? 'Choose a date' : 'Choose dates');
+
   const trigger = (
     <PickerTrigger
       ref={triggerRef}
       data-slot="date-picker-trigger"
-      {...defined({ variant: variant ?? field?.variant, radius, size, placeholder })}
+      {...defined({ variant: variant ?? field?.variant, radius, size })}
+      placeholder={placeholder ?? <span className="sr-only">{label}</span>}
       leading={<CalendarIcon />}
       trailing={
         <>
@@ -159,13 +174,14 @@ export function DatePicker({
       mode={mode}
       value={val ?? undefined}
       today={today}
+      locale={locale}
+      labels={labels}
       shortcuts={shortcuts}
       onValueChange={choose}
       {...(shadow !== undefined ? { shadow } : {})}
       {...extra}
     />
   );
-  const label = mode === 'single' ? 'Choose a date' : 'Choose dates';
   const hidden =
     name &&
     (range ? (
@@ -227,7 +243,7 @@ export function DatePicker({
             aria-label={label}
             side="bottom"
             align="start"
-            sideOffset={8}
+            sideOffset={ANCHOR_GAP}
             collisionPadding={EDGE_GAP}
             className="z-60 origin-(--radix-popover-content-transform-origin) outline-none data-[state=open]:animate-enter data-[state=closed]:animate-exit enter-scale enter-from-side"
             onOpenAutoFocus={(e) => {

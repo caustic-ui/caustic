@@ -28,6 +28,7 @@ import {
   NavListSubItem,
   type NavListItemProps,
   type NavListProps,
+  type NavListSubItemProps,
 } from './nav-list.tsx';
 
 const frame = (children: ReactNode) => (
@@ -54,9 +55,13 @@ type ItemCaseProps = Pick<
   | 'meta'
   | 'onClick'
   | 'onSelect'
->;
+  | 'itemProps'
+> & {
+  /** itemProps of the first sub-item (Orbit Pay). */
+  subItemProps?: NavListSubItemProps['itemProps'];
+};
 
-/** Item-level props apply to the first item (Projects; with kind pages it carries the frame count); onAdd goes to the Library group. */
+/** Item-level props apply to the first item (Projects; with kind pages it carries the frame count), subItemProps to its first sub-item; onAdd goes to the Library group. */
 function Cases(
   raw: Partial<NavListProps> & Partial<ItemCaseProps> & Pick<NavListGroupProps, 'onAdd'>,
 ) {
@@ -73,6 +78,8 @@ function Cases(
       onSelect,
       onExpandedChange,
       revealOn,
+      itemProps,
+      subItemProps,
       onAdd,
       ...rest
     } = raw;
@@ -89,10 +96,17 @@ function Cases(
               status,
               meta,
             })}
-            {...defined({ expanded, revealOn })}
+            {...defined({ expanded, revealOn, itemProps })}
             defaultExpanded={defaultExpanded ?? true}
             {...defined({ onClick, onSelect, onExpandedChange })}
-            sub={projectsSub}
+            sub={
+              <>
+                <NavListSubItem href="#orbit-pay" {...defined({ itemProps: subItemProps })}>
+                  Orbit Pay
+                </NavListSubItem>
+                <NavListSubItem href="#field-notes">Field Notes</NavListSubItem>
+              </>
+            }
           >
             Projects
           </NavListItem>
@@ -126,6 +140,25 @@ export const fixture: Fixture = defineFixture({
             {['Home', 'Sessions', 'Projects', 'Files', 'Members', 'Billing'].map((page) => (
               <NavListItem key={page} current={page === 'Home'}>
                 {page}
+              </NavListItem>
+            ))}
+          </NavListGroup>
+        </NavList>
+      </div>
+    ),
+    // Only the rows in view are mounted, so each one says its place in the whole list.
+    'windowed-rows': () => (
+      <div className="h-160 w-260 overflow-y-auto">
+        <NavList aria-label="Runs">
+          <NavListGroup>
+            {[41, 42, 43, 44, 45, 46].map((run) => (
+              <NavListItem
+                key={run}
+                href={`#run-${run}`}
+                current={run === 42}
+                itemProps={{ 'aria-posinset': run, 'aria-setsize': 500, 'data-index': run - 1 }}
+              >
+                Run {run}
               </NavListItem>
             ))}
           </NavListGroup>

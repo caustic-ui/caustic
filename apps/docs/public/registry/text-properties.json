@@ -3,7 +3,7 @@
   "id": "text-properties",
   "kind": "component",
   "title": "text-properties",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "components/text-properties/index.ts",

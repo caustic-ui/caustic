@@ -89,6 +89,48 @@ export const scenarios = [
     expect: [{ hidden: 'root' }, { focused: 'next' }],
   },
   {
+    name: 'the opener was in a tab that is left: focus goes to the selected tab and selects no other',
+    props: { from: 'tab' },
+    steps: [...openAndClose.slice(0, 2), { do: 'click', slot: 'confirm' }],
+    expect: [
+      { hidden: 'root' },
+      { focused: 'tab-result' },
+      { slot: 'tab-result', attr: { 'aria-selected': 'true' } },
+      { slot: 'tabs', attr: { 'data-changes': '0' } },
+    ],
+  },
+  {
+    name: 'the tab that is left had the focus before: focus still goes to the selected tab',
+    props: { from: 'tab' },
+    steps: [
+      { do: 'click', slot: 'tab-plan' },
+      { do: 'press', key: 'Tab' },
+      { do: 'press', key: 'Enter' },
+      { do: 'press', key: 'Enter' },
+    ],
+    expect: [
+      { hidden: 'root' },
+      { focused: 'tab-result' },
+      { slot: 'tab-result', attr: { 'aria-selected': 'true' } },
+      { slot: 'tabs', attr: { 'data-changes': '0' } },
+    ],
+  },
+  {
+    name: 'a key on the tab opened the dialog and that tab is left: focus goes to the selected tab',
+    props: { from: 'tab' },
+    steps: [
+      { do: 'click', slot: 'tab-plan' },
+      { do: 'press', key: 'o' },
+      { do: 'press', key: 'Enter' },
+    ],
+    expect: [
+      { hidden: 'root' },
+      { focused: 'tab-result' },
+      { slot: 'tab-result', attr: { 'aria-selected': 'true' } },
+      { slot: 'tabs', attr: { 'data-changes': '0' } },
+    ],
+  },
+  {
     name: 'onCloseAutoFocus with preventDefault keeps the focus where the app put it',
     props: { from: 'button', sendsFocus: true },
     steps: [...openAndClose],

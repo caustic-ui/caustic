@@ -16,7 +16,9 @@ type BadgeVariantAxes = {
 
 // Badge (2.0). tone is the colour family, variant the emphasis. Neutral is ink: its soft is surface-muted with
 // text-secondary. A status tone takes its own wash (soft), edge (outline) and text. Colour is set per tone and variant
-// in compounds, so no two colour classes meet on one element.
+// in compounds, so no two colour classes meet on one element. A status outline reads --cs-outline-* first: only a selected row
+// sets them, and there the badge takes the solid of its tone with the on text, because its own text is lost on the ink.
+// A category outline does the same in categoryTagClass.
 // tone category has no compounds of its own: Badge adds the category classes (categoryTagClass, or the token slots of
 // badgeCategoryTokenClass) after these, so the neutral and status compounds never apply to a category badge.
 // radius: full (pill) by default; xs is the square tag. size is the tag scale shared with Chip: height 20 / 24 / 28 / 32,
@@ -57,25 +59,25 @@ export const badgeVariants: VariantFn<BadgeVariantAxes> = cva(
         tone: 'success',
         variant: 'outline',
         className:
-          'bg-transparent text-success-text shadow-[inset_0_0_0_1px_var(--cs-color-success-edge)]',
+          'bg-[var(--cs-outline-success-fill,transparent)] text-[color:var(--cs-outline-success-text,var(--color-success-text))] shadow-[inset_0_0_0_1px_var(--cs-outline-edge,var(--cs-color-success-edge))]',
       },
       {
         tone: 'warning',
         variant: 'outline',
         className:
-          'bg-transparent text-warning-text shadow-[inset_0_0_0_1px_var(--cs-color-warning-edge)]',
+          'bg-[var(--cs-outline-warning-fill,transparent)] text-[color:var(--cs-outline-warning-text,var(--color-warning-text))] shadow-[inset_0_0_0_1px_var(--cs-outline-edge,var(--cs-color-warning-edge))]',
       },
       {
         tone: 'danger',
         variant: 'outline',
         className:
-          'bg-transparent text-danger-text shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge)]',
+          'bg-[var(--cs-outline-danger-fill,transparent)] text-[color:var(--cs-outline-danger-text,var(--color-danger-text))] shadow-[inset_0_0_0_1px_var(--cs-outline-edge,var(--cs-color-danger-edge))]',
       },
       {
         tone: 'info',
         variant: 'outline',
         className:
-          'bg-transparent text-info-text shadow-[inset_0_0_0_1px_var(--cs-color-info-edge)]',
+          'bg-[var(--cs-outline-info-fill,transparent)] text-[color:var(--cs-outline-info-text,var(--color-info-text))] shadow-[inset_0_0_0_1px_var(--cs-outline-edge,var(--cs-color-info-edge))]',
       },
     ],
     defaultVariants: { tone: 'neutral', variant: 'soft', radius: 'full', size: 'xs', lead: false },
@@ -121,8 +123,7 @@ export const badgeTokenVariants: VariantFn<BadgeTokenVariantAxes> = cva(
   {
     variants: {
       tone: {
-        neutral:
-          '[--tone-fill:var(--cs-color-bg-sunken)] [--chip-edge:var(--cs-color-border-subtle)]',
+        neutral: '[--tone-fill:var(--color-bg-sunken)] [--chip-edge:var(--cs-color-border-subtle)]',
         success:
           '[--tone-fill:var(--cs-color-success-wash)] [--chip-edge:var(--cs-color-success-edge)]',
         warning:

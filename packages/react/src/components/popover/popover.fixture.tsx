@@ -55,6 +55,23 @@ export const fixture: Fixture = defineFixture({
         </div>
       </Popover>
     ),
+    // Help on an info button: it opens on press, so touch users can read it too.
+    'info-button': () => (
+      <div className="flex items-center gap-4 text-small text-text">
+        Retention
+        <Popover
+          aria-label="About retention"
+          side="top"
+          anchor={
+            <IconButton label="About retention" size="xs" radius="full">
+              <Info />
+            </IconButton>
+          }
+        >
+          <PopoverDescription>Kept for 30 days.</PopoverDescription>
+        </Popover>
+      </div>
+    ),
     anchored: () => (
       <div className="flex items-start gap-24">
         <div className="grid justify-items-start gap-10">

@@ -202,6 +202,7 @@
                   "panel",
                   "bar",
                   "tray",
+                  "code-body",
                   "section",
                   "page",
                   "divider",
@@ -240,7 +241,8 @@
                   "page-sections",
                   "turns",
                   "turn-items",
-                  "tool-rows"
+                  "tool-rows",
+                  "anchor-popup"
                 ]
               },
               "note": {
@@ -597,6 +599,7 @@
                   "panel",
                   "bar",
                   "tray",
+                  "code-body",
                   "section",
                   "page",
                   "divider",
@@ -635,7 +638,8 @@
                   "page-sections",
                   "turns",
                   "turn-items",
-                  "tool-rows"
+                  "tool-rows",
+                  "anchor-popup"
                 ]
               },
               "note": {
@@ -1006,6 +1010,7 @@
                   "panel",
                   "bar",
                   "tray",
+                  "code-body",
                   "section",
                   "page",
                   "divider",
@@ -1044,7 +1049,8 @@
                   "page-sections",
                   "turns",
                   "turn-items",
-                  "tool-rows"
+                  "tool-rows",
+                  "anchor-popup"
                 ]
               },
               "note": {
@@ -1220,6 +1226,7 @@
                 "panel",
                 "bar",
                 "tray",
+                "code-body",
                 "section",
                 "page",
                 "divider",
@@ -1258,7 +1265,8 @@
                 "page-sections",
                 "turns",
                 "turn-items",
-                "tool-rows"
+                "tool-rows",
+                "anchor-popup"
               ]
             },
             "radius": {
@@ -1783,6 +1791,7 @@
                     "panel",
                     "bar",
                     "tray",
+                    "code-body",
                     "section",
                     "page",
                     "divider",
@@ -1821,7 +1830,8 @@
                     "page-sections",
                     "turns",
                     "turn-items",
-                    "tool-rows"
+                    "tool-rows",
+                    "anchor-popup"
                   ]
                 }
               },
@@ -1896,6 +1906,7 @@
                 "panel",
                 "bar",
                 "tray",
+                "code-body",
                 "section",
                 "page",
                 "divider",
@@ -1934,7 +1945,8 @@
                 "page-sections",
                 "turns",
                 "turn-items",
-                "tool-rows"
+                "tool-rows",
+                "anchor-popup"
               ]
             },
             "radius": {
@@ -2002,6 +2014,7 @@
                 "panel",
                 "bar",
                 "tray",
+                "code-body",
                 "section",
                 "page",
                 "divider",
@@ -2040,7 +2053,8 @@
                 "page-sections",
                 "turns",
                 "turn-items",
-                "tool-rows"
+                "tool-rows",
+                "anchor-popup"
               ]
             },
             "align": {
@@ -2113,6 +2127,7 @@
                 "panel",
                 "bar",
                 "tray",
+                "code-body",
                 "section",
                 "page",
                 "divider",
@@ -2151,7 +2166,8 @@
                 "page-sections",
                 "turns",
                 "turn-items",
-                "tool-rows"
+                "tool-rows",
+                "anchor-popup"
               ]
             },
             "radius": {
@@ -2219,6 +2235,7 @@
                 "panel",
                 "bar",
                 "tray",
+                "code-body",
                 "section",
                 "page",
                 "divider",
@@ -2257,7 +2274,8 @@
                 "page-sections",
                 "turns",
                 "turn-items",
-                "tool-rows"
+                "tool-rows",
+                "anchor-popup"
               ]
             },
             "align": {
@@ -2342,6 +2360,7 @@
                 "panel",
                 "bar",
                 "tray",
+                "code-body",
                 "section",
                 "page",
                 "divider",
@@ -2380,7 +2399,8 @@
                 "page-sections",
                 "turns",
                 "turn-items",
-                "tool-rows"
+                "tool-rows",
+                "anchor-popup"
               ]
             },
             "radius": {
@@ -2448,6 +2468,7 @@
                 "panel",
                 "bar",
                 "tray",
+                "code-body",
                 "section",
                 "page",
                 "divider",
@@ -2486,7 +2507,8 @@
                 "page-sections",
                 "turns",
                 "turn-items",
-                "tool-rows"
+                "tool-rows",
+                "anchor-popup"
               ]
             },
             "align": {
@@ -2599,6 +2621,7 @@
                 "panel",
                 "bar",
                 "tray",
+                "code-body",
                 "section",
                 "page",
                 "divider",
@@ -2637,7 +2660,8 @@
                 "page-sections",
                 "turns",
                 "turn-items",
-                "tool-rows"
+                "tool-rows",
+                "anchor-popup"
               ]
             },
             "radius": {
@@ -2705,6 +2729,7 @@
                 "panel",
                 "bar",
                 "tray",
+                "code-body",
                 "section",
                 "page",
                 "divider",
@@ -2743,7 +2768,8 @@
                 "page-sections",
                 "turns",
                 "turn-items",
-                "tool-rows"
+                "tool-rows",
+                "anchor-popup"
               ]
             },
             "align": {
@@ -2888,6 +2914,7 @@
                 "panel",
                 "bar",
                 "tray",
+                "code-body",
                 "section",
                 "page",
                 "divider",
@@ -2926,7 +2953,8 @@
                 "page-sections",
                 "turns",
                 "turn-items",
-                "tool-rows"
+                "tool-rows",
+                "anchor-popup"
               ]
             },
             "radius": {
@@ -3311,6 +3339,7 @@
                     "panel",
                     "bar",
                     "tray",
+                    "code-body",
                     "section",
                     "page",
                     "divider",
@@ -3349,7 +3378,8 @@
                     "page-sections",
                     "turns",
                     "turn-items",
-                    "tool-rows"
+                    "tool-rows",
+                    "anchor-popup"
                   ]
                 }
               },
@@ -3424,6 +3454,7 @@
                 "panel",
                 "bar",
                 "tray",
+                "code-body",
                 "section",
                 "page",
                 "divider",
@@ -3462,7 +3493,8 @@
                 "page-sections",
                 "turns",
                 "turn-items",
-                "tool-rows"
+                "tool-rows",
+                "anchor-popup"
               ]
             },
             "radius": {
@@ -3530,6 +3562,7 @@
                 "panel",
                 "bar",
                 "tray",
+                "code-body",
                 "section",
                 "page",
                 "divider",
@@ -3568,7 +3601,8 @@
                 "page-sections",
                 "turns",
                 "turn-items",
-                "tool-rows"
+                "tool-rows",
+                "anchor-popup"
               ]
             },
             "align": {
@@ -3641,6 +3675,7 @@
                 "panel",
                 "bar",
                 "tray",
+                "code-body",
                 "section",
                 "page",
                 "divider",
@@ -3679,7 +3714,8 @@
                 "page-sections",
                 "turns",
                 "turn-items",
-                "tool-rows"
+                "tool-rows",
+                "anchor-popup"
               ]
             },
             "radius": {
@@ -3747,6 +3783,7 @@
                 "panel",
                 "bar",
                 "tray",
+                "code-body",
                 "section",
                 "page",
                 "divider",
@@ -3785,7 +3822,8 @@
                 "page-sections",
                 "turns",
                 "turn-items",
-                "tool-rows"
+                "tool-rows",
+                "anchor-popup"
               ]
             },
             "align": {
@@ -3870,6 +3908,7 @@
                 "panel",
                 "bar",
                 "tray",
+                "code-body",
                 "section",
                 "page",
                 "divider",
@@ -3908,7 +3947,8 @@
                 "page-sections",
                 "turns",
                 "turn-items",
-                "tool-rows"
+                "tool-rows",
+                "anchor-popup"
               ]
             },
             "radius": {
@@ -3976,6 +4016,7 @@
                 "panel",
                 "bar",
                 "tray",
+                "code-body",
                 "section",
                 "page",
                 "divider",
@@ -4014,7 +4055,8 @@
                 "page-sections",
                 "turns",
                 "turn-items",
-                "tool-rows"
+                "tool-rows",
+                "anchor-popup"
               ]
             },
             "align": {
@@ -4127,6 +4169,7 @@
                 "panel",
                 "bar",
                 "tray",
+                "code-body",
                 "section",
                 "page",
                 "divider",
@@ -4165,7 +4208,8 @@
                 "page-sections",
                 "turns",
                 "turn-items",
-                "tool-rows"
+                "tool-rows",
+                "anchor-popup"
               ]
             },
             "radius": {
@@ -4233,6 +4277,7 @@
                 "panel",
                 "bar",
                 "tray",
+                "code-body",
                 "section",
                 "page",
                 "divider",
@@ -4271,7 +4316,8 @@
                 "page-sections",
                 "turns",
                 "turn-items",
-                "tool-rows"
+                "tool-rows",
+                "anchor-popup"
               ]
             },
             "align": {
@@ -4380,5 +4426,5 @@
     }
   },
   "title": "Caustic archetype: one frame, section or module",
-  "version": "2.0.0-alpha.4"
+  "version": "2.0.0-alpha.5"
 }

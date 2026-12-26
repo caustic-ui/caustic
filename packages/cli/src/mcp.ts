@@ -47,7 +47,7 @@ import {
 } from './archetypes.ts';
 import type { ArchetypeSet } from './blueprint.ts';
 import { CORE_ARCHETYPE_ORIGIN } from './origin.ts';
-import { AUDIT_THEMES, AuditError, runAudit } from './audit/index.ts';
+import { AUDIT_THEMES, AuditError, NO_ADDRESS, runAudit } from './audit/index.ts';
 import { component, componentOrArchetype, DEPTHS, showData, type Depth } from './show.ts';
 import { InputError, run as runCheck } from './check/index.ts';
 import { discover, SCOPES, type ScopeFilter } from './discover.ts';
@@ -344,13 +344,25 @@ export const TOOLS: Tool[] = [
   {
     name: 'audit',
     description:
-      'Open a running app in a browser and measure what code does not show: list rows off their shared start or height, resize handles beside their line, focus rings around regions, outlines inside outlines, navigation hidden on desktop, and colour area. Only reads: it clicks and types nothing and moves focus with Tab. Needs playwright in the project. Pass listRules=true to see the rules.',
+      'Open a running app in a browser and measure what code does not show: list rows off their shared start or height, resize handles beside their line, focus rings around regions, outlines inside outlines, navigation hidden on desktop, and colour area. Only reads: it clicks and types nothing and moves focus with Tab. With cdp it measures the page a running browser has open, for example one behind a sign-in, and leaves it as it was. rules in the answer says which rules ran on each page and size, and why one did not. Needs playwright in the project. Pass listRules=true to see the rules.',
     inputSchema: {
       type: 'object',
       properties: {
         url: {
           type: 'string',
-          description: 'Address of the running app, for example http://localhost:5173.',
+          description:
+            'Address of the running app, for example http://localhost:5173. With cdp: the open tab to measure, needed only when several are open.',
+        },
+        cdp: {
+          type: 'string',
+          description:
+            'Address of a running browser started with --remote-debugging-port, for example http://127.0.0.1:9222. Measures its open page without reloading it. Not with theme or routes.',
+        },
+        viewports: {
+          type: 'array',
+          items: { type: 'string' },
+          description:
+            'Window sizes as width x height, for example ["1440x900", "390x844"]. Default 1440x900, or the size of the open page with cdp.',
         },
         routes: {
           type: 'array',
@@ -935,7 +947,7 @@ async function callTool(
           })),
         };
       }
-      for (const key of ['routes', 'rules'])
+      for (const key of ['routes', 'rules', 'viewports'])
         if (
           a[key] !== undefined &&
           (!Array.isArray(a[key]) || !a[key].every((x) => typeof x === 'string'))
@@ -948,14 +960,19 @@ async function callTool(
           `theme must be light, dark or both, got "${themeArg}"`,
           closest(themeArg, AUDIT_THEMES),
         );
-      const { findings, summary } = await runAudit(need(a, 'url'), {
+      const url = optStr(a, 'url');
+      const cdp = optStr(a, 'cdp');
+      if (url === undefined && cdp === undefined) throw new UsageError(NO_ADDRESS);
+      const { findings, summary, rules, notices } = await runAudit(url, {
         cwd,
         ...(theme ? { theme } : {}),
+        ...(cdp === undefined ? {} : { cdp }),
         routes: strings(a.routes),
         rules: strings(a.rules),
+        viewports: strings(a.viewports),
         advisory: optBool(a, 'advisory') === true,
       });
-      return { summary, findings };
+      return { summary, findings, rules, ...(notices ? { notices } : {}) };
     }
     case 'plan': {
       if (

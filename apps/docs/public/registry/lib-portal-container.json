@@ -3,7 +3,7 @@
   "id": "lib-portal-container",
   "kind": "lib",
   "title": "lib/portal-container.ts",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "lib/portal-container.ts",

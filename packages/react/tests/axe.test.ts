@@ -573,7 +573,11 @@ async function markFaces(page: Page, seen: string[]): Promise<string[]> {
       const ratio = (Math.max(own, pageLight) + 0.05) / (Math.min(own, pageLight) + 0.05);
       if (ratio < 3 || el.closest(':disabled, [aria-disabled="true"], [data-disabled]')) continue;
       if (el.textContent.trim() === '' && !el.querySelector('svg')) continue;
-      const key = `${el.dataset.slot ?? el.tagName} ${el.className}`;
+      // The same face with other parts in it is another case: a row that holds a badge is measured again.
+      const parts = new Set(
+        [...el.querySelectorAll<HTMLElement>('[data-slot]')].map((part) => part.dataset.slot),
+      );
+      const key = `${el.dataset.slot ?? el.tagName} ${el.className} ${[...parts].join(' ')}`;
       if (measured.includes(key) || keys.includes(key)) continue;
       el.dataset.face = String(keys.length);
       keys.push(key);
@@ -652,10 +656,15 @@ async function faceProblems(page: Page, index: number, state: string): Promise<F
         if (!part.el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
         // Skip what is clipped away (visually hidden text) and what another face inside this one carries.
         let clipped = false;
+        // The opacity of the part on its face (within), and of the group that holds the face too (opacity).
+        let within = 1;
         let opacity = 1;
+        let onFace = false;
         for (let up: Element | null = part.el; up; up = up.parentElement) {
           const style = getComputedStyle(up);
-          opacity *= Number(style.opacity);
+          onFace ||= rgba(style.backgroundColor)[3] === 255;
+          if (onFace) opacity *= Number(style.opacity);
+          else within *= Number(style.opacity);
           const size = up.getBoundingClientRect();
           if (style.overflow !== 'visible' && size.width <= 1) clipped = true;
         }
@@ -673,7 +682,7 @@ async function faceProblems(page: Page, index: number, state: string): Promise<F
         if (!top || !(root.contains(top) || top.contains(root))) continue;
         const face = drawn(x, y);
         const ink = rgba(getComputedStyle(part.el).color);
-        const alpha = ((ink[3] ?? 255) / 255) * opacity;
+        const alpha = ((ink[3] ?? 255) / 255) * within * opacity;
         const own = [0, 1, 2].map((i) => {
           const f = face[i] ?? 0;
           // The face pixel already carries the opacity of the group; the ink is mixed with what lies outside for it.
@@ -789,6 +798,47 @@ void describe('text on a strong face', () => {
         results.flatMap((r) => r.problems),
         [],
       );
+    });
+  }
+
+  for (const theme of THEMES) {
+    void test(`a switch with a status tone draws a line that stands off a selected row [${theme}]`, async () => {
+      if (!harness) throw new Error('harness is not started');
+      const page = await harness.newPage({ theme, reducedMotion: true });
+      try {
+        await renderFixture(page, 'switch', { ex: 'selected-row' });
+        const drawn = await page.evaluate(() => {
+          const ctx = document.createElement('canvas').getContext('2d', {
+            willReadFrequently: true,
+          });
+          if (!ctx) throw new Error('no 2d context');
+          const rgb = (colour: string) => {
+            ctx.clearRect(0, 0, 1, 1);
+            ctx.fillStyle = colour;
+            ctx.fillRect(0, 0, 1, 1);
+            return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+          };
+          return ['success', 'warning', 'danger', 'info'].map((tone) => {
+            const track = document.querySelector(`[aria-label="${tone} selected"]`);
+            const row = track?.closest('.selected');
+            if (!track || !row) throw new Error(`no ${tone} switch in a selected row`);
+            const line = getComputedStyle(track)
+              .boxShadow.split(/,(?![^(]*\))/)
+              .find((layer) => layer.includes('0px 0px 0px 1px inset'));
+            return {
+              tone,
+              line: rgb(/\w+\([^)]*\)/.exec(line ?? '')?.[0] ?? 'transparent'),
+              row: rgb(getComputedStyle(row).backgroundColor),
+            };
+          });
+        });
+        assert.deepEqual(
+          drawn.filter(({ line, row }) => contrastOf(line, row) < 3).map(({ tone }) => tone),
+          [],
+        );
+      } finally {
+        await page.close();
+      }
     });
   }
 });

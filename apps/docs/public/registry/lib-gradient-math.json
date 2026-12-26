@@ -3,7 +3,7 @@
   "id": "lib-gradient-math",
   "kind": "lib",
   "title": "lib/gradient-math.ts",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "lib/gradient-math.ts",

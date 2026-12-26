@@ -37,6 +37,8 @@ export interface GradientEditorStripProps extends Omit<
   radius?: BlockRadius | undefined;
   /** Bar height step: xs, sm, md (default) and lg. */
   size?: Exclude<Size, 'xl'> | undefined;
+  /** Accessible name of the group of stops; unset, the group has none (each handle is named by stopLabel). */
+  'aria-label'?: string;
   /** aria-label of the stop handle index (1-based). Required; no built-in default. */
   stopLabel: (index: number) => string;
   /** Color stops: position 0-100 (whole percent) and a CSS color. */
@@ -158,7 +160,6 @@ export function GradientEditorStrip({
   return (
     <div
       role="group"
-      aria-label="Gradient stops"
       data-slot="gradient-editor-strip"
       data-disabled={disabled || undefined}
       className={cn(

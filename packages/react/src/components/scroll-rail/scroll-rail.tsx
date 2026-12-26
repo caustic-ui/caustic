@@ -15,6 +15,7 @@ import {
 import { ChevronLeft, ChevronRight } from '../../icons/index.ts';
 import { useScrollFocus } from '../../hooks/use-scroll-focus.ts';
 import { cn } from '../../lib/cn.ts';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { isMotionReduced } from '../../lib/motion-presets.tsx';
 import { IconButton } from '../icon-button/index.ts';
 import {
@@ -114,7 +115,8 @@ export function ScrollRail({
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [overflow, setOverflow] = useState<OverflowState>({ start: false, end: false });
   // A tab stop only while the items overflow and hold nothing operable: with cards that are links, Tab goes to the links.
-  const tabIndex = useScrollFocus(trackRef);
+  const { focusRef, tabIndex } = useScrollFocus();
+  const attachTrack = useMergedRefs(trackRef, focusRef);
 
   const updateOverflow = useCallback(() => {
     const el = trackRef.current;
@@ -161,7 +163,7 @@ export function ScrollRail({
         {...props}
       >
         <div
-          ref={trackRef}
+          ref={attachTrack}
           data-slot="scroll-rail-track"
           data-can-scroll-start={startAttr}
           data-can-scroll-end={endAttr}

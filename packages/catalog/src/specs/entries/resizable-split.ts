@@ -52,6 +52,8 @@ export const entry: CatalogEntryInput = defineEntry({
       'Breakpoint below which horizontal panels stack into one column and hide the handle: sm (640px), md (900px, default) or none.',
     gap: 'Gap around the divider on the canonical spacing ladder: none (default), sm (8px) or md (12px).',
     handleLabel: 'Accessible label for the separator handle. Defaults to "Resize panels".',
+    collapsedLabel:
+      'Value text of the handle while the sized panel is collapsed. Default "Collapsed".',
     children: 'ResizableSplitPrimary and ResizableSplitSecondary slots.',
   },
   events: {
@@ -84,7 +86,7 @@ export const entry: CatalogEntryInput = defineEntry({
     a11yNotes: [
       'Composes ResizeHandle as a focusable role="separator" wired via aria-controls to ResizableSplitPrimary with percentage aria-valuetext.',
       'When collapsed, ResizableSplitPrimary receives inert so keyboard focus skips hidden controls inside it.',
-      'Supply a localized handleLabel when the application is translated.',
+      'Supply a localized handleLabel and collapsedLabel when the application is translated.',
     ],
   },
 });

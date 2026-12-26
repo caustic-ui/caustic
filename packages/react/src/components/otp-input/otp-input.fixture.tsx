@@ -4,7 +4,7 @@ import { OtpInput } from './otp-input.tsx';
 
 export const fixture: Fixture = defineFixture({
   id: 'otp-input',
-  render: (props) => <OtpInput aria-label="Verification code" {...props} />,
+  render: (props) => <OtpInput {...props} />,
   examples: {
     'otp-input': () => (
       <div className="grid w-full max-w-[calc(var(--cs-size-dialog-md)-var(--spacing-control-xl))] justify-items-start gap-16">

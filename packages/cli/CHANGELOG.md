@@ -1,5 +1,122 @@
 # @caustic-ui/cli
 
+## 2.0.0-alpha.5
+
+### Minor Changes
+
+- 0c2bdcd: `caustic audit` measures a page that is already open, at the window sizes you choose, and says which rules did not run (#164).
+  
+  ```sh
+  npx @caustic-ui/cli audit http://localhost:5173 --viewport 1440x900 --viewport 390x844
+  npx @caustic-ui/cli audit --cdp http://127.0.0.1:9222
+  ```
+  
+  - `--cdp <address>` connects to a browser started with `--remote-debugging-port` (Chrome also needs `--user-data-dir=<folder>`) and measures the page it has open, for example one behind a sign-in. Give the address of the page too when several tabs are open. The page is not loaded, reloaded or closed, and its size, focus and scroll position are put back. `--theme` and `--route` cannot be combined with it.
+  - On an open page `audit-region-focus` runs only when `--rules` names it, because it presses Tab.
+  - `--viewport <width>x<height>` can be repeated. The default is still 1440x900, or the size of the open page with `--cdp`. Each finding has its `viewport`, and the same fault at two sizes is two findings.
+  - A `not run:` line names each skipped rule with the reason. With `--json`, `rules` lists every rule for each page and size with `status` `ran` or `skipped`. When no rule could run, the exit code is 2 and not 0.
+  - The MCP tool `audit` takes `cdp` and `viewports`, and needs no `url` with `cdp`.
+  - Playwright is still needed. `--cdp` needs version 1.60 or newer, but no browser download.
+  
+  **What to change in your code.** Nothing. A script that reads the text output now finds the window size after the address: `http://localhost:5173/ at 1440x900`.
+- 321e41f: `caustic check` no longer reports a chart drawn by hand as `inline-svg`. The rule asks for an icon from `@caustic-ui/react/icons`, and no icon replaces a chart, so every chart needed a disable comment. A chart is now told from its code: it is larger than an icon, and the place, size or outline of its shapes is calculated from data. Hand-drawn icons are still reported, also when they map over a list of paths or have a name.
+  
+  If the check cannot see the shapes, because another file or a library draws them, mark the chart:
+  
+  ```tsx
+  <svg ref={ref} role="graphics-document" aria-label="Orders per month" className="h-240 w-full" />
+  ```
+  
+  **What to change in your code.** Nothing. You can remove `caustic-disable-next-line inline-svg` comments above charts.
+- d727097: Two new space roles name spaces that had only a raw step before (#165).
+  
+  - **`code-body`** is the room between the edge of a code or diff body and its first and last line: 4 in compact density, 8 by default and in spacious. Write `py-code-body`. The lines pad their own sides.
+  - **`anchor-popup`** is the distance between an anchor and the box that floats beside it: 8 in every density. It is an offset, not a gap between siblings, so `caustic check` does not offer it for a raw `gap-8`. Pass 8 as `sideOffset`, or read the variable where CSS places the box:
+  
+  ```css
+  .chart-tooltip {
+    margin-top: var(--cs-space-anchor-popup);
+  }
+  ```
+  
+  `Select`, `Combobox`, `DatePicker` and `SuggestionList` take their distance from `anchor-popup`. It was 8 and stays 8.
+  
+  **What you will see.** With `data-density="compact"`, the body of a `CodeDiff` has 4 above the first line and below the last one (was 8). Nothing else changes: `CodeBlock` keeps its 16, and `Menu`, `Tooltip`, `Popover` and `ColorPicker` keep their distance.
+  
+  **What to change in your code.** Nothing. Where you suppressed `space-raw-step` for a code body, use `py-code-body` and remove the comment.
+- 7809aad: The space roles with two sizes, `cell`, `bar` and `bubble`, now pad one side too: `pt-cell`, `pb-cell`, `ps-cell` and `pe-cell` (#168). Before, only `p-`, `px-` and `py-` existed, so `pb-cell` produced no CSS and nothing said so.
+  
+  `pt-` and `pb-` take the block size of the role, `ps-` and `pe-` its inline size, and all four follow density. One side wins over `p-`, `px-` and `py-` on the same element:
+  
+  ```tsx
+  <div className="p-card-sm pb-cell">…</div>
+  ```
+  
+  `cn()` merges them like any padding: `cn('pb-cell', 'p-24')` is `p-24`, and `cn('p-24', 'pb-cell')` keeps both.
+  
+  There is no `pl-` or `pr-` for these three roles. `ps-` and `pe-` are the same sides and also turn with the text direction.
+  
+  **`caustic check`.** `space-raw-step` offers the one-sided forms where their size fits (`pb-8` can be `pb-cell`). `token-unknown-class` reports a padding of these roles that has no CSS, such as `pl-cell`, and names the one to use (`ps-cell`). Your own classes, such as `top-bar`, are still left alone.
+  
+  **What to change in your code.** Nothing. If `caustic check` now reports `pl-cell` or `pr-cell`, that class never had an effect: write `ps-cell` or `pe-cell`.
+
+### Patch Changes
+
+- bc2f768: `caustic audit` no longer takes an opaque colour whose blue channel is 0 for a transparent one. `audit-chroma-area` skipped pure red, yellow, green and orange backgrounds, so a first screen filled with `rgb(255, 0, 0)` was not reported while `rgb(255, 0, 1)` was.
+  
+  **What to change in your code.** Nothing. A page with a large area in such a colour can now get this advisory finding.
+- c6afaf4: **Breaking: `InfoTip` is removed**, with `InfoTipProps`, `InfoTipTriggerProps` and `InfoTipButtonSize`. It was an `IconButton` and a `Popover` put together, so the app writes the two itself and has all their props.
+  
+  What to write instead depends on who needs the text. A `Tooltip` alone does not replace every `InfoTip`: it opens on hover and keyboard focus, and a tap opens nothing.
+  
+  ```tsx
+  // A short extra hint that nobody needs in order to finish the task
+  <Tooltip content="Kept for 30 days.">
+    <IconButton label="About retention" size="xs" radius="full"><Info /></IconButton>
+  </Tooltip>
+  
+  // Help that touch users must be able to read, or that holds links
+  <Popover aria-label="About retention" side="top"
+    anchor={<IconButton label="About retention" size="xs" radius="full"><Info /></IconButton>}>
+    <PopoverDescription>Kept for 30 days.</PopoverDescription>
+  </Popover>
+  ```
+  
+  `Info` comes from `@caustic-ui/react/icons`. The `Popover` is what `InfoTip` drew. Text that everyone needs belongs in a visible description, such as `description` of `SettingsRow` or `SectionHeader`.
+  
+  - **Props.** `label` becomes the `label` of the `IconButton` and the `aria-label` of the `Popover`; leave the `aria-label` out when the panel has a `title`. `triggerProps` go on the `IconButton`, and `side`, `align`, `open`, `defaultOpen` and `onOpenChange` on the `Popover`. `InfoTip` opened on the top side, and a `Popover` opens at the bottom unless `side` is set.
+  - **`buttonSize="inline"` (20px) has no equivalent.** The smallest `IconButton` is `xs`, 28px, so a label line that held the inline button can become taller.
+  - **Files copied with `caustic add`** stay in your app and keep working: `caustic update` reports `info-tip` as removed from the registry and keeps the local files. Naming it, as in `caustic add info-tip` or `caustic update info-tip`, ends with "unknown registry item".
+  
+  `caustic find` leads from "info icon" and "help button" to `Popover` and `Tooltip`. It also answers a question of filler words only, such as "what is this", when that is a keyword of a component; before, it found nothing.
+- Updated dependencies [0c2bdcd]
+- Updated dependencies [bc6c222]
+- Updated dependencies [ea64c06]
+- Updated dependencies [aadbe94]
+- Updated dependencies [991fc33]
+- Updated dependencies [321e41f]
+- Updated dependencies [d727097]
+- Updated dependencies [76eccab]
+- Updated dependencies [ea64c06]
+- Updated dependencies [c2a286a]
+- Updated dependencies [0300955]
+- Updated dependencies [0300955]
+- Updated dependencies [0300955]
+- Updated dependencies [0300955]
+- Updated dependencies [bcc62b3]
+- Updated dependencies [7809aad]
+- Updated dependencies [c628c1e]
+- Updated dependencies [175e5c7]
+- Updated dependencies [57171bd]
+- Updated dependencies [c6afaf4]
+- Updated dependencies [87e199a]
+- Updated dependencies [fa6855c]
+- Updated dependencies [51b50e4]
+- Updated dependencies [e07cd28]
+- Updated dependencies [02ccbfe]
+  - @caustic-ui/catalog@2.0.0-alpha.5
+  - @caustic-ui/react@2.0.0-alpha.5
+
 ## 2.0.0-alpha.4
 
 ### Minor Changes

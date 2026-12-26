@@ -3,11 +3,14 @@ import { defineEntry, type CatalogEntryInput } from '../../schema/catalog.schema
 export const entry: CatalogEntryInput = defineEntry({
   id: 'code-diff',
   intent:
-    'Let a person review code the agent wrote as a unified diff with line numbers and Accept or Reject.',
+    'Let a person review code the agent wrote as a diff, in one column or side by side, with line numbers and Accept or Reject.',
   keywords: [
     'patch',
     'changes',
     'unified diff',
+    'split diff',
+    'side by side',
+    'compare versions',
     'pull request',
     'code review',
     'changeset',
@@ -19,6 +22,8 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: [
     'Inside a hunk put removed lines before added ones; removed lines carry the old number, others the new one.',
+    'Split suits comparing two versions on a wide page (720px or more): give unchanged lines an oldNumber too. Unified suits a chat, a side panel or a short patch.',
+    'In split, pass CodeDiffLine and CodeDiffComment directly or in fragments: a line inside your own component is not paired and spans both columns.',
   ],
   category: 'agent',
   jobs: ['show-diff'],
@@ -27,7 +32,9 @@ export const entry: CatalogEntryInput = defineEntry({
     variant: 'Card emphasis: surface (default), ghost (default inside another surface) or outline.',
     radius: 'Card corner radius.',
     size: 'Line height and code type, read by every CodeDiffLine: xs 16px / mono-sm, sm 18px / mono-md, md 20px / mono-relaxed, lg 24px / mono. The header does not change.',
-    wrap: 'Wrap long lines anywhere instead of scrolling the diff sideways; the line number and sign stay on the first line. Default false.',
+    layout:
+      'unified (default) = one column. split = the old text on the left and the new text on the right, with removed and added lines paired by position. Under 720px of its own width, and in the server render, split draws one column; the layout does not change while focus is inside the lines.',
+    wrap: 'Wrap long lines anywhere instead of scrolling the diff sideways; the line number and sign stay on the first line. Default: on while split shows two columns, else off. With wrap off in split, both columns scroll together and a long old line pushes the new text out of view.',
     'aria-label': 'Accessible name of the figure.',
     filename: 'File name.',
     added: 'Added line count for "+N". Derived from the lines when omitted.',
@@ -35,10 +42,12 @@ export const entry: CatalogEntryInput = defineEntry({
     kind: 'CodeDiffLine prop. Fixture convention: applied to the first line in probes.',
     syntax: 'CodeDiffToken prop. Fixture convention: applied to the first token.',
     number: 'CodeDiffLine prop. Line number (old for removed, new for added and context).',
+    oldNumber:
+      'CodeDiffLine prop. The old line number of an unchanged line, shown in the left column of split. Without it that number stays blank.',
     actions:
       'CodeDiff: show Reject and Accept in the header. CodeDiffHunk: show them in the hunk header.',
     labels:
-      'CodeDiff prop. Localizable labels for Accept/Reject buttons and added/removed screen-reader prefixes.',
+      'CodeDiff prop. Localizable labels for Accept/Reject buttons, added/removed screen-reader prefixes and, in split, the column headings before and after. Without before and after no heading shows, and screen readers get "Before" and "After".',
     extraActions:
       'CodeDiffHunk prop. Extra controls rendered in the hunk header actions slot before Reject/Accept (or alone when actions is false).',
     acceptLabel: 'CodeDiffHunk prop. Override the hunk Accept button label.',
@@ -82,6 +91,7 @@ export const entry: CatalogEntryInput = defineEntry({
       'Line numbers and the sign are not selectable (user-select none) so copied code is clean.',
       'Text on the added and removed washes passes 7:1. Syntax colours (syntax-*) and the sign colours (success-text, danger-text, semibold) pass 4.5:1 on both washes.',
       'The body is a pre; when it scrolls horizontally it has role="region" and the figure label, and it is a tab stop only while no comment button inside can take focus.',
+      'In split the body is a table: a row holds the old line and the new line as two cells, with column headings. The comment button, id and ref of an unchanged line are on the right one only.',
     ],
   },
 });

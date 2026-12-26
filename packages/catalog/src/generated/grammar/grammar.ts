@@ -1125,7 +1125,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         title: 'Relationship-to-Role Decision Table',
         rule: 'Pick the role by relationship; the theme and density set its size.',
         namingRule:
-          'A role name says which relationship it spaces. A singular word is the inside of that thing (p-card). A plural is the space between equals (gap-cards). A-B is the space between two different parts, in reading order (gap-icon-text). <part>-items is the space between the mixed items inside one part (gap-header-items). The only modifiers are -sm and -side (side by side instead of stacked). Choose the role whose relationship matches, never one that happens to have the same size; when its size looks wrong, report the mismatch instead of borrowing another role. Layout primitives (AutoGrid, Switcher, ScrollRail, Separator) have no role of their own: they take a gap option and the caller picks the role.',
+          'A role name says which relationship it spaces. A singular word is the inside of that thing (p-card), also when the thing has a name of two words (py-code-body is the inside of a code body). A plural is the space between equals (gap-cards). A-B is the space between two different parts, in reading order (gap-icon-text). <part>-items is the space between the mixed items inside one part (gap-header-items). The only modifiers are -sm and -side (side by side instead of stacked). Choose the role whose relationship matches, never one that happens to have the same size; when its size looks wrong, report the mismatch instead of borrowing another role. Layout primitives (AutoGrid, Switcher, ScrollRail, Separator) have no role of their own: they take a gap option and the caller picks the role.',
         densityNote:
           'Set data-density on the root element: "compact" or "spacious"; without it the default column applies. Every role follows, and so do the utilities built on them. Compact is the default page one step closer: control, field and row heights step down, insets and gaps narrow together, and the parts of a surface keep their share of its inset. Spacious gives air between surfaces only: cards, columns, sections, page sections, turns and the section and page insets grow, while heights and everything inside a surface keep the default. data-density="desktop" is about field heights and keeps the default spacing. Density belongs to the root element; a nested element cannot set its own.',
         matrix: [
@@ -1305,6 +1305,20 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
               'Inset of a bar: top bar, action bar, pane footer (px-bar alone when a shell size sets the height)',
             tier: 'T3',
             role: 'bar',
+          },
+          {
+            id: 'code-body',
+            relationship:
+              'Edge of a code or diff body to its first and last line (py-code-body; the lines pad their own sides)',
+            tier: 'T1',
+            role: 'code-body',
+          },
+          {
+            id: 'anchor-popup',
+            relationship:
+              'Anchor to the box that floats beside it (a listbox, a calendar), set as its offset and never as a gap between siblings',
+            tier: 'T1',
+            role: 'anchor-popup',
           },
           {
             id: 'choice-tiles',

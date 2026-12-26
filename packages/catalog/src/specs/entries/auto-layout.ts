@@ -51,7 +51,7 @@ export const entry: CatalogEntryInput = defineEntry({
     mixed:
       'Fields whose selected values differ. Each one shows labels.mixed instead of a value: text fields show it as a placeholder, toggles get aria-pressed "mixed", and selects show it as their value. A mixed field never shows a substituted first value. With a mixed paddingMode, the padding fields are mixed too.',
     labels:
-      'Every text and accessible name of this part and of the parts it composes: AlignmentPad (pad, padCells), and GridTracks (tracksHeading, addTrack, and the three index functions). The library ships no English defaults. Example values used in the docs: Free, Horizontal, Vertical, Grid; Alignment; Gap; Packed, Space between; Wrap; Padding; All, Axes, Sides; Horizontal padding, Vertical padding; Clip content; Grid tracks; Add column; Track N; Mixed.',
+      'Every text and accessible name of this part and of the parts it composes: AlignmentPad (pad, padCells), and GridTracks (tracksHeading, addTrack, and the three index functions). The library ships no English defaults, except the letters T, R, B and L of the four side fields (paddingTopShort, paddingRightShort, paddingBottomShort, paddingLeftShort). Example values used in the docs: Free, Horizontal, Vertical, Grid; Alignment; Gap; Packed, Space between; Wrap; Padding; All, Axes, Sides; Horizontal padding, Vertical padding; Clip content; Grid tracks; Add column; Track N; Mixed.',
   },
   events: {
     onFieldFocus:

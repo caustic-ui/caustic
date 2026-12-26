@@ -102,6 +102,8 @@ export const gapClass: Record<Gap, string> = {
   xl: 'gap-xl',
 };
 
+export const ANCHOR_GAP: number = 8;
+
 export const sizeNoneClass: Record<Size, string> = {
   xs: '',
   sm: '',

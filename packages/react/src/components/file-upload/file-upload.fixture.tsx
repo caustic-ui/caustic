@@ -1,4 +1,5 @@
-import { defineFixture, type Fixture } from '../../lib/fixture.ts';
+import { defined } from '../../lib/defined.ts';
+import { defineFixture, labelFrom, type Fixture } from '../../lib/fixture.ts';
 import { FileUpload, type FileUploadItem } from './file-upload.tsx';
 
 const rows: Record<FileUploadItem['status'], FileUploadItem> = {
@@ -29,13 +30,24 @@ export const fixture: Fixture = defineFixture({
   id: 'file-upload',
   render: (props: { status?: FileUploadItem['status'] } & Record<string, unknown>) => {
     // `status` is the row-status axis: the generated cases render one row of that status.
-    const { status = 'done', ...rest } = props;
-    return <FileUpload hint={hint} files={[rows[status]]} {...rest} />;
+    const { status = 'done', uploadingLabel, ...rest } = props;
+    return (
+      <FileUpload
+        hint={hint}
+        files={[rows[status]]}
+        {...rest}
+        {...defined({ uploadingLabel: labelFrom(uploadingLabel) })}
+      />
+    );
   },
   examples: {
     'file-upload': () => (
       <div className="grid w-full max-w-[calc(var(--cs-size-dialog-md)+var(--spacing-control-xl))] gap-16">
-        <FileUpload hint={hint} files={[rows.uploading, rows.done, rows.warning, rows.error]} />
+        <FileUpload
+          label="Drop files or"
+          hint={hint}
+          files={[rows.uploading, rows.done, rows.warning, rows.error]}
+        />
       </div>
     ),
   },

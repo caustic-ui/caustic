@@ -14,6 +14,9 @@ const recorder = (value: unknown) => {
   };
 };
 
+/** The nine category hues. */
+const CATEGORIES = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+
 export const fixture: Fixture = defineFixture({
   id: 'chip',
   // A case chip is not interactive unless a toggle prop says so (the harness injects onClick for
@@ -80,6 +83,62 @@ export const fixture: Fixture = defineFixture({
           </SegmentedControl>
         </div>
       </>
+    ),
+    // On, an outline category chip takes the pale face of its hue and the ink made for it, in both themes.
+    'category-outline-toggles': () => (
+      <div className="flex flex-wrap gap-8">
+        {CATEGORIES.map((category) => (
+          <Chip key={category} variant="outline" tone="category" category={category} defaultPressed>
+            {`Plugin ${category}`}
+          </Chip>
+        ))}
+        <Chip variant="outline" tone="category" category="hook" count={12} defaultPressed>
+          With a count
+        </Chip>
+      </div>
+    ),
+    // A row of your own with the selected class inverts. An outline category chip inside it is filled with its hue.
+    'selected-row': () => (
+      <div className="grid gap-4">
+        {['selected', ''].map((state) => (
+          <div key={state} className={`grid gap-8 rounded-sm px-12 py-8 ${state}`}>
+            <span>{state ? 'Chosen layer' : 'Other layer'}</span>
+            <div className="flex flex-wrap gap-8">
+              {CATEGORIES.map((category) => (
+                <Chip key={category} variant="outline" tone="category" category={category}>
+                  {`Plugin ${category}`}
+                </Chip>
+              ))}
+            </div>
+            {state ? (
+              <div className="flex flex-wrap gap-8">
+                <Chip variant="outline" tone="category" category="hook" count={12}>
+                  With a count
+                </Chip>
+                <Chip
+                  variant="outline"
+                  tone="category"
+                  category="hook"
+                  radius="sm"
+                  icon={<Paperclip />}
+                  onRemove={noop}
+                >
+                  Removable
+                </Chip>
+                <Chip variant="outline" tone="category" category="hook" live>
+                  Running
+                </Chip>
+                <Chip variant="outline" tone="category" category="drive" defaultPressed={false}>
+                  Toggle off
+                </Chip>
+                <Chip variant="outline" tone="category" category="drive" defaultPressed>
+                  Toggle on
+                </Chip>
+              </div>
+            ) : null}
+          </div>
+        ))}
+      </div>
     ),
   },
 });

@@ -75,7 +75,10 @@ function sampleChroma(): ChromaSample {
           unknown = fills.length === 0 || !owner;
           break;
         }
-        const clear = s.backgroundColor === 'transparent' || /[,/]\s*0\)$/.test(s.backgroundColor);
+        // Only the alpha counts: the last channel of an opaque rgb(255, 0, 0) is 0 too.
+        const clear =
+          s.backgroundColor === 'transparent' ||
+          /^rgba\(.*,\s*0\)$|\/\s*0%?\)$/.test(s.backgroundColor);
         if (clear) continue;
         owner ??= el;
         fills.push(s.backgroundColor);

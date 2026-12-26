@@ -50,10 +50,16 @@ export interface TableProps extends Omit<ComponentProps<'div'>, 'children'> {
   rows: TableRow[];
   /** Custom cell content. Defaults to String(row[column.key]). */
   renderCell?: (row: TableRow, column: TableColumn) => ReactNode;
-  /** Accessible name for the row checkbox ("Select Mina"). Defaults to the first column value. */
+  /** Name of a row, given to selectRowLabel for its checkbox ("Mina"). Defaults to the first column value. */
   rowLabel?: (row: TableRow) => string;
-  /** Adds a trailing 40px column with an empty header. */
+  /** Accessible name of a row checkbox, from the name of the row. Default "Select <name>". */
+  selectRowLabel?: (name: string) => string;
+  /** Accessible name of the checkbox in the header. Default "Select all". */
+  selectAllLabel?: string;
+  /** Adds a trailing 40px column whose header is visually hidden (rowActionsLabel). */
   rowActions?: (row: TableRow) => ReactNode;
+  /** Visually hidden header of the rowActions column. Default "Actions". */
+  rowActionsLabel?: string;
   /** Content of the toolbar row. */
   toolbar?: ReactNode;
   /** Adds the checkbox column and aria-selected on rows. */
@@ -70,14 +76,20 @@ export interface TableProps extends Omit<ComponentProps<'div'>, 'children'> {
   /** Controlled sort; the table never reorders rows itself. */
   sort?: { key: string; direction: 'ascending' | 'descending' } | null;
   onSortChange?: (sort: { key: string; direction: 'ascending' | 'descending' }) => void;
-  /** Footer summary; defaults to "<n> of <total> selected" when selectable. */
+  /** Footer summary. Default when selectable: the selected and the total count, "3 / 12". */
   summary?: ReactNode;
+  /** Hidden text of the default summary, for screen readers. Default "<n> of <total> selected". */
+  selectedLabel?: (selected: number, total: number) => string;
   /** Current page (1-based); enables the pager together with pageCount. */
   page?: number;
   pageCount?: number;
   onPageChange?: (page: number) => void;
   /** Accessible name of the pager nav. Distinguish it when several tables share a page. */
   pagerLabel?: string;
+  /** Accessible name of the pager's previous button. Default "Previous page". */
+  previousLabel?: string;
+  /** Accessible name of the pager's next button. Default "Next page". */
+  nextLabel?: string;
   /** Caps the scroll area height in px; the body then scrolls under the sticky header (a ghost header takes the opaque bg fill for that). Unset, the table grows with its rows. */
   maxHeight?: number;
   /** outline: matte bg-surface container and matching bg-surface header with quiet border-subtle hairlines (default); ghost: bare hairline table on the page. */
@@ -96,6 +108,9 @@ const pageButton =
 const pageCurrent =
   'contrast-selected bg-surface-raised font-medium text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]';
 const noSelectedKeys: string[] = [];
+const defaultSelectRowLabel = (name: string) => `Select ${name}`;
+const defaultSelectedLabel = (selected: number, total: number) =>
+  `${selected} of ${total} selected`;
 const colWidth = (w?: number): CSSProperties | undefined =>
   w === null || w === undefined ? undefined : cssVars({ '--col-w': `${w}px` });
 
@@ -128,7 +143,10 @@ export function Table({
   rows,
   renderCell,
   rowLabel,
+  selectRowLabel = defaultSelectRowLabel,
+  selectAllLabel = 'Select all',
   rowActions,
+  rowActionsLabel = 'Actions',
   toolbar,
   selectable = false,
   selectionMode = 'none',
@@ -141,10 +159,13 @@ export function Table({
   sort,
   onSortChange,
   summary,
+  selectedLabel = defaultSelectedLabel,
   page,
   pageCount,
   onPageChange,
   pagerLabel = 'Pagination',
+  previousLabel = 'Previous page',
+  nextLabel = 'Next page',
   maxHeight,
   variant,
   radius,
@@ -200,11 +221,17 @@ export function Table({
   };
   const pager =
     page !== null && page !== undefined && pageCount !== null && pageCount !== undefined;
+  const selectedCount = rows.filter((r) => selected.includes(r.id)).length;
   const footerSummary =
     summary ??
-    (selectable
-      ? `${rows.filter((r) => selected.includes(r.id)).length} of ${rows.length} selected`
-      : null);
+    (selectable ? (
+      <>
+        <span aria-hidden className="tabular-nums">
+          {selectedCount} / {rows.length}
+        </span>
+        <span className="sr-only">{selectedLabel(selectedCount, rows.length)}</span>
+      </>
+    ) : null);
   const hasFooter = (footerSummary !== null && footerSummary !== undefined) || pager;
   const sizeOf = size ?? 'md';
   const look = useContainerVariant('Table', variant, emphasisDefault.Table);
@@ -266,7 +293,7 @@ export function Table({
                   <Checkbox
                     size="sm"
                     data-slot="table-head-check"
-                    aria-label="Select all"
+                    aria-label={selectAllLabel}
                     checked={allOn ? true : someOn ? 'indeterminate' : false}
                     onCheckedChange={(next) =>
                       setSelected(next === true ? rows.map((r) => r.id) : [])
@@ -318,7 +345,7 @@ export function Table({
               })}
               {rowActions && (
                 <th data-slot="table-heading" scope="col" className={cn(heading, 'w-40')}>
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{rowActionsLabel}</span>
                 </th>
               )}
             </tr>
@@ -349,7 +376,7 @@ export function Table({
                       <Checkbox
                         size="sm"
                         data-slot="table-row-check"
-                        aria-label={`Select ${nameOf(row)}`}
+                        aria-label={selectRowLabel(nameOf(row))}
                         checked={on}
                         onCheckedChange={() => toggleRow(row.id)}
                       />
@@ -400,14 +427,14 @@ export function Table({
               <button
                 type="button"
                 data-slot="table-page-prev"
-                aria-label="Previous page"
+                aria-label={previousLabel}
                 disabled={page <= 1}
                 className={pageButton}
                 onClick={() => {
                   if (page > 1) onPageChange?.(page - 1);
                 }}
               >
-                <ChevronLeft aria-hidden />
+                <ChevronLeft className="rtl:-scale-x-100" aria-hidden />
               </button>
               {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
                 <button
@@ -424,14 +451,14 @@ export function Table({
               <button
                 type="button"
                 data-slot="table-page-next"
-                aria-label="Next page"
+                aria-label={nextLabel}
                 disabled={page >= pageCount}
                 className={pageButton}
                 onClick={() => {
                   if (page < pageCount) onPageChange?.(page + 1);
                 }}
               >
-                <ChevronRight aria-hidden />
+                <ChevronRight className="rtl:-scale-x-100" aria-hidden />
               </button>
             </nav>
           )}

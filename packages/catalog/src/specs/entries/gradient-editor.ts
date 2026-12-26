@@ -47,6 +47,8 @@ export const entry: CatalogEntryInput = defineEntry({
       'live (default): each step commits at once, including each step of a drag. release: every numeric field uses the NumberField value model, and each continuous gesture commits once. A handle, dot, strip handle, or dial drag previews while it runs and commits on release. In release mode, keyboard moves commit on each key press.',
     mixed:
       'Fields whose selection values differ; each shows labels.mixed in place of a value (text fields as placeholder, toggles with aria-pressed "mixed", selects as the select value) and never a substituted first value. mixed.stops means the selected layers have different stop lists: the stop list shows one mixed row with labels.mixed, and the preview is the hatch of a mixed ColorWell until your code replaces it.',
+    'aria-label':
+      'GradientEditorStrip prop. Accessible name of the group of stops; the editor passes labels.stops. Unset, the group has no name.',
     stopLabel:
       'GradientEditorStrip prop. aria-label of a strip handle by index (1-based); the editor passes labels.stop. Required; no built-in default. GradientEditorStrip also takes selected (data-selected only, no visual mark), disabled, onSelectedChange, and these style props: tone / variant = the bar edge (outline 1px hairline, default; soft a 2px soft ring outside; ghost none; a hue takes its border 6 or soft 3), size = the bar height (xs 20, sm 24, md 26, lg 32; the handles keep their size), radius = strip and bar (default sm), shadow (default none).',
     stops:

@@ -11,7 +11,7 @@ export const entry: CatalogEntryInput = defineEntry({
     { id: 'tabs', when: 'a few views switch inside one panel' },
   ],
   guidance: [
-    'Keep icons consistent: every top-level item has one, or none does.',
+    'Keep icons consistent: every top-level item has one, or none does. In a windowed list a mix also shifts the labels as rows mount.',
     'Put a row menu in rowActions, never inside the item text: a link must not hold a button.',
     'In sessions, only running shows the agent orb; review means a person must act.',
   ],
@@ -44,12 +44,14 @@ export const entry: CatalogEntryInput = defineEntry({
     rowActions:
       'NavListItem prop. Actions at the end of the row, beside the link and not in it: IconButton xs, or a Menu with one as its trigger. They take the place of meta and count while the row is hovered, has keyboard focus or has its menu open; without hover (touch) they always show, after the tail. The row keeps its height, spacing and label width.',
     hot: 'NavListItem prop. Renders the count as a pill in the landmark tone and variant.',
-    sub: 'NavListItem and NavListSubItem prop. Nested NavListSubItem entries; makes the entry a disclosure. Three levels at most: on a third-level sub-item it is ignored (not rendered, no disclosure), and a development build logs a console.warn naming the depth.',
+    sub: 'NavListItem and NavListSubItem prop. Nested NavListSubItem entries; makes the entry a disclosure. Three levels at most: on a third-level sub-item it is ignored: not rendered, no disclosure and no warning.',
     current:
       'NavListItem prop. Marks the current page: aria-current="page" and the muted bg-fill-selected state layer (never pure white bg-surface or bg-surface-raised) across light and dark themes.',
     href: 'NavListItem prop. Link target; without it the item renders a button.',
     expanded: 'NavListItem / NavListSubItem prop (entries with children). Controlled disclosure.',
     defaultExpanded: 'NavListItem / NavListSubItem prop. Uncontrolled initial disclosure.',
+    itemProps:
+      'NavListItem and NavListSubItem prop. Attributes and ref of the outer li; every other prop goes to the link or button in it. className and style merge with those of the row. In a windowed list, set aria-posinset and aria-setsize here on every mounted row, and measure the row with ref. The space for a leading icon is computed from the mounted rows only, so labels can shift while scrolling when only some rows have an icon.',
     asChild: 'NavListItem prop. Render the link as the child element (a router link).',
   },
   events: {
@@ -83,6 +85,7 @@ export const entry: CatalogEntryInput = defineEntry({
       'A nav landmark with ul / li groups. The current page uses aria-current="page"; do not rely on the selected fill alone.',
       'A disclosure item is a button with aria-expanded and aria-controls pointing to its sub list; the chevron is decorative. A level-2 sub-item with children works the same way; nested lists are ul inside the parent li, so the levels are exposed by the list structure.',
       'Row actions are siblings of the link, so each keeps its own name and Tab stop. Name the row in the label ("Actions for Pricing"), because every row has the same button.',
+      'A windowed list mounts only the rows in view: give every mounted row aria-posinset (its place, from 1) and aria-setsize (the length of the whole list) through itemProps, so a screen reader announces the real position.',
       'The nesting guide is decorative (a pseudo-element).',
       'The hot count is a pill with the number as text; give the link a name that includes the meaning when it matters ("Sessions, 3 need attention") with aria-label or visually hidden text.',
       'Section headings label the group that follows (aria-labelledby on the ul).',

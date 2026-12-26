@@ -97,4 +97,39 @@ export const scenarios = [
       },
     ],
   },
+  {
+    name: 'an added tag is announced',
+    steps: [
+      { do: 'click', slot: 'root' },
+      { do: 'type', text: 'checkout,' },
+    ],
+    expect: [{ slot: 'status', text: 'checkout added' }, { named: 'Remove checkout' }],
+  },
+  {
+    name: 'a removed tag is announced',
+    props: { defaultValue: ['pricing'] },
+    steps: [
+      { do: 'click', slot: 'root' },
+      { do: 'press', key: 'Backspace' },
+    ],
+    expect: [{ slot: 'status', text: 'pricing removed' }],
+  },
+  {
+    name: 'given texts name the remove button and announce an added tag',
+    props: { translated: true },
+    steps: [
+      { do: 'click', slot: 'root' },
+      { do: 'type', text: 'checkout,' },
+    ],
+    expect: [{ slot: 'status', text: 'Hinzugefügt: checkout' }, { named: 'Entfernen: checkout' }],
+  },
+  {
+    name: 'a given text announces a removed tag',
+    props: { translated: true, defaultValue: ['pricing'] },
+    steps: [
+      { do: 'click', slot: 'root' },
+      { do: 'press', key: 'Backspace' },
+    ],
+    expect: [{ slot: 'status', text: 'Entfernt: pricing' }],
+  },
 ] satisfies Scenario[];

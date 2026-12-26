@@ -3,7 +3,7 @@
   "id": "icons",
   "kind": "lib",
   "title": "icons (Caustic dedicated icon set, drawn check, kind glyph)",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "icons/drawn-check.css",

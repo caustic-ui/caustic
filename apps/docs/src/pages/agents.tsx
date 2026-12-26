@@ -144,7 +144,7 @@ const commandRows: TableRow[] = [
     id: 'audit',
     command: 'npx @caustic-ui/cli audit <url>',
     gives:
-      'Opens the running app in a browser and measures row alignment, resize handles, focus rings, nested outlines, hidden navigation and colour area. It only reads and presses Tab, and needs Playwright.',
+      'Opens the running app in a browser and measures row alignment, resize handles, focus rings, nested outlines, hidden navigation and colour area, at each --viewport you name. With --cdp it measures a page that is already open, for example behind a sign-in. It only reads and presses Tab, and needs Playwright.',
   },
 ];
 

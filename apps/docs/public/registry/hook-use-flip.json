@@ -3,7 +3,7 @@
   "id": "hook-use-flip",
   "kind": "lib",
   "title": "hooks/use-flip.ts",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "hooks/use-flip.ts",

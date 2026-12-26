@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "items": [
     {
       "id": "accordion",
@@ -610,7 +610,9 @@
       "files": [
         "components/code-diff/code-diff.tsx",
         "components/code-diff/code-diff.variants.ts",
-        "components/code-diff/index.ts"
+        "components/code-diff/index.ts",
+        "components/code-diff/split.ts",
+        "components/code-diff/use-split-layout.ts"
       ],
       "dependencies": {
         "class-variance-authority": "0.7.1"
@@ -623,6 +625,7 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-emphasis.generated",
+        "lib-merge-refs",
         "lib-region-focus",
         "lib-surface-scope"
       ]
@@ -1399,23 +1402,6 @@
       ]
     },
     {
-      "id": "info-tip",
-      "kind": "component",
-      "title": "info-tip",
-      "files": [
-        "components/info-tip/index.ts",
-        "components/info-tip/info-tip.tsx"
-      ],
-      "dependencies": {},
-      "registryDependencies": [
-        "icon-button",
-        "icons",
-        "lib-cn",
-        "lib-region-focus",
-        "popover"
-      ]
-    },
-    {
       "id": "input",
       "kind": "component",
       "title": "input",
@@ -1676,7 +1662,9 @@
         "lib/floating.ts"
       ],
       "dependencies": {},
-      "registryDependencies": []
+      "registryDependencies": [
+        "lib-common-props.generated"
+      ]
     },
     {
       "id": "lib-focusable",
@@ -2436,6 +2424,7 @@
         "icons",
         "lib-cn",
         "lib-cva-types",
+        "lib-merge-refs",
         "lib-motion-presets",
         "lib-region-focus"
       ]
@@ -2509,6 +2498,7 @@
         "lib-defined",
         "lib-emphasis.generated",
         "lib-field-face",
+        "lib-floating",
         "lib-merge-refs",
         "lib-motion",
         "lib-motion-presets",

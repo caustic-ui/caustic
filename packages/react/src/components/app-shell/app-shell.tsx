@@ -75,6 +75,9 @@ const AppShellContext = createContext<AppShellContextValue>({
 /** Tracks when sidebar children are rendered inside the mobile Sheet drawer. */
 const AppShellSheetContext = createContext(false);
 
+/** The title the app gave to the mobile navigation sheet; without one the sheet hides its default title. */
+const AppShellGivenTitleContext = createContext<string | undefined>(undefined);
+
 /** Internal host element ref used to scope the mobile navigation Sheet inside contained shells. */
 const AppShellFrameElementContext = createContext<HTMLDivElement | null>(null);
 
@@ -108,7 +111,7 @@ export interface AppShellProps extends ComponentProps<'div'> {
   defaultMobileNavOpen?: boolean;
   /** Fires when the mobile navigation sheet opens or closes. */
   onMobileNavOpenChange?: (open: boolean) => void;
-  /** Accessible title for the mobile navigation sheet. Default "Navigation". */
+  /** Title of the mobile navigation sheet. Default: none shown; the sheet is named "Navigation". */
   mobileNavTitle?: string;
   /** Reserve macOS traffic-light safe leading padding on the active top-left header band. Default false. */
   trafficLightInset?: boolean;
@@ -133,7 +136,7 @@ export function AppShell({
   mobileNavOpen,
   defaultMobileNavOpen = false,
   onMobileNavOpenChange,
-  mobileNavTitle = 'Navigation',
+  mobileNavTitle: givenTitle,
   trafficLightInset = false,
   contained = false,
   className,
@@ -143,6 +146,7 @@ export function AppShell({
   const v = variant ?? 'flat';
   const span = headerSpan ?? 'stage';
   const sw = sidebarWidth ?? 'sm';
+  const mobileNavTitle = givenTitle ?? 'Navigation';
 
   const [frameEl, setFrameEl] = useState<HTMLDivElement | null>(null);
 
@@ -209,28 +213,30 @@ export function AppShell({
 
   return (
     <AppShellContext.Provider value={ctx}>
-      <AppShellFrameElementContext.Provider value={frameEl}>
-        <div
-          ref={setFrameEl}
-          data-slot="app-shell-frame"
-          className={appShellFrameVariants({ contained })}
-        >
+      <AppShellGivenTitleContext.Provider value={givenTitle}>
+        <AppShellFrameElementContext.Provider value={frameEl}>
           <div
-            data-slot="app-shell"
-            data-variant={v}
-            data-header-span={span}
-            data-sidebar-width={sw}
-            data-sidebar-state={isSidebarOpen ? 'open' : 'closed'}
-            data-aside-state={isAsideOpen ? 'open' : 'closed'}
-            data-traffic-light-inset={trafficLightInset || undefined}
-            data-contained={contained || undefined}
-            className={cn(appShellVariants({ variant: v, contained }), className)}
-            {...props}
+            ref={setFrameEl}
+            data-slot="app-shell-frame"
+            className={appShellFrameVariants({ contained })}
           >
-            {children}
+            <div
+              data-slot="app-shell"
+              data-variant={v}
+              data-header-span={span}
+              data-sidebar-width={sw}
+              data-sidebar-state={isSidebarOpen ? 'open' : 'closed'}
+              data-aside-state={isAsideOpen ? 'open' : 'closed'}
+              data-traffic-light-inset={trafficLightInset || undefined}
+              data-contained={contained || undefined}
+              className={cn(appShellVariants({ variant: v, contained }), className)}
+              {...props}
+            >
+              {children}
+            </div>
           </div>
-        </div>
-      </AppShellFrameElementContext.Provider>
+        </AppShellFrameElementContext.Provider>
+      </AppShellGivenTitleContext.Provider>
     </AppShellContext.Provider>
   );
 }
@@ -303,6 +309,8 @@ export interface AppShellSidebarProps extends ComponentProps<'aside'> {
   width?: AppShellSidebarWidth;
   /** Accessible name for the sidebar region. */
   label?: string;
+  /** Accessible name of the close button of the mobile navigation sheet. Default "Close". */
+  closeLabel?: string;
 }
 
 /**
@@ -312,6 +320,7 @@ export interface AppShellSidebarProps extends ComponentProps<'aside'> {
 export function AppShellSidebar({
   width,
   label = 'Primary navigation',
+  closeLabel = 'Close',
   className,
   children,
   ...props
@@ -326,6 +335,7 @@ export function AppShellSidebar({
     setMobileNavOpen,
     mobileNavTitle,
   } = useContext(AppShellContext);
+  const givenTitle = useContext(AppShellGivenTitleContext);
   const frameEl = useContext(AppShellFrameElementContext);
   const w = width ?? sidebarWidth;
 
@@ -352,7 +362,8 @@ export function AppShellSidebar({
         container={contained ? frameEl : undefined}
         placement="left"
         size="sm"
-        title={mobileNavTitle}
+        title={givenTitle ?? <span className="sr-only">{mobileNavTitle}</span>}
+        closeLabel={closeLabel}
       >
         <AppShellSheetContext.Provider value={true}>{children}</AppShellSheetContext.Provider>
       </Sheet>

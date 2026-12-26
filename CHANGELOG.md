@@ -2,7 +2,21 @@
 
 Each package keeps its own CHANGELOG.md; the five published packages ([@caustic-ui/react](packages/react/CHANGELOG.md), [@caustic-ui/tokens](packages/tokens/CHANGELOG.md), [@caustic-ui/icons](packages/icons/CHANGELOG.md), [@caustic-ui/catalog](packages/catalog/CHANGELOG.md), [@caustic-ui/cli](packages/cli/CHANGELOG.md)) share one version.
 
-## 2.0.0-alpha.4 (next)
+## 2.0.0-alpha.5 (next)
+
+Two versions side by side, audit on an open page, and no English of our own on screen.
+
+- **`CodeDiff layout="split"`** shows the old text on the left and the new text on the right.
+- **`caustic audit`** measures a page that is already open (`--cdp`), for example behind a sign-in, at the window sizes you choose (`--viewport`), and names the rules that did not run.
+- **Text:** components show marks and numbers where they had English words, except on buttons that would be empty without a word. The built-in texts can be set, and `Calendar` and `DatePicker` take a `locale`.
+- **A selected row:** soft parts, status and category badges, and switches can be seen inside it.
+- **Focus:** closing a `Dialog` keeps the selected tab, and a region that was hidden is no extra tab stop when it shows again.
+- **Spacing:** new roles `code-body` and `anchor-popup`, and one-sided padding (`pb-cell`) for `cell`, `bar` and `bubble`.
+- **New props:** `NavListItem itemProps` and `Table rowActionsLabel`. `caustic check` leaves hand-drawn charts alone.
+
+Breaking: `InfoTip` is removed; use a `Tooltip` for a short extra hint and a `Popover` for help that touch users must be able to read. `Pagination`, `Calendar`, `DatePicker` and other components no longer write English words by default. The package CHANGELOGs have the code that brings the words back.
+
+## 2.0.0-alpha.4
 
 Archetypes are frames, sections and modules, and `caustic plan` says what to put in every slot.
 

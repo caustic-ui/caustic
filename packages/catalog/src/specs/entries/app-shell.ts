@@ -47,7 +47,8 @@ export const entry: CatalogEntryInput = defineEntry({
     defaultAsideOpen: 'Initial uncontrolled open state of the trailing aside. Default true.',
     mobileNavOpen: 'Controlled open state of the mobile navigation Sheet below 900px.',
     defaultMobileNavOpen: 'Initial uncontrolled open state of the mobile navigation Sheet.',
-    mobileNavTitle: 'Accessible title of the mobile navigation Sheet. Default "Navigation".',
+    mobileNavTitle:
+      'Title of the mobile navigation Sheet. Default: none shown; the Sheet is named "Navigation".',
     trafficLightInset:
       'Reserve macOS traffic-light safe leading padding on AppShellSidebarHeader or AppShellHeader depending on sidebar state and headerSpan.',
     contained:
@@ -58,6 +59,8 @@ export const entry: CatalogEntryInput = defineEntry({
       'AppShellSidebar prop (sm or md) or AppShellAside prop (toc 200px or inspector 320px) overriding the rail width.',
     label:
       'Accessible landmark or button name for AppShellRail, AppShellSidebar, AppShellAside or panel trigger buttons.',
+    closeLabel:
+      'AppShellSidebar prop. Accessible name of the close button of the mobile navigation Sheet. Default "Close".',
     children:
       'Optional AppShellRail, AppShellSidebar (with optional AppShellSidebarHeader), AppShellHeader, AppShellMain and optional AppShellAside.',
   },

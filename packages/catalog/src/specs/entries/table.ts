@@ -27,9 +27,13 @@ export const entry: CatalogEntryInput = defineEntry({
     renderCell:
       'Custom cell content (member cell with avatar, status badge). Defaults to String(row[column.key]).',
     rowLabel:
-      'Accessible name for the row checkbox ("Select Mina"). Defaults to the first column value.',
+      'Name of a row, given to selectRowLabel for its checkbox ("Mina"). Defaults to the first column value.',
+    selectRowLabel:
+      'Accessible name of a row checkbox, from the name of the row: (name) => string. Defaults to "Select <name>".',
+    selectAllLabel: 'Accessible name of the checkbox in the header. Defaults to "Select all".',
     rowActions:
-      'Adds a trailing 40px column with an empty header; render an IconButton xs with aria-label "Row actions".',
+      'Adds a trailing 40px column whose header is visually hidden; render an IconButton xs with aria-label "Row actions".',
+    rowActionsLabel: 'Visually hidden header of the rowActions column. Defaults to "Actions".',
     toolbar:
       'Content of the toolbar row (search field, filter and primary buttons; use a flexible spacer to push actions to the end).',
     selectionMode:
@@ -42,9 +46,14 @@ export const entry: CatalogEntryInput = defineEntry({
     selectedKeys: 'Controlled selection.',
     defaultSelectedKeys: 'Uncontrolled initial selection.',
     sort: 'Controlled sort; the table never reorders rows itself.',
-    summary: 'Footer summary; defaults to "<n> of <total> selected" when selectable.',
+    summary: 'Footer summary. Default when selectable: the selected and the total count, "3 / 12".',
+    selectedLabel:
+      'Hidden text of the default summary, for screen readers: (selected, total) => string. Defaults to "<n> of <total> selected".',
     page: 'Current page (1-based); enables the pager together with pageCount.',
     pageCount: 'Total pages.',
+    previousLabel:
+      'Accessible name of the previous button of the pager. Defaults to "Previous page".',
+    nextLabel: 'Accessible name of the next button of the pager. Defaults to "Next page".',
     fit: 'page (default): the grid keeps its 560px minimum width and scrolls sideways in a narrower container. content: no minimum width, for a small table with short columns inside a Popover or a side panel.',
     maxHeight:
       'Caps the scroll area height in px; the body scrolls under the sticky header. Unset, the table grows with its rows and nothing scrolls under the header. With variant ghost the header is filled (bg) only when maxHeight is set.',
@@ -76,9 +85,9 @@ export const entry: CatalogEntryInput = defineEntry({
       'hovering a body row fills it with fill-hover',
     ],
     a11yNotes: [
-      'Native table: th scope="col" in thead; the actions column header is empty but present.',
+      'Native table: th scope="col" in thead; the header of the actions column is visually hidden text (rowActionsLabel).',
       'A sorted heading sets aria-sort="ascending" or "descending"; the sort control is a real button and its glyph is aria-hidden.',
-      'Row checkboxes are named "Select <name>"; the header one "Select all", with the mixed state.',
+      'Row checkboxes are named "Select <name>" (rowLabel, selectRowLabel); the header one "Select all" (selectAllLabel), with the mixed state.',
       'With selectionMode single or onRowActivate the rows are focusable (roving tabindex, arrow keys); the chosen row is also marked by aria-selected, not by its fill alone.',
       'Selected rows set aria-selected; selection is also shown by the checkbox, not by tint alone.',
       'The pager is a nav labelled "Pagination"; the current page has aria-current="page".',

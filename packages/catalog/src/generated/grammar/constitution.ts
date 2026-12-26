@@ -7,6 +7,7 @@ import {
   SPACE_ROLES,
   type SpaceRole,
 } from '../foundation/token-scales.generated.ts';
+import { FLOATING_SPACE_ROLES } from '../foundation/space-role-grammar.ts';
 import type { SpaceRoleOrNone } from './grammar-values.ts';
 import { designGrammar, type DesignGrammar } from './grammar.ts';
 
@@ -96,7 +97,10 @@ function spacingRule(g: DesignGrammar): string {
   }
   const ordered = [...tiers].toSorted(([a], [b]) => a.localeCompare(b));
   const gapTiers = ordered
-    .map(([tier, roles]): [string, SpaceRole[]] => [tier, roles.filter(isGapRole)])
+    .map(([tier, roles]): [string, SpaceRole[]] => [
+      tier,
+      roles.filter((r) => isGapRole(r) && !FLOATING_SPACE_ROLES.includes(r)),
+    ])
     .filter(([, roles]) => roles.length > 0)
     .map(([tier, roles]) => `${tier} ${roles.map((r) => code(roleUtility(r))).join(', ')}`);
   const surfaceInsets = g.domains.boundary.BL2.modes.flatMap((m) => [

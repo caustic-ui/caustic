@@ -3,7 +3,7 @@
   "id": "floating-panel",
   "kind": "component",
   "title": "floating-panel",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "components/floating-panel/floating-panel.tsx",

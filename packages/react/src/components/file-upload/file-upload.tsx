@@ -43,9 +43,9 @@ export interface FileUploadItem {
 
 export interface FileUploadProps extends Omit<ComponentProps<'div'>, 'children' | 'onDrop'> {
   files?: FileUploadItem[];
-  /** Text before the accent "browse" word. */
+  /** Text before the accent "browse" word. Default: none. */
   label?: ReactNode;
-  /** The accent word. */
+  /** The accent word, which says where to press. Default "browse". */
   browseLabel?: ReactNode;
   /** Allowed formats and maximum size, written inside the dropzone. */
   hint?: ReactNode;
@@ -57,6 +57,12 @@ export interface FileUploadProps extends Omit<ComponentProps<'div'>, 'children' 
   dragOver?: boolean;
   /** aria-label of the dropzone button. */
   uploadLabel?: string;
+  /** Accessible name of the progress bar of a row. Default "Uploading <name>". */
+  uploadingLabel?: (name: string) => string;
+  /** Accessible name of the row action while the file uploads. Default "Cancel upload". */
+  cancelLabel?: string;
+  /** Row action of a finished or failed file: an accessible name, and the text of the button on a failed row. Default "Remove". */
+  removeLabel?: string;
   /** Files dropped on the zone or chosen in the picker. */
   onFilesSelected?: (files: File[]) => void;
   /** A row action was pressed: cancel while uploading, remove otherwise. */
@@ -70,11 +76,12 @@ const rowIcon = (f: FileUploadItem) =>
   f.icon ?? (f.status === 'error' ? <FileX /> : IMAGE.test(f.name) ? <Image /> : <FileText />);
 /** The default `files`: one list shared by every render, so the default is not rebuilt each time. */
 const NO_FILES: FileUploadItem[] = [];
+const defaultUploadingLabel = (name: string) => `Uploading ${name}`;
 
 /** Dashed dropzone plus the file list. The host app uploads and feeds the rows back through `files`. */
 export function FileUpload({
   files = NO_FILES,
-  label = 'Drop files or',
+  label,
   browseLabel = 'browse',
   hint,
   accept,
@@ -82,6 +89,9 @@ export function FileUpload({
   disabled = false,
   dragOver,
   uploadLabel = 'Upload files',
+  uploadingLabel = defaultUploadingLabel,
+  cancelLabel = 'Cancel upload',
+  removeLabel = 'Remove',
   onFilesSelected,
   onRemove,
   gap,
@@ -159,7 +169,7 @@ export function FileUpload({
             data-slot="file-upload-dropzone-label"
             className="text-body font-medium text-balance text-text"
           >
-            {label}{' '}
+            {label !== null && label !== undefined && <>{label} </>}
             <u
               data-slot="file-upload-dropzone-browse"
               className="text-text underline decoration-border-strong underline-offset-2 group-hover:decoration-text"
@@ -218,13 +228,13 @@ export function FileUpload({
                   (f.progress === undefined ? (
                     <LoadingIndicator
                       data-slot="file-upload-item-progress"
-                      label={`Uploading ${f.name}`}
+                      label={uploadingLabel(f.name)}
                     />
                   ) : (
                     <Progress
                       data-slot="file-upload-item-progress"
                       value={f.progress}
-                      aria-label={`Uploading ${f.name}`}
+                      aria-label={uploadingLabel(f.name)}
                     />
                   ))}
                 {f.description !== null && f.description !== undefined && (
@@ -246,7 +256,7 @@ export function FileUpload({
               {f.status === 'uploading' ? (
                 <IconButton
                   data-slot="file-upload-item-action"
-                  label="Cancel upload"
+                  label={cancelLabel}
                   size="xs"
                   onClick={() => onRemove?.(f.id)}
                 >
@@ -255,7 +265,7 @@ export function FileUpload({
               ) : f.status === 'done' || f.status === 'warning' ? (
                 <IconButton
                   data-slot="file-upload-item-action"
-                  label="Remove"
+                  label={removeLabel}
                   size="xs"
                   onClick={() => onRemove?.(f.id)}
                 >
@@ -268,7 +278,7 @@ export function FileUpload({
                   size="xs"
                   onClick={() => onRemove?.(f.id)}
                 >
-                  Remove
+                  {removeLabel}
                 </Button>
               )}
             </li>

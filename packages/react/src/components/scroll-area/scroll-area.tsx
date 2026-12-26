@@ -101,8 +101,8 @@ export function ScrollArea({
     setOverflow((prev) => (same(prev, next) ? prev : next));
   }, [orientation]);
 
-  const attach = useMergedRefs(viewport, viewportRef);
-  const tabIndex = useScrollFocus(viewport);
+  const { focusRef, tabIndex } = useScrollFocus();
+  const attach = useMergedRefs(viewport, focusRef, viewportRef);
 
   useEffect(() => {
     update();

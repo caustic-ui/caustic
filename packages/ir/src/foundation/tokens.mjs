@@ -517,6 +517,19 @@ export const contrastRules = [
   ['text', 'track-thumb', 4.5, 'active label on control thumb'],
 ];
 
+/**
+ * The neutral fill inside a selected item (the ink face with paper text), at rest and in each interaction state: the share of
+ * the theme's own text colour mixed into the ink. The mix moves the fill away from the paper text, and each state moves it
+ * further, so a text role reads at least as well on the fill as on the ink around it and a pressed control keeps its shape.
+ * A fill moved toward the paper would leave secondary text under 4.5:1 from a share of about 0.1.
+ */
+export const inverseFill = {
+  rest: 0.3,
+  'fill-hover': 0.45,
+  'fill-pressed': 0.55,
+  'fill-selected': 0.6,
+};
+
 /* ── Dimension & effect scales ───────────────────────────────────── */
 // Space (FOUNDATION.md): names are pixels (p-12 is 12px). The canonical ladder below is primary: 4px apart up to 32,
 // then 48, 64 and 96. 20 and 28 sit on it so role proportions such as a 20 head gap inside a 24 inset can be named;
@@ -563,7 +576,7 @@ export const spaceSemantic = {
 // G-9 in `pnpm ir` (packages/ir/src/foundation/space-role-grammar.ts).
 // A role is one of four shapes:
 // - { compact, default, spacious }: px per density.
-// - { x, y }: a two-axis inset. p-<role>, px-<role> and py-<role> are static Tailwind utilities; there is no
+// - { x, y }: a two-axis inset. p-<role>, px-, py-, pt-, pb-, ps- and pe-<role> are static Tailwind utilities; there is no
 //   --spacing-<role>, because a spacing value would make Tailwind emit a second padding declaration next to the utility.
 // - { alias }: the role reads the target role's variable and has no value of its own (G-10).
 // - { ratio }: a part of a surface, sized as a ratio of the surface inset (surfaceRatioSpace). Each density takes the
@@ -603,6 +616,8 @@ export const spaceRoles = {
     y: { compact: 8, default: 12, spacious: 12 },
   },
   tray: { kind: 'inset', compact: 4, default: 4, spacious: 4 },
+  // Above the first and below the last line of code. The sides belong to the lines, whose tints reach the edge.
+  'code-body': { kind: 'inset', compact: 4, default: 8, spacious: 8 },
   section: { kind: 'inset', compact: 32, default: 48, spacious: 64, pad: 'pad-section' },
   page: { kind: 'inset', compact: 24, default: 48, spacious: 64, pad: 'pad-page' },
   // Above and below a horizontal rule.
@@ -652,6 +667,8 @@ export const spaceRoles = {
   turns: { kind: 'gap', compact: 16, default: 24, spacious: 32 },
   'turn-items': { kind: 'gap', compact: 4, default: 8, spacious: 8 },
   'tool-rows': { kind: 'gap', compact: 0, default: 0, spacious: 0 },
+  // Floating. Components pass it to Radix as a number (ANCHOR_GAP), so it is the same in every density.
+  'anchor-popup': { kind: 'gap', compact: 8, default: 8, spacious: 8 },
 };
 // The inset that sizes the ratio roles in each density.
 export const surfaceRatioInset = 'card';

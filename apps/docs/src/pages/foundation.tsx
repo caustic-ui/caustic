@@ -1545,7 +1545,7 @@ function SpacePage() {
       <Section
         id="roles"
         title="Space roles"
-        description={`${SPACE_ROLE_ROWS.length} names for layout spacing, each by what it separates. Density picks the size: set data-density on the root element to compact or spacious.`}
+        description={`${SPACE_ROLE_ROWS.length} names for layout spacing, each by what it separates. Density picks the size: set data-density on the root element to compact or spacious. An inset also pads one side: pt-card, pb-cell. A role with two sizes (inline × block) takes p-, px-, py-, pt-, pb-, ps- and pe-.`}
       >
         <Table
           aria-label="Space roles"

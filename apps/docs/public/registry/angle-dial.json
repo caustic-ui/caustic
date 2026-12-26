@@ -3,7 +3,7 @@
   "id": "angle-dial",
   "kind": "component",
   "title": "angle-dial",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "components/angle-dial/angle-dial.tsx",

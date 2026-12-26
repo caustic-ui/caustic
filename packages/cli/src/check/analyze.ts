@@ -56,6 +56,7 @@ import {
   negativeMarginSide,
   negativeMarginStyleSide,
 } from './ghost.ts';
+import { chartReader } from './chart-svg.ts';
 import { iconRoleMismatch } from './icon-role.ts';
 import { spaceRawStep, spaceRoleMisuse } from './space.ts';
 import { internalVariant, type SlotTest } from './css.ts';
@@ -3294,17 +3295,19 @@ export function analyzeFile(
   };
 
   // ---- inline-svg ----
+  const isChart = chartReader(sf);
   const checkInlineSvg = (o: Opening) => {
     if (!usesCaustic || !enabled.has('inline-svg')) return;
     if (!ts.isIdentifier(o.tagName) || o.tagName.text !== 'svg') return;
     for (let n: ts.Node | undefined = elementOf(o).parent; n; n = n.parent)
       if (ts.isJsxElement(n) && tagText(n.openingElement.tagName) === 'svg') return;
+    if (isChart(o)) return;
     report(
       'inline-svg',
       o.getStart(),
       firstLine(o.getText(sf)),
-      'A hand-written <svg> sits in a file that uses Caustic components.',
-      `Use a glyph from @caustic-ui/react/icons (\`${run('icons "<need>"')}\`). For an illustration or a chart, keep the <svg> and add "caustic-disable-next-line inline-svg: <reason>" above it.`,
+      'A hand-drawn <svg> sits in a file that uses Caustic components, and nothing in it is calculated from data as in a chart.',
+      `Use a glyph from @caustic-ui/react/icons (\`${run('icons "<need>"')}\`). If it is a chart, add role="graphics-document" and an aria-label. For an illustration, keep the <svg> and add "caustic-disable-next-line inline-svg: <reason>" above it.`,
     );
   };
 

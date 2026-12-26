@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState, type ComponentProps, type JSX, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentProps, type JSX, type ReactNode } from 'react';
 import { Check, Copy } from '../../icons/index.ts';
 import { useScrollFocus } from '../../hooks/use-scroll-focus.ts';
 import { cn } from '../../lib/cn.ts';
@@ -82,8 +82,7 @@ export function CopyLine({
   ...props
 }: CopyLineProps): JSX.Element {
   const { copied, copy } = useCopied(text, onCopy);
-  const line = useRef<HTMLElement>(null);
-  const tabIndex = useScrollFocus(line);
+  const { focusRef, tabIndex } = useScrollFocus();
   return (
     <div
       data-slot="copy-line"
@@ -93,7 +92,7 @@ export function CopyLine({
       {...props}
     >
       <code
-        ref={line}
+        ref={focusRef}
         data-slot="copy-line-text"
         tabIndex={tabIndex}
         className={copyLineText({ size })}
@@ -166,8 +165,7 @@ export function CodeBlock({
   ...props
 }: CodeBlockProps): JSX.Element {
   const { copied, copy } = useCopied(text, onCopy);
-  const area = useRef<HTMLPreElement>(null);
-  const tabIndex = useScrollFocus(area);
+  const { focusRef, tabIndex } = useScrollFocus();
   const headed = language !== undefined && language !== '';
   const copyButton = (
     <IconButton
@@ -198,7 +196,7 @@ export function CodeBlock({
         </div>
       ) : null}
       <pre
-        ref={area}
+        ref={focusRef}
         data-slot="copy-line-code-block-text"
         role="region"
         aria-label={ariaLabel}

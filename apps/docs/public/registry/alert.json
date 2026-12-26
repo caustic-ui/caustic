@@ -3,7 +3,7 @@
   "id": "alert",
   "kind": "component",
   "title": "alert",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "components/alert/alert.tsx",

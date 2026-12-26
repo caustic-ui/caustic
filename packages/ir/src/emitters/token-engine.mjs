@@ -254,6 +254,42 @@ const refOver = (theme, f, u) => {
   const { name, alpha } = parse(specOf(u === 'surface-inverse' ? 'dark' : theme, f));
   return `color-mix(in srgb, ${primitiveRef(name)} ${pct(alpha)}, var(--${P}-color-${kebab(u)}))`;
 };
+/** The neutral fill inside a selected item and its interaction states (tokens.mjs inverseFill). They are declared with the theme
+    and not in the selected utility, because inside the item the text colour they are mixed from is already inverted. */
+const NEUTRAL_FACES = ['surface-muted', 'bg-sunken'];
+const INVERSE_FILL = `${P}-color-surface-muted--on-surface-inverse`;
+const inverseFillVar = (f) => `${onVar(f, 'surface-muted')}--on-surface-inverse`;
+const inverseFillDecls = () =>
+  [
+    [INVERSE_FILL, T.inverseFill.rest],
+    ...FILLS.map((f) => [inverseFillVar(f), T.inverseFill[f]]),
+  ].map(
+    ([name, share]) =>
+      `  --${name}: color-mix(in srgb, var(--${P}-color-text) ${pct(share)}, var(--${P}-color-surface-inverse));`,
+  );
+/** The lines inside a selected item, for its children: neutral edges in one colour, and the edge and halo of a focused field.
+    The composite is written out, because the one of the theme is resolved on the root. */
+const INVERSE_EDGES = ['border-subtle', 'border', 'border-strong', 'field-edge'];
+const inverseEdges = (colour) =>
+  INVERSE_EDGES.flatMap((k) => [`--${P}-color-${k}: ${colour};`, `--color-${k}: ${colour};`]).join(
+    ' ',
+  );
+const inverseFocusField = (edge, halo) =>
+  `--${P}-focus-field-halo: 0 0 0 3px ${halo}; --${P}-focus-field: inset 0 0 0 1px ${edge}, 0 0 0 3px ${halo};`;
+/** The focus band of a control inside a selected item, as a share of paper in ink: 3:1 on the ink and on a paper face (a checked
+    switch) in both themes. The band of the theme is made for the page and is under 3:1 on the ink. */
+const INVERSE_FOCUS = 45;
+const inverseFocusRing = (colour) =>
+  `--${P}-color-focus-ring: ${colour}; --color-focus-ring: ${colour};`;
+/** The edge of a hued tag without a fill (Badge and Chip outline). Its fill and text are set per hue in the selected utility. */
+const inverseOutlineEdge = (colour) => `--${P}-outline-edge: ${colour};`;
+/** The line around a control filled with a status colour (a checked Switch with a tone). The fill keeps its colour, and some of
+    them are close to the ink, so the line carries the shape: this share of paper in ink is over 3:1 on the ink in both themes. */
+const INVERSE_SOLID_EDGE = 64;
+const inverseSolidEdge = (colour) => `--${P}-solid-edge: ${colour};`;
+/** The text of a filled category tag inside a selected item: this share of the category ink in black. The ink alone is 4.49:1 on
+    purple once the browser rounds both colours to 8 bits; with this every category is over 4.6:1. */
+const INVERSE_CATEGORY_INK = 95;
 
 const results = [];
 let failures = 0;
@@ -467,6 +503,8 @@ const inkMix = (weight) =>
   weight === 100
     ? `var(--${P}-color-text-inverse)`
     : `color-mix(in oklab, var(--${P}-color-text-inverse) ${weight}%, var(--${P}-color-surface-inverse))`;
+/** The lines inside a selected item in increased contrast. */
+const inverseMore = `${inverseEdges(inkMix(64))} ${inverseOutlineEdge(inkMix(64))} ${inverseSolidEdge(inkMix(64))} --${P}-solid-thumb-line: 1px; ${inverseFocusField(inkMix(64), inkMix(64))}`;
 const stop = (i) => `var(--${P}-color-category-${SPECTRUM[i - 1]})`;
 root.push(
   v(
@@ -480,7 +518,7 @@ root.push(
 
 // A space role points at the surface padding it reuses, else at the size step (gap-xs … gap-5xl) with its value,
 // else at the raw step (0, 2, 20 and 28 have no size step). An alias points at its target role; a two-axis role
-// (cell, bubble) gets one variable per axis, read by its p-/px-/py- utilities; a ratio role takes its default value.
+// (cell, bubble) gets one variable per axis, read by its padding utilities; a ratio role takes its default value.
 function spaceStepValue(px) {
   const step = Object.entries(T.spaceSemantic).find(([k, n]) => k.startsWith('gap-') && n === px);
   if (step) return `var(--${P}-${step[0]})`;
@@ -611,6 +649,9 @@ const forcedBlock = () => {
   );
   for (const f of FILLS)
     for (const u of Object.keys(UNDER)) out.push(important(onVar(f, u), T.forcedColors[f]));
+  // The neutral fill inside a selected item is the ink of that item; its text is paper (Canvas) there.
+  out.push(important(INVERSE_FILL, T.forcedColors['surface-inverse']));
+  for (const f of FILLS) out.push(important(inverseFillVar(f), T.forcedColors[f]));
   for (const k of [...T.depthShadows, 'thumb', 'thumb-sm'])
     out.push(important(`${P}-elevation-${k}`, T.forcedDepth));
   return `/* Forced colours (Windows high contrast). The tokens are system colours here (tokens.mjs forcedColors), so a fill, an edge
@@ -670,6 +711,10 @@ const themeBlock = (theme) => {
   out.push('  /* opaque interaction fills over each surface (see FILLS) */');
   for (const f of FILLS)
     for (const u of Object.keys(UNDER)) out.push(`  --${onVar(f, u)}: ${refOver(theme, f, u)};`);
+  out.push(
+    '  /* the neutral fill inside a selected item (see inverseFill) */',
+    ...inverseFillDecls(),
+  );
   for (const [k, s] of Object.entries(T.elevation[theme]))
     out.push(v(`elevation-${k}`, shadowRef(k, s)));
   // A focused text field keeps a quiet edge and adds a soft halo outside it; it never takes the focus band.
@@ -1529,8 +1574,12 @@ function tailwindTheme() {
     '  @keyframes cs-breathe { 0%, 100% { opacity: 0.35; transform: scale(0.75); } 50% { opacity: 1; transform: scale(1); } }',
   );
   L.push('}', '');
-  // Two-axis space roles: one name, the utility picks the axis (p-cell is y then x, px-cell and py-cell one axis).
-  L.push('/* Two-axis space roles: p-, px- and py- utilities over --cs-space-<role>-x and -y */');
+  // Two-axis space roles: one name, the utility picks the axis (p-cell is y then x, px-cell and py-cell one axis, pt-, pb-,
+  // ps- and pe-cell one side). Tailwind sorts utilities by property, so one side wins over an axis and an axis over p-. There
+  // is no pl- or pr-: ps- and pe- are the same sides and also turn with the text direction.
+  L.push(
+    '/* Two-axis space roles: p-, px-, py-, pt-, pb-, ps- and pe- utilities over --cs-space-<role>-x and -y */',
+  );
   for (const role of twoAxisRoles) {
     const x = `var(--${P}-space-${role}-x)`;
     const y = `var(--${P}-space-${role}-y)`;
@@ -1538,6 +1587,10 @@ function tailwindTheme() {
       `@utility p-${role} { padding: ${y} ${x}; }`,
       `@utility px-${role} { padding-inline: ${x}; }`,
       `@utility py-${role} { padding-block: ${y}; }`,
+      `@utility pt-${role} { padding-top: ${y}; }`,
+      `@utility pb-${role} { padding-bottom: ${y}; }`,
+      `@utility ps-${role} { padding-inline-start: ${x}; }`,
+      `@utility pe-${role} { padding-inline-end: ${x}; }`,
     );
   }
   L.push(
@@ -1574,6 +1627,7 @@ ${[
   ['text', inkMix(100)],
   ['text-secondary', inkMix(72)],
   ['text-tertiary', inkMix(64)],
+  ['text-placeholder', inkMix(64)],
 ]
   .flatMap(([k, to]) => [`  --${P}-color-${k}: ${to};`, `  --color-${k}: ${to};`])
   .join('\n')}
@@ -1587,13 +1641,55 @@ ${[
 ]
   .map(([k, to]) => `  --color-${k}: ${to};`)
   .join('\n')}
-  /* fields and wells inside a selected item read the fills composited over the ink */
+  /* the interaction fills inside a selected item are composited over the ink */
 ${fillDecls('surface-inverse').join('\n')}
-  /* The highlight can be as dark as the ink: focus on the item stands off it, and focus on a control inside is paper. */
+  /* neutral faces inside (a soft badge or button, a key cap, a field) take the neutral fill of the ink. The interaction fills
+     follow by surface name, because a face with a surface class reads the ones of that surface */
+${NEUTRAL_FACES.map((u) => `  --color-${u}: var(--${INVERSE_FILL});`).join('\n')}
+${FILLS.flatMap((f) =>
+  [
+    ['surface', onVar(f, 'surface-inverse')],
+    ...NEUTRAL_FACES.map((u) => [u, inverseFillVar(f)]),
+  ].map(([u, to]) => `  --${onVar(f, u)}: var(--${to});`),
+).join('\n')}
+  /* A hued tag without a fill (Badge and Chip outline) has no colour that reads on the ink of both themes, so inside it takes the
+     solid of its tone or category and the text made for it, and a quiet part of the tag (a count) takes that text too. Under the
+     pointer a filled tag gets lighter: a tint of its own dark text would take the text under 4.5:1. Outside, these names are not
+     set and the tag keeps its own edge, text and tint. */
+${TONE_NAMES.flatMap((tone) => [
+  `  --${P}-outline-${tone}-fill: var(--${P}-color-${tone}-solid);`,
+  `  --${P}-outline-${tone}-text: var(--${P}-color-${tone}-on);`,
+]).join('\n')}
+${T.categoryHues
+  .flatMap((hue) => [
+    `  --${P}-outline-category-${hue}-fill: var(--${P}-color-category-${hue});`,
+    `  --${P}-outline-category-${hue}-text: color-mix(in oklab, var(--${P}-color-category-${hue}-ink) ${INVERSE_CATEGORY_INK}%, black);`,
+  ])
+  .join('\n')}
+  --${P}-outline-quiet: currentcolor; --${P}-outline-shimmer: color-mix(in oklab, currentcolor 64%, transparent);
+  --${P}-outline-hover: color-mix(in oklab, var(--${P}-color-control-thumb) 12%, transparent);
+  --${P}-outline-pressed: color-mix(in oklab, var(--${P}-color-control-thumb) 20%, transparent);
+  ${inverseOutlineEdge('transparent')}
+  ${inverseSolidEdge(inkMix(INVERSE_SOLID_EDGE))}
+  /* A focused control or field inside marks itself with paper. The item keeps its own: it lies on the page. */
+  & > * { ${inverseFocusRing(inkMix(INVERSE_FOCUS))} ${inverseFocusField(inkMix(16), inkMix(16))} }
+  /* In increased contrast the edges of the theme are ink on ink here, so they turn to paper. */
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { & > * { ${inverseMore} } }
+    :where(:root[data-contrast="more"]) & > * { ${inverseMore} }
+  }
+  /* The highlight can be as dark as the ink: focus on the item stands off it, and focus on a control inside is paper. So is the
+     line around a neutral face, whose fill is the ink itself there, and GrayText is not made for ink: a disabled label is a mix
+     of paper into it. A checked control is filled with paper, so its focus line stands off it. The text of a category is ink there
+     and so is its mark, so a category tag is filled with paper, as its pale face is. */
   @media (forced-colors: active) {
+${T.categoryHues.map((hue) => `    --${P}-outline-category-${hue}-fill: Canvas; --${P}-outline-category-${hue}-text: CanvasText;`).join('\n')}
+    --${P}-outline-hover: initial; --${P}-outline-pressed: initial;
     &, & * { forced-color-adjust: none; }
     &:focus-visible { outline-offset: 2px; }
     & * { --${P}-color-focus-ring: Canvas; --color-focus-ring: Canvas; }
+    & [aria-checked="true"]:focus-visible { outline-offset: 2px; }
+    & > * { ${inverseEdges('Canvas')} ${inverseOutlineEdge('Canvas')} ${inverseSolidEdge('Canvas')} ${inverseFocusField('Canvas', 'Canvas')} --${P}-color-text-disabled: ${inkMix(64)}; --color-text-disabled: ${inkMix(64)}; }
   }
 }
 /* High contrast, the part a token cannot carry (in forced colours the tokens themselves are system colours, caustic.css). Outside
@@ -1646,8 +1742,8 @@ ${FORCED_ON_INK.map(
 @utility orb-lg { --orb: 28px; --orb-hole: 9px; }
 @utility orb-dot { --orb: 8px; -webkit-mask: none; mask: none; animation-duration: var(--${P}-duration-agent); }
 @utility shimmer {
-  color: var(--${P}-color-text-tertiary);
-  background: linear-gradient(90deg, var(--${P}-color-text-tertiary) 0 35%, var(--${P}-color-text) 50%, var(--${P}-color-text-tertiary) 65% 100%);
+  color: var(--${P}-shimmer-rest, var(--${P}-color-text-tertiary));
+  background: linear-gradient(90deg, var(--${P}-shimmer-rest, var(--${P}-color-text-tertiary)) 0 35%, var(--${P}-shimmer-peak, var(--${P}-color-text)) 50%, var(--${P}-shimmer-rest, var(--${P}-color-text-tertiary)) 65% 100%);
   background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   animation: cs-shimmer var(--${P}-duration-shimmer) linear infinite;
 }
@@ -1754,7 +1850,7 @@ function twMergeScales() {
     animate: names('animate'),
     // font-emphasis: without it tailwind-merge reads the name as a font family and drops font-ui beside it.
     fontWeight: Object.keys(T.weight),
-    // p-cell, px-cell, py-cell: padding utilities with no spacing value, merged as p, px and py.
+    // p-cell, px-cell, pb-cell …: padding utilities with no spacing value, merged as p, px, pb and so on.
     twoAxisInsets: twoAxisRoles,
     // surface-inset-<px>: one surface states one inset, the last one wins.
     surfaceInsets: T.surfaceInsets.map(String),

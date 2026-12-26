@@ -4,6 +4,7 @@ export {
   PolicyFindingsList,
   PolicyFindingsItem,
   type PolicyFindingsProps,
+  type PolicyFindingsLabels,
   type PolicyFindingsSummaryProps,
   type PolicyFindingsListProps,
   type PolicyFindingsItemProps,

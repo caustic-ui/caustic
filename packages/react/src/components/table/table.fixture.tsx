@@ -1,6 +1,7 @@
 import { Ellipsis, Filter, Search, UserPlus } from '../../icons/index.ts';
-import { useId, type ReactNode } from 'react';
-import { defineFixture, type Fixture } from '../../lib/fixture.ts';
+import { useId, useState, type ReactNode } from 'react';
+import { defined } from '../../lib/defined.ts';
+import { defineFixture, labelFrom, type Fixture } from '../../lib/fixture.ts';
 import { Avatar } from '../avatar/avatar.tsx';
 import { Badge } from '../badge/badge.tsx';
 import { Button } from '../button/button.tsx';
@@ -133,7 +134,7 @@ const toolbar = (
 );
 
 // Cases share one page; each pager gets its own name so the landmarks stay unique.
-function Case(props: Record<string, unknown>) {
+function Case({ selectRowLabel, selectedLabel, ...props }: Record<string, unknown>) {
   const id = useId();
   return (
     <Table
@@ -146,6 +147,32 @@ function Case(props: Record<string, unknown>) {
       pageCount={2}
       pagerLabel={`Pagination ${id}`}
       {...props}
+      {...defined({
+        selectRowLabel: labelFrom(selectRowLabel),
+        selectedLabel: labelFrom(selectedLabel),
+      })}
+    />
+  );
+}
+
+// The app writes the summary in words, so it holds the selection.
+function Members() {
+  const [selected, setSelected] = useState(['mina']);
+  return (
+    <Table
+      columns={columns}
+      rows={rows}
+      renderCell={renderCell}
+      rowActions={rowActions}
+      toolbar={toolbar}
+      selectable
+      selectedKeys={selected}
+      onSelectedKeysChange={setSelected}
+      summary={`${selected.length} of ${rows.length} selected`}
+      sort={{ key: 'member', direction: 'descending' }}
+      page={1}
+      pageCount={2}
+      rowLabel={(row) => String(row.member).split(' ')[0] ?? ''}
     />
   );
 }
@@ -175,21 +202,7 @@ export const fixture: Fixture = defineFixture({
         />
       </div>
     ),
-    table: () => (
-      <Table
-        columns={columns}
-        rows={rows}
-        renderCell={renderCell}
-        rowActions={rowActions}
-        toolbar={toolbar}
-        selectable
-        defaultSelectedKeys={['mina']}
-        sort={{ key: 'member', direction: 'descending' }}
-        page={1}
-        pageCount={2}
-        rowLabel={(row) => String(row.member).split(' ')[0] ?? ''}
-      />
-    ),
+    table: () => <Members />,
     // maxHeight caps the scroll area: the body scrolls and the heading stays at the top with its raised fill.
     'sticky-header': () => (
       <Table

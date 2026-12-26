@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0-alpha.4",
-  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.4, @caustic-ui/tokens 2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
+  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.5, @caustic-ui/tokens 2.0.0-alpha.5",
   "archetypes": [
     {
       "id": "approval-request",
@@ -1921,11 +1921,14 @@
       "jobs": [
         "show-diff"
       ],
-      "intent": "Let a person review code the agent wrote as a unified diff with line numbers and Accept or Reject.",
+      "intent": "Let a person review code the agent wrote as a diff, in one column or side by side, with line numbers and Accept or Reject.",
       "keywords": [
         "patch",
         "changes",
         "unified diff",
+        "split diff",
+        "side by side",
+        "compare versions",
         "pull request",
         "code review",
         "changeset",
@@ -2651,38 +2654,6 @@
         }
       ]
     },
-    "info-tip": {
-      "id": "info-tip",
-      "name": "InfoTip",
-      "scope": "core",
-      "category": "overlay",
-      "jobs": [],
-      "intent": "A small info button beside a label that opens a short help panel on press.",
-      "keywords": [
-        "info icon",
-        "help tooltip",
-        "hint",
-        "help button",
-        "explain a setting",
-        "what is this",
-        "learn more"
-      ],
-      "pairs": [
-        "settings-list",
-        "section-header",
-        "field"
-      ],
-      "consider": [
-        {
-          "id": "tooltip",
-          "when": "the text only names or labels a control and needs no interaction"
-        },
-        {
-          "id": "popover",
-          "when": "the panel has a title, controls or more than a short note"
-        }
-      ]
-    },
     "input": {
       "id": "input",
       "name": "Input",
@@ -3277,7 +3248,7 @@
       "jobs": [
         "go-to-page"
       ],
-      "intent": "Move between pages of a long result, with page numbers and Prev and Next.",
+      "intent": "Move between pages of a long result, with page numbers between a previous and a next button.",
       "keywords": [
         "pager",
         "page numbers",
@@ -3399,13 +3370,18 @@
       "scope": "core",
       "category": "overlay",
       "jobs": [],
-      "intent": "A floating panel anchored to an element, with an optional title and close button: compact controls on press.",
+      "intent": "A floating panel anchored to an element, with an optional title and close button: compact controls or help on press.",
       "keywords": [
         "flyout",
         "popup",
         "callout",
         "dropdown panel",
-        "peek"
+        "peek",
+        "info icon",
+        "info tip",
+        "help button",
+        "explain a setting",
+        "what is this"
       ],
       "pairs": [
         "button",
@@ -3424,7 +3400,7 @@
         },
         {
           "id": "tooltip",
-          "when": "it only names an icon control or shows its shortcut"
+          "when": "it only names an icon control, shows its shortcut or adds a hint that nobody needs to finish the task"
         }
       ]
     },
@@ -4595,7 +4571,7 @@
       "jobs": [
         "show-thinking"
       ],
-      "intent": "Show the agent reasoning as one quiet line that opens into the thought, with a moving orb and a shimmering word while the agent is still thinking.",
+      "intent": "Show the agent reasoning as one quiet line that opens into the thought, with a moving orb while the agent is still thinking.",
       "keywords": [
         "reasoning",
         "chain of thought",
@@ -4796,7 +4772,10 @@
         "hover text",
         "info tip",
         "title text",
-        "label tip"
+        "label tip",
+        "info icon",
+        "help tooltip",
+        "what is this"
       ],
       "pairs": [
         "icon-button",
@@ -4806,7 +4785,7 @@
       "consider": [
         {
           "id": "popover",
-          "when": "the content is longer or holds links or controls"
+          "when": "the content is longer, holds links or controls, or is help that touch users must be able to read"
         }
       ]
     },

@@ -27,7 +27,10 @@ export const entry: CatalogEntryInput = defineEntry({
       'In order: { id; kind: "step" | "call"; label: ReactNode (step text, or call "name: argument"); meta?: ReactNode; status?: "done" | "active" | "failed" | "pending" | "skipped" (steps); collapsible?: boolean, defaultOpen?: boolean (default true), onOpenChange?: (open: boolean) => void, revealOn?: "attention" | "navigate" (steps: fold the calls that follow; revealOn only opens); running?: boolean (calls); failed?: boolean (calls); unassigned?: boolean (calls) }. Calls follow the step they belong to; an unassigned call sits in run order with the others.',
     pendingLabel: 'Visually hidden status word before a pending step.',
     skippedLabel: 'Visually hidden status word before a skipped step.',
-    failedLabel: 'Visually hidden status word before a failed step or call.',
+    failedLabel: 'Visually hidden status word before a failed step.',
+    callLabel: 'Visually hidden words before a call, naming the kind of row. Default "Tool call".',
+    failedCallLabel:
+      'Visually hidden words before a failed call. Unset, callLabel and failedLabel in lower case ("Tool call failed").',
     variant: 'Box emphasis; ghost (default) is the bare tree.',
     radius: 'Box corner radius.',
     gap: 'Space between the rows: auto (flush) or a gap token.',
@@ -50,7 +53,7 @@ export const entry: CatalogEntryInput = defineEntry({
       'read-only unless a step is collapsible: only its toggle button is focusable and folds the calls that follow the step; other rows are not focusable',
     ],
     a11yNotes: [
-      'A flat list: call rows carry data-depth="1" and follow their step, and a visually hidden "Tool call" prefix names the row kind.',
+      'A flat list: call rows carry data-depth="1" and follow their step, and a visually hidden prefix (callLabel, "Tool call") names the row kind.',
       'Status is text or a glyph, never colour alone: check for done, the working DotOrb plus the medium label for active, the word "running", the help glyph plus the word "Unassigned".',
       'The tree is not a live region by itself; the transcript announces progress. aria-busy is set while a step is active.',
       'A collapsible step exposes aria-expanded on its toggle button; pending and skipped are an empty circle or a minus plus a hidden word (pendingLabel, skippedLabel), never colour alone.',

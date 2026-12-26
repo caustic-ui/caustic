@@ -41,7 +41,7 @@ export interface OverflowClusterProps extends Omit<ComponentProps<'div'>, 'child
   gap?: OverflowClusterGap;
   /** Formats the visible text on the overflow trigger button. Defaults to `+{count}`. */
   overflowLabel?: (count: number) => string;
-  /** Accessible title shown at the top of the overflow Popover and announced on the trigger. */
+  /** Title at the top of the overflow Popover, also announced on the trigger. Default: no title; the Popover and the trigger are named "More items". */
   popoverLabel?: string;
 }
 
@@ -53,7 +53,7 @@ export function OverflowCluster({
   items,
   gap,
   overflowLabel,
-  popoverLabel = 'More items',
+  popoverLabel,
   className,
   ref,
   ...props
@@ -169,6 +169,7 @@ export function OverflowCluster({
   const visibleItems = keyedItems.slice(0, clampedCount);
   const overflowItems = keyedItems.slice(clampedCount);
   const triggerText = formatLabel(overflowItems.length);
+  const popoverName = popoverLabel ?? 'More items';
 
   return (
     <div
@@ -208,14 +209,16 @@ export function OverflowCluster({
           size="sm"
           side="bottom"
           align="end"
-          title={popoverLabel}
+          {...(popoverLabel === undefined
+            ? { 'aria-label': popoverName }
+            : { title: popoverLabel })}
           anchor={
             <Button
               type="button"
               size="xs"
               variant="soft"
               data-slot="overflow-cluster-trigger"
-              aria-label={`${triggerText} ${popoverLabel}`}
+              aria-label={`${triggerText} ${popoverName}`}
               className="shrink-0"
             >
               {triggerText}

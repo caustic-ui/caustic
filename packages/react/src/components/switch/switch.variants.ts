@@ -8,27 +8,29 @@ type SwitchVariantAxes = {
 };
 
 // tone sets the --tone-* slots the on state reads. neutral uses the unified matte charcoal surface-inverse emphasis;
-// the status tones colour the on state only.
+// the status tones colour the on state only. neutral reads the names a selected row inverts, so there the track is paper and
+// the thumb is ink. A status track keeps its colour there, and --on-edge is the line around it that stands off the row. In
+// increased contrast the row also gives the thumb a line (--thumb-edge), because white is about 2.2:1 on green, yellow and blue.
 export const switchVariants: VariantFn<SwitchVariantAxes> = cva(
   [
     'group relative inline-flex shrink-0 items-center rounded-full bg-surface-muted p-2 shadow-[inset_0_0_0_1px_var(--cs-color-border)] transition-control',
     'data-[state=checked]:bg-(--tone-solid)',
-    'outline-none focus-visible:focus-ring data-[state=checked]:shadow-none',
+    'outline-none focus-visible:focus-ring data-[state=checked]:shadow-[inset_0_0_0_1px_var(--on-edge,transparent)]',
     // Disabled is a colour, not opacity: the track drops to surface-muted on and off; the thumb position still says which.
-    'disabled:pointer-events-none disabled:bg-surface-muted disabled:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] disabled:data-[state=checked]:bg-surface-muted',
+    'disabled:pointer-events-none disabled:bg-surface-muted disabled:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] disabled:data-[state=checked]:bg-surface-muted disabled:data-[state=checked]:shadow-none',
   ],
   {
     variants: {
       tone: {
         neutral:
-          '[--tone-solid:var(--cs-color-surface-inverse)] [--thumb-on:var(--cs-color-text-inverse)]',
+          '[--tone-solid:var(--color-surface-inverse)] [--thumb-on:var(--color-text-inverse)]',
         success:
-          '[--tone-solid:var(--cs-color-success-solid)] [--thumb-on:var(--cs-color-control-thumb)]',
+          '[--tone-solid:var(--cs-color-success-solid)] [--thumb-edge:var(--cs-color-success-on)] [--thumb-on:var(--cs-color-control-thumb)] [--on-edge:var(--cs-solid-edge,transparent)]',
         warning:
-          '[--tone-solid:var(--cs-color-warning-solid)] [--thumb-on:var(--cs-color-control-thumb)]',
+          '[--tone-solid:var(--cs-color-warning-solid)] [--thumb-edge:var(--cs-color-warning-on)] [--thumb-on:var(--cs-color-control-thumb)] [--on-edge:var(--cs-solid-edge,transparent)]',
         danger:
-          '[--tone-solid:var(--cs-color-danger-solid)] [--thumb-on:var(--cs-color-control-thumb)]',
-        info: '[--tone-solid:var(--cs-color-info-solid)] [--thumb-on:var(--cs-color-control-thumb)]',
+          '[--tone-solid:var(--cs-color-danger-solid)] [--thumb-edge:var(--cs-color-danger-on)] [--thumb-on:var(--cs-color-control-thumb)] [--on-edge:var(--cs-solid-edge,transparent)]',
+        info: '[--tone-solid:var(--cs-color-info-solid)] [--thumb-edge:var(--cs-color-info-on)] [--thumb-on:var(--cs-color-control-thumb)] [--on-edge:var(--cs-solid-edge,transparent)]',
       },
       // Four tracks: xs 28 × 16, sm 34 × 20, md 40 × 24 (default), lg 48 × 28. Capsule thumb inset 2px.
       size: {
@@ -51,7 +53,7 @@ type SwitchThumbVariantAxes = {
 export const switchThumb: VariantFn<SwitchThumbVariantAxes> = cva(
   [
     // transition-thumb: movement and width take the snappy spring (no overshoot); flat matte thumb (no heavy shadow-md).
-    'block rounded-full bg-text-secondary transition-thumb group-enabled:data-[state=checked]:bg-(--thumb-on) group-disabled:bg-text-disabled',
+    'block rounded-full bg-text-secondary transition-thumb group-enabled:data-[state=checked]:bg-(--thumb-on) group-enabled:data-[state=checked]:shadow-[inset_0_0_0_var(--cs-solid-thumb-line,0px)_var(--thumb-edge,transparent)] group-disabled:bg-text-disabled',
   ],
   {
     variants: {

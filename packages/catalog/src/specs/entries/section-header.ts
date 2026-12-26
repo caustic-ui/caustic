@@ -19,7 +19,7 @@ export const entry: CatalogEntryInput = defineEntry({
     eyebrow: 'Kicker above the title, always muted.',
     description: 'One sentence under the title.',
     count: 'Muted count after the title, on its baseline.',
-    info: 'Slot after the title for an IconButton with a Tooltip or other small help control.',
+    info: 'Slot after the title for a small help control: an info IconButton (xs) in a Tooltip for a short extra hint, or as the anchor of a Popover for help that touch users must be able to read or that holds links. Text that everyone needs goes in description.',
     action:
       'One action on the right of the title. When it does not fit beside a 160px title it goes under the description.',
     divided: 'Bottom divider (shadow-divider), 24px under the text.',
