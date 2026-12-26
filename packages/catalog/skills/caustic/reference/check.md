@@ -557,11 +557,11 @@ Severity: `warning`.
 
 Severity: `warning`.
 
-**Catches** an `<svg>` element written in JSX in a file that imports Caustic components. Nested `<svg>` elements count once, at the outer one. Files that do not use Caustic pass.
+**Catches** an `<svg>` element written in JSX in a file that imports Caustic components. Nested `<svg>` elements count once, at the outer one. Files that do not use Caustic pass, and so does a chart: an `<svg>` larger than an icon whose shapes are calculated from data (`x={x(row.day)}` or `height={row.value * 2}` for each row, `d={line(rows)}`, a dash length from a value). Paths taken from a list or a table are an icon. When the shapes are drawn in another file or by a library, `role="graphics-document"` or a non-empty `aria-roledescription`, together with an accessible name, marks the chart.
 
 **Why.** A hand-drawn icon does not follow the icon grid, stroke weight, optical size and colour tokens of the Caustic icon set, so it looks off next to the icons around it and does not change with the size of the control it sits in.
 
-**Fix.** Use a glyph from `@caustic-ui/react/icons` (`npx @caustic-ui/cli icons "<need>"`). For an illustration or a chart that no icon covers, keep the `<svg>`, mark it `aria-hidden` when it is decorative, and put `// caustic-disable-next-line inline-svg: <reason>` on the line above it.
+**Fix.** Use a glyph from `@caustic-ui/react/icons` (`npx @caustic-ui/cli icons "<need>"`). For a chart the check does not recognise, add `role="graphics-document"` and an `aria-label`. For an illustration that no icon covers, keep the `<svg>`, mark it `aria-hidden` when it is decorative, and put `// caustic-disable-next-line inline-svg: <reason>` on the line above it.
 
 <a id="icon-role-mismatch"></a>
 ## icon-role-mismatch
@@ -838,21 +838,34 @@ after `check` is clean, on the address of the dev server (for an Electron app, t
 ```sh
 npx @caustic-ui/cli audit http://localhost:5173
 npx @caustic-ui/cli audit http://localhost:5173 --route /inbox --route /settings --theme dark
+npx @caustic-ui/cli audit http://localhost:5173 --viewport 1440x900 --viewport 390x844
 npx @caustic-ui/cli audit http://localhost:5173 --rules audit-axis-drift,audit-region-focus --json
+npx @caustic-ui/cli audit --cdp http://127.0.0.1:9222           # the page a running browser has open
 ```
 
 **It only reads.** It opens the pages you name, measures them and presses Tab to follow the focus. It never clicks,
-types, submits or deletes, and it does not open menus or dialogs, so it sees each page as it first loads. The page still
+types, submits or deletes, and it does not open menus or dialogs, so it sees each page as it first loads (for any other state, see `--cdp`). The page still
 runs its own code and requests, as it does in any browser.
 
 **Setup.** It needs Playwright, which is not installed with the CLI: `npm i -D playwright && npx playwright install chromium`.
 
 **Options.** `--route` (repeatable) names paths to measure instead of the address itself. `--theme light|dark|both` sets
-the theme, both by default. `--rules` limits the rules. `--advisory` shows advisory findings. Severities and exit codes
-are those of `check`; 2 also means that Playwright is missing or the page did not open.
+the theme, both by default. `--viewport <width>x<height>` (repeatable) sets the window size, 1440x900 by default.
+`--rules` limits the rules. `--advisory` shows advisory findings. Severities and exit codes are those of `check`; 2 also
+means that Playwright is missing, the page did not open, or no rule could run.
+
+**A page that is already open.** Use `--cdp <address>` for a screen behind a sign-in or a few clicks. Start the
+browser or Electron app with `--remote-debugging-port=9222` (Chrome also needs `--user-data-dir=<folder>`, a profile of its
+own), sign in, go to the screen, then run the audit. It measures the only open tab, or
+the one whose address you give (`audit <url> --cdp <address>`), in the theme and at the size it has. It does not load,
+reload or close the tab, and puts back the size (`--viewport`), focus and scroll position it changed. `--route` and
+`--theme` cannot be combined with it. It needs Playwright 1.60 or newer, but no browser download.
 
 **Findings.** Each one names the element, a selector for the dev tools, the measured values and the fix. `--json` prints
-`{ findings: [{ rule, severity, url, themes, selector, element, measured, message, fix, docs }], summary }`.
+`{ findings: [{ rule, severity, url, viewport, themes, selector, element, measured, message, fix, docs }], summary, rules }`.
+`rules` lists every rule for each page and size with `status` `ran` or `skipped`, and the `reason` when it was skipped. The
+text output has a `not run:` line for each skipped rule, except those `--rules` left out. The same fault at two sizes is
+two findings.
 A rule that cannot tell a fault from an intended difference says nothing, so a clean run is not a full review.
 
 <a id="audit-axis-drift"></a>
@@ -889,7 +902,7 @@ Severity: `warning`.
 
 Severity: `error`.
 
-**Measures** the element that shows a focus ring at each press of Tab. A finding is a ring on a container that holds controls of its own and covers more than a twentieth of the screen, or a ring that covers more than a quarter of the screen and does not belong to a control.
+**Measures** the element that shows a focus ring at each press of Tab. A finding is a ring on a container that holds controls of its own and covers more than a twentieth of the screen, or a ring that covers more than a quarter of the screen and does not belong to a control. On a page you have open (`--cdp`) it runs only when `--rules` names it, because Tab moves the focus there.
 
 **Stays silent on** rings on real controls of any size (buttons, links, fields, editors, sliders, composite widgets), focusable rows and small cards, which may act on Enter themselves, and scroll areas with nothing to operate inside, which need focus to scroll by keyboard.
 
@@ -917,7 +930,7 @@ Severity: `warning`.
 
 Severity: `warning`.
 
-**Measures** a visible menu or navigation button while no navigation is visible, or a search that exists only in the closed menu that button opens. The page is measured at a desktop width.
+**Measures** a visible menu or navigation button while no navigation is visible, or a search that exists only in the closed menu that button opens. It runs only at a desktop width (1024 or wider), so not at `--viewport 390x844`.
 
 **Stays silent on** pages with any visible navigation, sidebar, icon rail or tab row, pages without a menu button, and menus for one item or for the account. The button is never pressed, so a menu that is not in the page yet is judged by its button alone.
 
@@ -931,7 +944,7 @@ Severity: `warning`.
 
 Severity: `advisory`.
 
-**Measures** the share of the first screen whose painted background has a high chroma, on a grid of sample points.
+**Measures** the share of the first screen whose painted background has a high chroma, on a grid of sample points. It does not run on an open page (`--cdp`) that is scrolled.
 
 **Stays silent on** images, video, canvas, icons, gradients and pale tints.
 

@@ -218,6 +218,20 @@ void describe('caustic check', () => {
     assert.deepEqual(await findings('inline-svg-no-caustic.tsx'), []);
   });
 
+  void it('inline-svg: a chart is told from its code or its marker and passes; every kind of hand-drawn icon is reported', async () => {
+    const only = { rules: ['inline-svg'] };
+    assert.deepEqual(await findings('inline-svg-charts.tsx', only), []);
+    const icons = readFileSync(join(fixtures, 'inline-svg-icons.tsx'), 'utf8').split('\n');
+    const drawn = icons.flatMap((line, i) => (line.includes('<svg') ? [i + 1] : []));
+    assert.ok(drawn.length > 0);
+    const reported = await findings('inline-svg-icons.tsx', only);
+    assert.deepEqual(
+      reported.map((f) => f.line),
+      drawn,
+    );
+    assert.match(reported[0]?.fix ?? '', /role="graphics-document"/);
+  });
+
   void it('icon-role-mismatch: an icon that does not fit the text role beside it; silent when the size or the role cannot be known', async () => {
     const rule = 'icon-role-mismatch';
     const fs = (await findings('icon-role-mismatch.tsx')).filter((f) => f.rule === rule);

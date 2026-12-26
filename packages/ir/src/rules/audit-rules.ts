@@ -53,7 +53,7 @@ export const AUDIT_RULES: readonly AuditRule[] = [
     severity: 'error',
     description: 'A keyboard focus ring around a region instead of a control.',
     measures:
-      'the element that shows a focus ring at each press of Tab. A finding is a ring on a container that holds controls of its own and covers more than a twentieth of the screen, or a ring that covers more than a quarter of the screen and does not belong to a control.',
+      'the element that shows a focus ring at each press of Tab. A finding is a ring on a container that holds controls of its own and covers more than a twentieth of the screen, or a ring that covers more than a quarter of the screen and does not belong to a control. On a page you have open (`--cdp`) it runs only when `--rules` names it, because Tab moves the focus there.',
     silent:
       'rings on real controls of any size (buttons, links, fields, editors, sliders, composite widgets), focusable rows and small cards, which may act on Enter themselves, and scroll areas with nothing to operate inside, which need focus to scroll by keyboard.',
     why: 'Keyboard focus says "this is what your next key acts on". A ring around a whole region points at nothing that can be operated.',
@@ -75,7 +75,7 @@ export const AUDIT_RULES: readonly AuditRule[] = [
     severity: 'warning',
     description: 'On a desktop width, the main navigation or search is only behind a menu button.',
     measures:
-      'a visible menu or navigation button while no navigation is visible, or a search that exists only in the closed menu that button opens. The page is measured at a desktop width.',
+      'a visible menu or navigation button while no navigation is visible, or a search that exists only in the closed menu that button opens. It runs only at a desktop width (1024 or wider), so not at `--viewport 390x844`.',
     silent:
       'pages with any visible navigation, sidebar, icon rail or tab row, pages without a menu button, and menus for one item or for the account. The button is never pressed, so a menu that is not in the page yet is judged by its button alone.',
     why: 'A desktop screen has room for the main destinations. Behind a button they take an extra step and nobody sees where they can go.',
@@ -86,7 +86,7 @@ export const AUDIT_RULES: readonly AuditRule[] = [
     severity: 'advisory',
     description: 'Strong colour covers more than a tenth of the first screen.',
     measures:
-      'the share of the first screen whose painted background has a high chroma, on a grid of sample points.',
+      'the share of the first screen whose painted background has a high chroma, on a grid of sample points. It does not run on an open page (`--cdp`) that is scrolled.',
     silent: 'images, video, canvas, icons, gradients and pale tints.',
     why: 'Caustic is ink first: strong colour marks a state or a category. Over a large area it stops marking anything.',
     fix: 'Use a neutral surface for the area and keep the colour for the small element that carries the meaning (a badge, a dot, a line of text).',

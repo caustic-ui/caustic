@@ -10,15 +10,21 @@
 // A third block renders every fixture and example in forced colours and in increased contrast and asks that no boundary, choice,
 // focus, text or icon is lost there (measureContrastMode).
 // Documented non-fixable micro-widget exceptions live in geometry-known.json (with rule + reason).
-import { execFile } from 'node:child_process';
+import { execFile, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { Page } from 'playwright';
-import { exampleKeys, renderFixture, startHarness, type Harness } from './support/browser.ts';
+import type { Dialog, Page } from 'playwright';
+import {
+  exampleKeys,
+  launchDebuggable,
+  renderFixture,
+  startHarness,
+  type Harness,
+} from './support/browser.ts';
 import { markFaces, measureContrastMode } from './support/contrast-modes.ts';
 import { fixtureIds } from './support/ids.ts';
 import { geometryKnownPath, repoRoot, testsDir } from './support/paths.ts';
@@ -1432,8 +1438,68 @@ const coveredPage = (cover: string): string =>
   `<!doctype html><title>Cover</title><div id="under" style="height: 300px; background: #1f5fff"><div id="cover" style="height: 100%; background: ${cover}"></div></div>`;
 
 /**
- * `caustic audit` on two pages of tests/support/audit (one breaks every rule once, one differs only on purpose) and on
- * coveredPage, served at /cover?<background>.
+ * A page a person has in use: scrolled, also inside a part, with the focus in an editor that takes Tab as a character. One
+ * row is off, and one region draws a focus ring.
+ */
+const USED_PAGE = `<!doctype html><html data-theme="dark"><title>In use</title><style>
+  body { margin: 0; height: 4000px; }
+  #log { height: 100px; overflow: auto; scroll-behavior: smooth; }
+  #region { height: 400px; }
+  #region:focus-visible { outline: 2px solid #06c; }
+  li { height: 36px; padding: 0 12px; }
+  #off { padding: 0 16px; }
+</style><textarea id="editor"></textarea><section id="region" tabindex="0"><button>Open</button></section>
+<div id="log"><div style="height: 900px"><button>First entry</button></div></div>
+<ul><li>One</li><li>Two</li><li id="off">Three</li><li>Four</li><li>Five</li></ul>
+<script>
+  const editor = document.getElementById('editor');
+  editor.addEventListener('keydown', (e) => { if (e.key === 'Tab') { e.preventDefault(); editor.value += '\\t'; } });
+  scrollTo(0, 300);
+  document.getElementById('log').scrollTo({ top: 200, behavior: 'instant' });
+  editor.focus({ preventScroll: true });
+</script>`;
+
+/** Everything about an open page the audit must leave as it was. A reload would change `loaded`. */
+const stateOf = (page: Page): Promise<unknown> =>
+  page.evaluate<unknown>(`({
+    url: location.href,
+    size: innerWidth + 'x' + innerHeight,
+    theme: document.documentElement.dataset.theme,
+    scroll: [scrollY, document.getElementById('log').scrollTop],
+    focus: document.activeElement.id,
+    text: document.getElementById('editor').value,
+    loaded: performance.timeOrigin,
+    left: Object.keys(window).concat(Object.getOwnPropertyNames(window)).filter((k) => /audit/i.test(k)),
+  })`);
+
+/** Runs the CLI as a process of its own. `during` acts while it runs. */
+async function runAuditCli(
+  args: readonly string[],
+  during?: (cli: ChildProcess) => Promise<void>,
+): Promise<{ status: number | NodeJS.Signals; stdout: string; stderr: string }> {
+  const bin = join(repoRoot, 'packages/cli/src/bin.ts');
+  let acting: Promise<void> | undefined;
+  const result = await new Promise<{
+    status: number | NodeJS.Signals;
+    stdout: string;
+    stderr: string;
+  }>((resolve) => {
+    const child = execFile(
+      process.execPath,
+      ['--no-deprecation', '--import', 'tsx', bin, 'audit', ...args],
+      { cwd: repoRoot },
+      (_error, stdout, stderr) =>
+        resolve({ status: child.signalCode ?? child.exitCode ?? -1, stdout, stderr }),
+    );
+    acting = during?.(child);
+  });
+  await acting;
+  return result;
+}
+
+/**
+ * `caustic audit` on two pages of tests/support/audit (one breaks every rule once, one differs only on purpose), on
+ * coveredPage, served at /cover?<background>, and on USED_PAGE, open at /used in a browser of its own.
  */
 void describe('caustic audit', () => {
   let server: Server | undefined;
@@ -1444,9 +1510,11 @@ void describe('caustic audit', () => {
       const url = request.url ?? '';
       const name = /^\/(broken|intended)$/.exec(url)?.[1];
       const cover = /^\/cover\?(.+)$/.exec(url)?.[1];
-      response.statusCode = name || cover ? 200 : 404;
+      const used = url.startsWith('/used');
+      response.statusCode = name || cover || used ? 200 : 404;
       response.setHeader('content-type', 'text/html');
       if (cover) response.end(coveredPage(decodeURIComponent(cover)));
+      else if (used) response.end(USED_PAGE);
       else response.end(name ? readFileSync(join(testsDir, `support/audit/${name}.html`)) : '');
     });
     const listening = once(server, 'listening');
@@ -1462,27 +1530,10 @@ void describe('caustic audit', () => {
     server?.close();
   });
 
-  /** Runs the CLI as a process of its own, so the server above can answer it. */
-  async function audit(...args: string[]): Promise<{ status: number; findings: string[] }> {
-    const bin = join(repoRoot, 'packages/cli/src/bin.ts');
-    const { status, stdout } = await new Promise<{ status: number; stdout: string }>((resolve) => {
-      const child = execFile(
-        process.execPath,
-        [
-          '--no-deprecation',
-          '--import',
-          'tsx',
-          bin,
-          'audit',
-          origin,
-          '--advisory',
-          '--json',
-          ...args,
-        ],
-        { cwd: repoRoot },
-        (_error, text) => resolve({ status: child.exitCode ?? -1, stdout: text }),
-      );
-    });
+  async function audit(
+    ...args: string[]
+  ): Promise<{ status: number | NodeJS.Signals; findings: string[] }> {
+    const { status, stdout } = await runAuditCli([origin, '--advisory', '--json', ...args]);
     const out: unknown = JSON.parse(stdout);
     const findings = isRecord(out) && Array.isArray(out.findings) ? out.findings : [out];
     return {
@@ -1531,5 +1582,134 @@ void describe('caustic audit', () => {
       status: 0,
       findings: covers.map(([, owner]) => `audit-chroma-area ${owner} light`),
     });
+  });
+
+  void test('measures at each --viewport, keeps the findings of each, and names the rules that did not run', async () => {
+    const sizes = ['--viewport', '1440x900', '--viewport', '390x844'];
+    const args = [`${origin}/broken`, '--theme', 'light', ...sizes];
+    const rules = ['--rules', 'audit-axis-drift,audit-hidden-nav'];
+    const { status, stdout } = await runAuditCli([...args, ...rules, '--json']);
+    assert.equal(status, 0);
+    const out: unknown = JSON.parse(stdout);
+    assert.ok(isRecord(out) && Array.isArray(out.findings) && Array.isArray(out.rules));
+    assert.deepEqual(
+      out.findings.map((f: unknown) => isRecord(f) && `${String(f.viewport)} ${String(f.rule)}`),
+      [
+        '1440x900 audit-axis-drift',
+        '1440x900 audit-axis-drift',
+        '1440x900 audit-hidden-nav',
+        '390x844 audit-axis-drift',
+        '390x844 audit-axis-drift',
+      ],
+    );
+    const entries = out.rules.filter(isRecord);
+    assert.equal(entries.length, 12);
+    assert.deepEqual(
+      entries.filter((r) => r.rule === 'audit-hidden-nav'),
+      [
+        { rule: 'audit-hidden-nav', url: `${origin}/broken`, viewport: '1440x900', status: 'ran' },
+        {
+          rule: 'audit-hidden-nav',
+          url: `${origin}/broken`,
+          viewport: '390x844',
+          status: 'skipped',
+          reason: 'it needs a window at least 1024px wide',
+        },
+      ],
+    );
+    assert.equal(entries.filter((r) => r.reason === 'not one of the rules asked for').length, 8);
+
+    const text = (await runAuditCli([...args, ...rules])).stderr;
+    assert.deepEqual(text.match(/^not run: .+$/gm), [
+      `not run: audit-hidden-nav on ${origin}/broken at 390x844: it needs a window at least 1024px wide`,
+    ]);
+
+    // Nothing measured is not "0 errors".
+    const none = await runAuditCli([
+      `${origin}/broken`,
+      '--viewport',
+      '390x844',
+      '--rules',
+      'audit-hidden-nav',
+    ]);
+    assert.equal(none.status, 2);
+    assert.match(none.stderr, /no rule ran/);
+  });
+
+  void test('measures a page a person has open and leaves it, its tab and its dialogs as they were', async () => {
+    const own = await launchDebuggable(1440, 900);
+    const dialogs: Dialog[] = [];
+    own.context.on('dialog', (dialog) => dialogs.push(dialog));
+    try {
+      const [page = await own.context.newPage()] = own.context.pages();
+      await page.goto(`${origin}/used?token=secret#secret`);
+      const found = await stateOf(page);
+      const unchanged = async (): Promise<void> => {
+        assert.deepEqual(await stateOf(page), found);
+        assert.equal(own.context.pages().includes(page), true);
+      };
+      const attach = ['--cdp', own.cdp];
+      const resized = async (width: number): Promise<void> => {
+        await page.waitForFunction(`innerWidth === ${width}`, undefined, { polling: 20 });
+      };
+
+      const plain = await runAuditCli(attach);
+      assert.equal(plain.status, 0, plain.stderr);
+      assert.match(plain.stderr, new RegExp(`^${origin}/used at 1440x900$`, 'm'));
+      assert.match(plain.stderr, /^ {2}dark: \[audit-axis-drift\]/m);
+      assert.match(plain.stderr, /^not run: audit-region-focus .+ presses Tab/m);
+      assert.match(plain.stderr, /^not run: audit-chroma-area .+ is scrolled$/m);
+      assert.doesNotMatch(plain.stderr, /secret/);
+      await unchanged();
+
+      // Named, the focus rule goes through the page, past the editor, without typing into it.
+      const focus = ['--rules', 'audit-region-focus'];
+      const sizes = ['--viewport', '1024x700', '--viewport', '390x844'];
+      const tabbed = await runAuditCli([...attach, ...sizes, ...focus, '--json']);
+      assert.equal(tabbed.status, 1, tabbed.stdout);
+      assert.equal(tabbed.stdout.match(/"selector": "#region"/g)?.length, 2);
+      assert.doesNotMatch(tabbed.stdout, /secret|notices/);
+      await unchanged();
+
+      const narrow = [...attach, '--viewport', '390x844', ...focus];
+      const stopped = await runAuditCli(narrow, async (cli) => {
+        await resized(390);
+        cli.kill('SIGINT');
+      });
+      assert.equal(stopped.status, 'SIGINT');
+      await unchanged();
+
+      // A dialog that opens meanwhile, in any tab, waits for the person and gets their answer.
+      const other = await own.context.newPage();
+      await other.goto(`${origin}/used?token=secret`);
+      await runAuditCli([`${origin}/used#secret`, ...narrow], async (cli) => {
+        await resized(390);
+        const ended = once(cli, 'exit').then(() => 'ended');
+        const opened = own.context.waitForEvent('dialog');
+        await other.evaluate(`void setTimeout(() => { window.answer = confirm('Delete?'); })`);
+        const dialog = await opened;
+        const wait = new Promise((resolve) => {
+          setTimeout(resolve, 6000, 'waits');
+        });
+        assert.equal(await Promise.race([ended, wait]), 'waits');
+        await dialog.accept();
+      });
+      assert.equal(await other.evaluate('window.answer'), true);
+      await unchanged();
+
+      const several = await runAuditCli([`${origin}/used`, ...attach]);
+      assert.equal(several.status, 2);
+      assert.equal(several.stderr.split(`\n  ${origin}/used`).length, 3);
+      assert.doesNotMatch(several.stderr, /secret/);
+      const missing = await runAuditCli([`${origin}/nowhere?token=secret`, ...attach]);
+      assert.equal(missing.status, 2);
+      assert.match(missing.stderr, /no open tab shows/);
+      assert.doesNotMatch(missing.stderr, /secret/);
+      await unchanged();
+      assert.equal(own.context.pages().length, 2);
+      assert.equal(dialogs.length, 1);
+    } finally {
+      await own.close();
+    }
   });
 });

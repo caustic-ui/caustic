@@ -223,6 +223,27 @@ void describe('IR -> Catalog -> CLI -> MCP automated parity contracts', () => {
         cli: ['http://localhost:1', '--route', 'https://example.com/x'],
         mcp: { url: 'http://localhost:1', routes: ['https://example.com/x'] },
       },
+      ...['1440', '390x', '0x900', '1440x900,390x844', '99999x900'].map((size) => ({
+        cli: ['http://localhost:1', '--viewport', '1440x900', '--viewport', size],
+        mcp: { url: 'http://localhost:1', viewports: ['1440x900', size] },
+      })),
+      ...['9222', 'file:///tmp', 'not an address'].map((cdp) => ({
+        cli: ['--cdp', cdp],
+        mcp: { cdp },
+      })),
+      {
+        cli: ['--cdp', 'http://127.0.0.1:1', '--theme', 'dark'],
+        mcp: { cdp: 'http://127.0.0.1:1', theme: 'dark' },
+      },
+      {
+        cli: ['http://localhost:1', '--cdp', 'http://127.0.0.1:1', '--route', '/inbox'],
+        mcp: { url: 'http://localhost:1', cdp: 'http://127.0.0.1:1', routes: ['/inbox'] },
+      },
+      // Nothing listens there; a token in the address is not repeated.
+      {
+        cli: ['--cdp', 'http://127.0.0.1:1/?token=secret'],
+        mcp: { cdp: 'http://127.0.0.1:1/?token=secret' },
+      },
     ];
     const answers = await Promise.all(cases.map(({ mcp }) => mcpText(mcp)));
     for (const [i, { cli }] of cases.entries()) {
@@ -231,6 +252,31 @@ void describe('IR -> Catalog -> CLI -> MCP automated parity contracts', () => {
       const out: unknown = JSON.parse(res.stdout);
       assert.ok(isRecord(out) && typeof out.error === 'string');
       assert.equal(answers[i], out.error);
+      assert.doesNotMatch(out.error, /secret/);
+    }
+
+    // Without an address both say the same; in the CLI it is a usage error.
+    const usage = runCli('audit');
+    assert.equal(usage.status, 1);
+    assert.ok(usage.stderr.includes(await mcpText({})));
+
+    // An older Playwright would change the focus and media settings of the browser it attaches to.
+    const app = mkdtempSync(join(tmpdir(), 'caustic-audit-'));
+    try {
+      const old = join(app, 'node_modules/playwright');
+      mkdirSync(old, { recursive: true });
+      writeFileSync(join(old, 'package.json'), '{"name":"playwright","version":"1.59.1"}');
+      writeFileSync(join(old, 'index.js'), 'exports.chromium = { launch() {} };');
+      const tsx = import.meta.resolve('tsx');
+      const res = spawnSync(
+        process.execPath,
+        ['--import', tsx, bin, 'audit', '--cdp', 'http://127.0.0.1:1'],
+        { cwd: app, encoding: 'utf8' },
+      );
+      assert.equal(res.status, 2, res.stderr);
+      assert.match(res.stderr, /needs playwright 1\.60 or newer, and 1\.59\.1 is installed/);
+    } finally {
+      rmSync(app, { recursive: true, force: true });
     }
   });
 

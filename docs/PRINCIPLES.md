@@ -221,7 +221,7 @@ Exit code `0` passes, `1` indicates findings to fix, and `2` indicates an enviro
 
 ### 5.4 Checking the running app (`caustic audit`)
 
-Run `npx @caustic-ui/cli audit <url>` on the running app. It measures what code does not show: list rows off their shared start or height (`audit-axis-drift`), resize handles beside their line (`audit-handle-offset`), focus rings around regions (`audit-region-focus`), an outline directly inside an outline (`audit-nested-outline`), navigation or search hidden behind a menu button at desktop widths (`audit-hidden-nav`), and the share of strong colour (`audit-chroma-area`, advisory). It only reads the page and presses Tab. It needs Playwright, and its exit codes are those of `check`.
+Run `npx @caustic-ui/cli audit <url>` on the running app. It measures what code does not show: list rows off their shared start or height (`audit-axis-drift`), resize handles beside their line (`audit-handle-offset`), focus rings around regions (`audit-region-focus`), an outline directly inside an outline (`audit-nested-outline`), navigation or search hidden behind a menu button at desktop widths (`audit-hidden-nav`), and the share of strong colour (`audit-chroma-area`, advisory). It only reads the page and presses Tab. `--viewport <width>x<height>` measures another window size, and `--cdp <address>` measures a page that is already open in a browser. It says which rules did not run and why. It needs Playwright, and its exit codes are those of `check`.
 
 ## 6. Composition and variants
 

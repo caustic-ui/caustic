@@ -73,6 +73,8 @@ export const catalogGuide: CatalogGuide = {
     '',
     'Run `npx @caustic-ui/cli audit <url>` on the running app, with `--route <path>` for each screen you changed. It needs Playwright and says how to install it when it is missing. It only reads: it opens the pages, measures them and presses Tab, and never clicks, types or submits.',
     '',
+    'Add `--viewport 390x844` (repeatable) to measure a narrow window too; the default is 1440x900. For a screen behind a sign-in or a few clicks, start the browser with `--remote-debugging-port=9222` (Chrome also needs `--user-data-dir=<folder>`), go to the screen and run `npx @caustic-ui/cli audit --cdp http://127.0.0.1:9222`: it measures the open page without reloading it. A `not run:` line names a rule that was skipped and why.',
+    '',
     '- `audit-axis-drift`: one row of a list starts at another x or has another height than the rest.',
     '- `audit-handle-offset`: a resize handle is not centred on the line it moves.',
     '- `audit-region-focus`: a focus ring is drawn around a region instead of a control.',
@@ -80,6 +82,6 @@ export const catalogGuide: CatalogGuide = {
     '- `audit-hidden-nav`: at a desktop width the main navigation or search is only behind a menu button.',
     '- `audit-chroma-area` (advisory): strong colour covers much of the first screen.',
     '',
-    'It reports only what it can measure for certain, so contrast, wrapped text and the states behind a click stay yours to review. Exit codes are those of `check`; `2` also means that Playwright is missing or the page did not open.',
+    'It reports only what it can measure for certain, so contrast, wrapped text and the states behind a click stay yours to review. Exit codes are those of `check`; `2` also means that Playwright is missing, the page did not open, or no rule could run.',
   ].join('\n'),
 };

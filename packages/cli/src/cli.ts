@@ -149,8 +149,12 @@ const USAGE: readonly (readonly [string, string?])[] = [
   ['docs <guide>', 'the bundled guide as plain text (the same text the Caustic block points to)'],
   ['check <files…> [--rules a,b] [--github] [--advisory] [--list-rules]'],
   [
-    'audit <url> [--theme light|dark|both] [--route path]… [--rules a,b] [--advisory]',
-    'open a running app and measure row alignment, resize handles, focus rings, nested outlines, hidden navigation and colour area; needs playwright; only reads and presses Tab',
+    'audit <url> [--viewport WxH]… [--theme light|dark|both] [--route path]… [--rules a,b] [--advisory]',
+    'open a running app and measure row alignment, resize handles, focus rings, nested outlines, hidden navigation and colour area, at 1440x900 or at each --viewport; needs playwright; only reads and presses Tab',
+  ],
+  [
+    'audit [url] --cdp <address> [--viewport WxH]… [--rules a,b] [--advisory]',
+    'measure the page a running browser has open (the tab with that url, or the only one), for example --cdp http://127.0.0.1:9222; it is not reloaded, themed or closed; needs playwright 1.60',
   ],
   [
     'init [--dir path] [--force] [--no-skill] [--no-client] [--target dir] [--alias a] [--css file] [--registry url] [--fonts cdn|local|next|system]',
@@ -570,13 +574,11 @@ async function checkCmd(catalog: Catalog, p: Parsed, asJson: boolean): Promise<n
 
 async function auditCmd(p: Parsed, asJson: boolean): Promise<number> {
   const [url, extra] = p.positionals;
-  if (url === undefined)
-    throw new UsageError(
-      `audit needs the address of a running app: ${run('audit http://localhost:5173')}`,
-    );
+  const { audit, AUDIT_THEMES, NO_ADDRESS } = await import('./audit/index.ts');
+  const cdp = str(p.flags.cdp);
+  if (url === undefined && cdp === undefined) throw new UsageError(NO_ADDRESS);
   if (extra !== undefined)
     throw new UsageError(`unexpected "${extra}"; name more pages with --route`);
-  const { audit, AUDIT_THEMES } = await import('./audit/index.ts');
   const themeArg = str(p.flags.theme);
   const theme = AUDIT_THEMES.find((t) => t === themeArg);
   if (themeArg !== undefined && !theme)
@@ -589,6 +591,8 @@ async function auditCmd(p: Parsed, asJson: boolean): Promise<number> {
     ...(theme ? { theme } : {}),
     routes: p.multiFlags?.route ?? [],
     rules: p.multiFlags?.rules ?? [],
+    viewports: p.multiFlags?.viewport ?? [],
+    ...(cdp === undefined ? {} : { cdp }),
     advisory: Boolean(p.flags.advisory),
     json: asJson,
   });
@@ -791,7 +795,7 @@ const COMMANDS: Record<
   docs: { bools: [], values: [] },
   info: { bools: [], values: [] },
   check: { bools: ['github', 'advisory', 'list-rules'], values: ['rules'] },
-  audit: { bools: ['advisory'], values: ['theme', 'route', 'rules'] },
+  audit: { bools: ['advisory'], values: ['theme', 'route', 'rules', 'viewport', 'cdp'] },
   init: {
     bools: ['force', 'dry-run', 'no-client', ...INIT_FLAGS.bools],
     values: ['dir', 'client', 'fonts', ...INIT_FLAGS.values],
