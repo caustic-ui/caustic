@@ -303,6 +303,8 @@ export interface AppShellSidebarProps extends ComponentProps<'aside'> {
   width?: AppShellSidebarWidth;
   /** Accessible name for the sidebar region. */
   label?: string;
+  /** Accessible name of the close button of the mobile navigation sheet. Default "Close". */
+  closeLabel?: string;
 }
 
 /**
@@ -312,6 +314,7 @@ export interface AppShellSidebarProps extends ComponentProps<'aside'> {
 export function AppShellSidebar({
   width,
   label = 'Primary navigation',
+  closeLabel = 'Close',
   className,
   children,
   ...props
@@ -353,6 +356,7 @@ export function AppShellSidebar({
         placement="left"
         size="sm"
         title={mobileNavTitle}
+        closeLabel={closeLabel}
       >
         <AppShellSheetContext.Provider value={true}>{children}</AppShellSheetContext.Provider>
       </Sheet>

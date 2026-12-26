@@ -40,9 +40,19 @@ const labels: AutoLayoutLabels = {
   mixed: 'Mixed',
 };
 
+const germanSides = {
+  paddingTopShort: 'O',
+  paddingRightShort: 'R',
+  paddingBottomShort: 'U',
+  paddingLeftShort: 'L',
+};
+
 export const fixture: Fixture = defineFixture({
   id: 'auto-layout',
-  render: (props) => <AutoLayout preview labels={labels} {...props} />,
+  // translated passes the side letters of another language.
+  render: ({ translated, ...props }) => (
+    <AutoLayout preview labels={translated ? { ...labels, ...germanSides } : labels} {...props} />
+  ),
   examples: {
     'auto-layout': () => <AutoLayout preview labels={labels} />,
   },

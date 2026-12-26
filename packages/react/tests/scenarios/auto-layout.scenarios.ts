@@ -55,4 +55,41 @@ export const scenarios = [
       },
     ],
   },
+  {
+    name: 'the side fields show T, R, B and L by default',
+    props: {
+      defaultValue: {
+        flow: 'row',
+        align: 'middle-left',
+        gap: 8,
+        distribution: 'packed',
+        wrap: false,
+        paddingMode: 'sides',
+        padding: { top: 12, right: 16, bottom: 12, left: 16 },
+        clip: true,
+        tracks: [],
+      },
+    },
+    steps: [],
+    expect: [{ slot: 'padding-fields', text: 'TRBL' }],
+  },
+  {
+    name: 'given letters replace them',
+    props: {
+      translated: true,
+      defaultValue: {
+        flow: 'row',
+        align: 'middle-left',
+        gap: 8,
+        distribution: 'packed',
+        wrap: false,
+        paddingMode: 'sides',
+        padding: { top: 12, right: 16, bottom: 12, left: 16 },
+        clip: true,
+        tracks: [],
+      },
+    },
+    steps: [],
+    expect: [{ slot: 'padding-fields', text: 'ORUL' }],
+  },
 ] satisfies Scenario[];

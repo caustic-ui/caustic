@@ -58,6 +58,8 @@ export const entry: CatalogEntryInput = defineEntry({
       'AppShellSidebar prop (sm or md) or AppShellAside prop (toc 200px or inspector 320px) overriding the rail width.',
     label:
       'Accessible landmark or button name for AppShellRail, AppShellSidebar, AppShellAside or panel trigger buttons.',
+    closeLabel:
+      'AppShellSidebar prop. Accessible name of the close button of the mobile navigation Sheet. Default "Close".',
     children:
       'Optional AppShellRail, AppShellSidebar (with optional AppShellSidebarHeader), AppShellHeader, AppShellMain and optional AppShellAside.',
   },

@@ -60,7 +60,7 @@ export interface PropertyItem {
 /** A row action label: a stem the row name is appended to ("Hide" → "Hide Linear") or a builder (n => `Hide ${n}`). */
 export type PropertyStackActionLabel = string | ((name: string) => string);
 
-/** Every accessible name and text of the part; no built-in English. */
+/** Every accessible name and text of the part. Only the names of controls that would have none (color, styles, replaceAll, opacity, detailClose) have an English default. */
 export interface PropertyStackLabels {
   /** Names the row list ("Fill layers", "Effects"). */
   list: string;
@@ -69,19 +69,21 @@ export interface PropertyStackLabels {
   remove: PropertyStackActionLabel;
   moveUp: PropertyStackActionLabel;
   moveDown: PropertyStackActionLabel;
-  /** The styles button ("Styles"); used with onStylesClick. */
+  /** The swatch button of a paint row. Default "<name> color", or "Paint color" when the row has no name. */
+  color?: PropertyStackActionLabel | undefined;
+  /** The styles button; used with onStylesClick. Default "Styles". */
   styles?: string | undefined;
   /** The add button ("Add fill"); a titled stack draws the add button while it is set. */
   add?: string | undefined;
   /** Text of the mixed summary ("Mixed paints"). */
   mixedPaints?: ReactNode;
-  /** The replace-all button of the mixed summary. */
+  /** The replace-all button of the mixed summary. Default "Replace all". */
   replaceAll?: string | undefined;
-  /** aria-label of the row opacity field. */
+  /** aria-label of the row opacity field. Default "Opacity". */
   opacity?: string | undefined;
   /** Placeholder of a mixed opacity. */
   mixed?: string | undefined;
-  /** Name of the close button of a detail popover. */
+  /** Name of the close button of a detail popover. Default "Close". */
   detailClose?: string | undefined;
 }
 
@@ -169,6 +171,7 @@ const flagged = (flags: boolean | Record<string, boolean> | undefined, id: strin
   flags === true || (typeof flags === 'object' && flags[id] === true);
 const say = (label: PropertyStackActionLabel, name: string) =>
   typeof label === 'function' ? label(name) : name ? `${label} ${name}` : label;
+const defaultColorLabel = (name: string) => `${name || 'Paint'} color`;
 /** The default item list: one shared empty array, so an omitted `items` does not make a new one on every render. */
 const NO_ITEMS: PropertyItem[] = [];
 
@@ -321,20 +324,16 @@ export function PropertyStack({
           const press = () => {
             if (!off && !held) onItemOpen?.(item.id);
           };
+          const colorLabel = say(labels.color ?? defaultColorLabel, name);
           const hasIcon = item.icon !== null && item.icon !== undefined;
           const well = effect ? (
             item.icon
           ) : hasIcon ? (
-            <IconButton size="xs" label={`${name || 'Paint'} color`} onClick={press}>
+            <IconButton size="xs" label={colorLabel} onClick={press}>
               {item.icon}
             </IconButton>
           ) : (
-            <ColorWell
-              size="sm"
-              color={item.color}
-              aria-label={`${name || 'Paint'} color`}
-              onClick={press}
-            />
+            <ColorWell size="sm" color={item.color} aria-label={colorLabel} onClick={press} />
           );
           const row = (
             <StackRow
@@ -385,7 +384,7 @@ export function PropertyStack({
                     <div className="flex justify-end">
                       <IconButton
                         size="xs"
-                        label={labels.detailClose ?? ''}
+                        label={labels.detailClose ?? 'Close'}
                         onClick={() => setOpen(null)}
                       >
                         <X />
@@ -409,7 +408,7 @@ export function PropertyStack({
               control={
                 !effect && item.opacity !== undefined ? (
                   <NumberField
-                    aria-label={labels.opacity}
+                    aria-label={labels.opacity ?? 'Opacity'}
                     size={fieldSize}
                     suffix="%"
                     min={0}
@@ -525,7 +524,7 @@ export function PropertyStack({
             if (!all) onReplaceAll?.();
           }}
         >
-          {labels.replaceAll}
+          {labels.replaceAll ?? 'Replace all'}
         </Button>
       </div>
       {summaryNote !== null && summaryNote !== undefined && (
@@ -580,7 +579,7 @@ export function PropertyStack({
               <IconButton
                 data-slot="property-stack-styles"
                 size="xs"
-                label={labels.styles ?? ''}
+                label={labels.styles ?? 'Styles'}
                 disabled={disabled === true}
                 {...busy}
                 onClick={() => {

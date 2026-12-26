@@ -100,6 +100,7 @@ export type ListVariant = 'grouped' | 'ghost';
 interface ListCtx {
   rowSize: ListSize;
   rowActions: ListRowActionsMode;
+  rowActionsLabel: string | undefined;
   handleSize: ListHandleSize;
   disabled: boolean;
   /** The first enabled choice, the tab stop of a single selection when no chosen row can take the focus; undefined when one can. */
@@ -108,6 +109,7 @@ interface ListCtx {
 const ListContext = createContext<ListCtx>({
   rowSize: 'md',
   rowActions: 'none',
+  rowActionsLabel: undefined,
   handleSize: 'md',
   disabled: false,
   entryValue: undefined,
@@ -215,6 +217,8 @@ interface ListBaseProps extends Omit<ComponentProps<'div'>, 'defaultValue' | 'on
   handleSize?: ListHandleSize;
   /** A reorder from useListReorder (its rootProps), instead of the reorder props. */
   reorder?: ListReorder;
+  /** Hover actions: names the group of action buttons in each row. Unset, the buttons are no group; each still has its own label. */
+  rowActionsLabel?: string;
 }
 
 interface ListStatic {
@@ -273,6 +277,7 @@ export function List(props: ListProps): JSX.Element {
     handleSize = 'md',
     reorder: reorderProp,
     rowActions = 'none',
+    rowActionsLabel,
     handleLabel,
     instructions,
     announce,
@@ -398,8 +403,8 @@ export function List(props: ListProps): JSX.Element {
   const surfaceVariant: ListVariant = useContainerVariant('List', variant, emphasisDefault.List);
   const aligned = useAlignedRows(surfaceVariant);
   const listCtx = useMemo<ListCtx>(
-    () => ({ rowSize, rowActions: actionsMode, handleSize, disabled, entryValue }),
-    [rowSize, actionsMode, handleSize, disabled, entryValue],
+    () => ({ rowSize, rowActions: actionsMode, rowActionsLabel, handleSize, disabled, entryValue }),
+    [rowSize, actionsMode, rowActionsLabel, handleSize, disabled, entryValue],
   );
 
   return (
@@ -789,8 +794,8 @@ export function ListRow({
       {actionsMode === 'hover' && (
         <div
           data-slot="list-tools"
-          role="group"
-          aria-label="Row actions"
+          role={list.rowActionsLabel === undefined ? undefined : 'group'}
+          aria-label={list.rowActionsLabel}
           className={listToolsVariants()}
         >
           {actions?.map((a) => (

@@ -40,6 +40,14 @@ export interface ReadingOrderEvent {
   order: string[];
 }
 
+/** What the live region reports; position is 1-based (the original position for 'cancelled'). The same shape as ListReorderAnnouncement. */
+export interface ReadingOrderAnnouncement {
+  type: 'picked' | 'moved' | 'dropped' | 'cancelled';
+  title: string;
+  position: number;
+  size: number;
+}
+
 type Drop = { id: string; edge: 'above' | 'below' };
 
 interface Ctx {
@@ -50,6 +58,7 @@ interface Ctx {
   dragId: string | null;
   drop: Drop | null;
   instructionId: string;
+  instructions: string;
   message: string;
   startPointer: (e: PointerEvent<HTMLElement>, id: string) => void;
   movePointer: (e: PointerEvent<HTMLElement>) => void;
@@ -90,6 +99,10 @@ export interface ReadingOrderProps extends Omit<ComponentProps<'ol'>, 'defaultVa
   'aria-label': string;
   /** Reports a drop at a new position; not called for a drop in place or a cancel. */
   onReorder?: (event: ReadingOrderEvent) => void;
+  /** Hidden instruction the rows are described by. Default: the keys, in English. */
+  instructions?: string;
+  /** Builds the live-region text from an event. Default: an English sentence, for example "Moved to position 2 of 5". */
+  announce?: (event: ReadingOrderAnnouncement) => string;
 }
 
 const text = (children: ReactNode, id: string) => (typeof children === 'string' ? children : id);
@@ -98,8 +111,15 @@ const resolveOrder = (o: string[], ids: string[]) => [
   ...o.filter((id) => ids.includes(id)),
   ...ids.filter((id) => !o.includes(id)),
 ];
-/** The position of an id in a list, as the status messages read it. */
-const pos = (list: string[], id: string) => `position ${list.indexOf(id) + 1} of ${list.length}`;
+const defaultInstructions =
+  'Press Space to pick up, arrow keys to move, Space to drop, Escape to cancel.';
+const defaultAnnounce = ({ type, title, position, size }: ReadingOrderAnnouncement): string => {
+  const at = `position ${position} of ${size}`;
+  if (type === 'picked') return `Picked up ${title}, ${at}`;
+  if (type === 'moved') return `Moved to ${at}`;
+  if (type === 'dropped') return `Dropped at ${at}`;
+  return `Cancelled, back at ${at}`;
+};
 /** The nearest ancestor that scrolls vertically, or null. */
 const scrollParent = (el: HTMLElement | null) => {
   for (let n = el?.parentElement; n; n = n.parentElement) {
@@ -117,6 +137,8 @@ export function ReadingOrder({
   order,
   defaultOrder,
   onReorder,
+  instructions = defaultInstructions,
+  announce = defaultAnnounce,
   variant,
   radius,
   size,
@@ -169,14 +191,27 @@ export function ReadingOrder({
     dropped.length === shown.length &&
     dropped.every((id, i) => id === shown[i]);
   useFlip(root, '[data-item-id]', 'itemId', flipOn);
+  const say = useCallback(
+    (type: ReadingOrderAnnouncement['type'], list: string[], id: string) => {
+      setMessage(
+        announce({
+          type,
+          title: text(byId.get(id)?.children, id),
+          position: list.indexOf(id) + 1,
+          size: list.length,
+        }),
+      );
+    },
+    [announce, byId],
+  );
   const commit = useCallback(
     (id: string, from: number, next: string[]) => {
       const to = next.indexOf(id);
       setOrder(next);
       if (to !== from) onReorder?.({ id, from, to, order: next });
-      setMessage(`Dropped at ${pos(next, id)}`);
+      say('dropped', next, id);
     },
-    [setOrder, onReorder],
+    [setOrder, onReorder, say],
   );
 
   // ── keyboard
@@ -186,8 +221,8 @@ export function ReadingOrder({
     pickedRef.current = null;
     setPicked(null);
     setPreview(null);
-    setMessage(`Cancelled, back at ${pos(p.original, p.id)}`);
-  }, []);
+    say('cancelled', p.original, p.id);
+  }, [say]);
   const dropPick = useCallback(() => {
     const p = pickedRef.current;
     if (!p) return;
@@ -205,9 +240,9 @@ export function ReadingOrder({
       const next = [...without.slice(0, target), id, ...without.slice(target)];
       refocus.current = true;
       setPreview(next);
-      setMessage(`Moved to ${pos(next, id)}`);
+      say('moved', next, id);
     },
-    [preview, shown],
+    [preview, shown, say],
   );
   const step = useCallback(
     (id: string, dir: 1 | -1) => {
@@ -269,9 +304,9 @@ export function ReadingOrder({
       setPicked(id);
       setPreview(original);
       setDropped(null);
-      setMessage(`Picked up ${text(byId.get(id)?.children, id)}, ${pos(original, id)}`);
+      say('picked', original, id);
     },
-    [settled, byId, dropPick],
+    [settled, say, dropPick],
   );
   // Losing focus while picked up cancels. The check is deferred because moving a row can blur it for a moment.
   const handleBlur = useCallback(
@@ -393,6 +428,7 @@ export function ReadingOrder({
       dragId: drag?.id ?? null,
       drop: drag?.drop ?? null,
       instructionId,
+      instructions,
       message,
       startPointer,
       movePointer,
@@ -411,6 +447,7 @@ export function ReadingOrder({
       picked,
       drag,
       instructionId,
+      instructions,
       message,
       startPointer,
       movePointer,
@@ -507,8 +544,8 @@ export function ReadingOrderItem({
       </button>
       {ctx.host === itemId && (
         <>
-          <span id={ctx.instructionId} hidden>
-            Press Space to pick up, arrow keys to move, Space to drop, Escape to cancel.
+          <span data-slot="reading-order-instructions" id={ctx.instructionId} hidden>
+            {ctx.instructions}
           </span>
           <div
             data-slot="reading-order-status"

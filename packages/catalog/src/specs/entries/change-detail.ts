@@ -29,10 +29,12 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   props: {
     'aria-label': 'Accessible name of the list.',
+    labels:
+      'ChangeDetail prop (reaches every item). mod, add and del are the tag texts, short words of three or four letters; unset, a tag shows a pencil, a plus or a minus. change builds the accessible name of a row from kind, path, from and to; unset, an English sentence.',
     variant: 'ChangeDetail prop (reaches every item). Kind tag emphasis.',
     radius: 'Root corner radius (radius token). Unset keeps its own radius.',
     size: 'ChangeDetail prop (reaches every item). Mono role, tag height and row padding: xs mono-micro / 16 / 4, sm mono-sm / 16 / 6, md mono-md / 18 / 8, lg mono-lg / 22 / 10.',
-    kind: 'ChangeDetailItem prop. Kind of change; selects the tag text and tint.',
+    kind: 'ChangeDetailItem prop. Kind of change; selects the mark or text of the tag and its tint.',
     path: 'ChangeDetailItem prop. Where the change is.',
     from: 'ChangeDetailItem prop. Old value (mod, del).',
     to: 'ChangeDetailItem prop. New value (mod, add).',
@@ -42,14 +44,14 @@ export const entry: CatalogEntryInput = defineEntry({
   variants: {
     kind: 'Kind of change: modified, added, deleted.',
     variant:
-      'Emphasis of the kind tags, in their kind colour: soft (default), outline (border ring, no fill) or ghost (text only).',
+      'Emphasis of the kind tags, in their kind colour: soft (default), outline (border ring, no fill) or ghost (mark or text only).',
     radius:
       'Corner radius of the list; none is its own (the list has no fill, so it shows only with an elevation).',
   },
   docs: {
     pointer: ['read-only'],
     a11yNotes: [
-      'The kind is text ("MOD", "ADD", "DEL"), expanded in the row aria-label ("Modified", "Added", "Deleted"); the tint is redundant.',
+      'The kind is a mark (pencil, plus, minus) or your text, and a word in the row aria-label ("Modified", "Added", "Deleted", or labels.change); the tint is redundant.',
       'del and ins carry the removed / added semantics, so the red and green are not the only signal.',
       'Swatches are decorative; a color value is always written as text next to it.',
     ],

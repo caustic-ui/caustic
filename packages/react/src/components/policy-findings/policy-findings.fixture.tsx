@@ -9,6 +9,8 @@ import {
 } from './policy-findings.tsx';
 
 const counts = { errors: 1, warnings: 2, passes: 38 };
+const countLabel = (severity: 'error' | 'warning' | 'pass', count: number) =>
+  severity === 'pass' || count === 1 ? `${count} ${severity}` : `${count} ${severity}s`;
 
 const isSeverity = (value: unknown): value is NonNullable<PolicyFindingsItemProps['severity']> =>
   value === 'error' || value === 'warning' || value === 'pass';
@@ -62,7 +64,7 @@ export const fixture: Fixture = defineFixture({
     const severity = isSeverity(rawSeverity) ? rawSeverity : undefined;
     return (
       <PolicyFindings>
-        <PolicyFindingsSummary counts={counts} />
+        <PolicyFindingsSummary counts={counts} countLabel={countLabel} />
         <PolicyFindingsList aria-label="Policy findings" {...rest}>
           {findings(severity)}
         </PolicyFindingsList>
@@ -73,10 +75,11 @@ export const fixture: Fixture = defineFixture({
   examples: {
     'policy-findings': () => (
       <PolicyFindings>
-        <PolicyFindingsSummary counts={counts} />
+        <PolicyFindingsSummary counts={counts} countLabel={countLabel} />
         <PolicyFindingsList aria-label="Policy findings">{findings()}</PolicyFindingsList>
       </PolicyFindings>
     ),
+    // Without countLabel a chip shows the mark of its severity and the number.
     'policy-findings-parts': () => (
       <div className="grid gap-24">
         <PolicyFindingsSummary counts={counts} />

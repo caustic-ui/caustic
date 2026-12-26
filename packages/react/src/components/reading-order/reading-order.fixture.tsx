@@ -1,14 +1,37 @@
 import { defined } from '../../lib/defined.ts';
 import { defineFixture, type Fixture } from '../../lib/fixture.ts';
-import { ReadingOrder, ReadingOrderItem, type ReadingOrderProps } from './reading-order.tsx';
+import {
+  ReadingOrder,
+  ReadingOrderItem,
+  type ReadingOrderAnnouncement,
+  type ReadingOrderProps,
+} from './reading-order.tsx';
+
+const verbs = {
+  picked: 'Aufgenommen',
+  moved: 'Verschoben',
+  dropped: 'Abgelegt',
+  cancelled: 'Abgebrochen',
+};
+const german = {
+  instructions: 'Leertaste nimmt auf und legt ab, Pfeiltasten verschieben, Escape bricht ab.',
+  announce: (e: ReadingOrderAnnouncement) =>
+    `${verbs[e.type]}: ${e.title}, Position ${e.position} von ${e.size}`,
+};
 
 export const fixture: Fixture = defineFixture({
   id: 'reading-order',
-  render: (props: Partial<ReadingOrderProps> & { warning?: boolean; dragging?: boolean }) => {
-    // Item-level state props apply to the first item.
-    const { warning, dragging, ...rest } = props;
+  render: (
+    props: Partial<ReadingOrderProps> & {
+      warning?: boolean;
+      dragging?: boolean;
+      translated?: boolean;
+    },
+  ) => {
+    // Item-level state props apply to the first item. translated passes the texts of another language.
+    const { warning, dragging, translated, ...rest } = props;
     return (
-      <ReadingOrder aria-label="Screen reader order" {...rest}>
+      <ReadingOrder aria-label="Screen reader order" {...(translated ? german : {})} {...rest}>
         <ReadingOrderItem
           itemId="plan"
           {...defined({ warning, note: warning ? 'Reads after price' : undefined, dragging })}

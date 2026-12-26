@@ -65,6 +65,8 @@ export const entry: CatalogEntryInput = defineEntry({
       'List prop, required when reorderable. The hidden instruction the handles are described by. No built-in default.',
     announce:
       'List prop, required when reorderable. Builds the text of the polite live region from { type: "picked" | "moved" | "dropped" | "cancelled"; title; position; size } (position is 1-based; for "cancelled" the original position). No built-in default.',
+    rowActionsLabel:
+      'List prop. Names the group of hover action buttons in each row. Unset, the buttons are no group; each keeps the name of its action.',
     rowActions:
       'List prop. hover = the row actions are IconButton xs that appear on row hover or focus (desktop); swipe = the row slides left to reveal a tray of labelled actions (touch).',
     selection:

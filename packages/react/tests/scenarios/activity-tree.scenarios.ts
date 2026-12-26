@@ -186,4 +186,35 @@ export const scenarios = [
     ],
     expect: [{ slot: 'toggle', attr: { 'aria-expanded': 'true' }, visible: 'call' }],
   },
+  {
+    name: 'a call is named as a tool call',
+    props: { nodes: [{ id: 'c', kind: 'call', label: 'read_tokens', failed: false }] },
+    steps: [],
+    expect: [{ slot: 'name', text: 'Tool call: read_tokens' }],
+  },
+  {
+    name: 'a failed call says so',
+    props: { nodes: [{ id: 'c', kind: 'call', label: 'read_tokens', failed: true }] },
+    steps: [],
+    expect: [{ slot: 'name', text: 'Tool call failed: read_tokens' }],
+  },
+  {
+    name: 'given words name a call',
+    props: {
+      nodes: [{ id: 'c', kind: 'call', label: 'read_tokens', failed: false }],
+      callLabel: 'Aufruf',
+    },
+    steps: [],
+    expect: [{ slot: 'name', text: 'Aufruf: read_tokens' }],
+  },
+  {
+    name: 'given words name a failed call',
+    props: {
+      nodes: [{ id: 'c', kind: 'call', label: 'read_tokens', failed: true }],
+      callLabel: 'Aufruf',
+      failedCallLabel: 'Aufruf fehlgeschlagen',
+    },
+    steps: [],
+    expect: [{ slot: 'name', text: 'Aufruf fehlgeschlagen: read_tokens' }],
+  },
 ] satisfies Scenario[];

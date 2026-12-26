@@ -40,6 +40,12 @@ export interface TagInputProps extends Omit<
   invalid?: boolean;
   /** Called with the whole list when a tag is added or removed. */
   onValueChange?: (value: string[]) => void;
+  /** Accessible name of the remove button of a tag; the tag is appended. Default "Remove". */
+  removeLabel?: string;
+  /** Live message after tags are added (a paste can add several). Default "<tags> added". */
+  addedLabel?: (tags: string[]) => string;
+  /** Live message after a tag is removed. Default "<tag> removed". */
+  removedLabel?: (tag: string) => string;
   /** Class names for the outer container. */
   containerClassName?: string;
   /** Field face: soft (default), ghost, or outline. */
@@ -54,6 +60,8 @@ export interface TagInputProps extends Omit<
 
 type Delimiter = 'Enter' | ',';
 const DEFAULT_DELIMITERS: readonly Delimiter[] = ['Enter', ','];
+const defaultAddedLabel = (tags: string[]) => `${tags.join(', ')} added`;
+const defaultRemovedLabel = (tag: string) => `${tag} removed`;
 
 // A stable key per tag: the tag and its occurrence among equal tags (JSON, so it is also a clean data attribute). Removing one
 // tag then leaves the other chips mounted, so an entering tag's animation is not replayed on them.
@@ -76,6 +84,9 @@ export function TagInput({
   onValueChange,
   onKeyDown,
   onPaste,
+  removeLabel = 'Remove',
+  addedLabel = defaultAddedLabel,
+  removedLabel = defaultRemovedLabel,
   className,
   containerClassName,
   ref,
@@ -118,11 +129,13 @@ export function TagInput({
     }
     if (added.length) {
       setTags(next);
-      setNote(`${added.join(', ')} added`);
+      setNote(addedLabel(added));
     }
   };
   const remove = (index: number) => {
-    setNote(`${tags[index]} removed`);
+    const removed = tags[index];
+    if (removed === undefined) return;
+    setNote(removedLabel(removed));
     setTags(tags.filter((_, i) => i !== index));
   };
   const keyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -182,6 +195,7 @@ export function TagInput({
           onAnimationEnd={(e) => {
             if (!present && e.target === e.currentTarget) exited(key);
           }}
+          removeLabel={removeLabel}
           onRemove={() => {
             remove(item.index);
             control.current?.focus();
@@ -209,7 +223,7 @@ export function TagInput({
           if (!e.defaultPrevented) paste(e);
         }}
       />
-      <span aria-live="polite" className="sr-only">
+      <span data-slot="tag-input-status" aria-live="polite" className="sr-only">
         {note}
       </span>
     </div>
