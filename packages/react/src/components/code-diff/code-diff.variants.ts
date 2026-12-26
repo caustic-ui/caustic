@@ -74,7 +74,7 @@ export const codeDiffBodyFrame: StaticVariantFn = cva([
 ]);
 
 export const codeDiffBody: StaticVariantFn = cva(
-  'm-0 overflow-x-auto rounded-b-[inherit] py-8 outline-none focus-visible:shadow-none',
+  'm-0 overflow-x-auto rounded-b-[inherit] py-code-body outline-none focus-visible:shadow-none',
 );
 
 type CodeDiffLineVariantAxes = {

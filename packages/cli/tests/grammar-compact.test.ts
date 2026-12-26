@@ -256,11 +256,15 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
         need(`| \`${r}\` | ${s.kind}, alias of \`${s.alias}\``, 'space role alias');
       if (s.ratio !== undefined && row?.includes('inset') !== true)
         missing.push(`space role ratio: ${r}`);
-      if (s.y !== undefined)
+      if (s.y !== undefined) {
         need(
           `\`py-${r}\` is ${s.y.compact}px / ${s.y.default}px / ${s.y.spacious}px`,
           'space role y axis',
         );
+        for (const side of ['pt', 'pb', 'ps', 'pe'])
+          if (row?.includes(`\`${side}-${r}\``) !== true)
+            missing.push(`space role one side: ${side}-${r}`);
+      }
     }
     // Every invariant with its value and reason, and every raw ladder step.
     for (const inv of invariants(facts)) {

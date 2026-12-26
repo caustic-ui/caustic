@@ -56,7 +56,7 @@ line comment; it keeps the reason next to the code.
 
 Severity: `error`.
 
-**Catches** a `className` utility that the Caustic theme does not produce: `bg-red-500`, `text-gray-600`, `text-sm`, `shadow-2xl`, `shadow-card`, `md:p-card` (Tailwind default `sm:`/`md:`/`lg:`/`xl:`/`2xl:` breakpoints are removed; Caustic exposes semantic `compact:`/`medium:`/`wide:` breakpoints and `@container` queries).
+**Catches** a `className` utility that the Caustic theme does not produce: `bg-red-500`, `text-gray-600`, `text-sm`, `shadow-2xl`, `shadow-card`, `md:p-card` (Tailwind default `sm:`/`md:`/`lg:`/`xl:`/`2xl:` breakpoints are removed; Caustic exposes semantic `compact:`/`medium:`/`wide:` breakpoints and `@container` queries). So does a two-axis space role on a padding it has no utility for: `pl-cell` is `ps-cell`, `pr-bar` is `pe-bar`.
 
 **Why.** The Caustic theme replaces Tailwind's palette and scales. An unknown utility either compiles to nothing or bypasses the tokens, so the screen drifts from the system and breaks in the other theme.
 
@@ -345,7 +345,7 @@ Severity: `advisory` (shown with `--advisory`).
 
 **Why.** A raw step is named by its size, so it stays the same in every theme and density and says nothing about what the space is for. A role names the relationship (`gap-fields` between fields, `p-dialog` inside a dialog), and the theme sizes it.
 
-**Fix.** Name the relationship the space shows and use its role. The message lists the roles of the fitting kind whose default size is the same as the step, as candidates only: take one only if it names this relationship, never because the size matches. If no role names it, keep the raw step. `npx @caustic-ui/cli grammar` lists every role.
+**Fix.** Name the relationship the space shows and use its role. The message lists the roles of the fitting kind whose default size is the same as the step, as candidates only: take one only if it names this relationship, never because the size matches. A two-axis role (`cell`, `bar`, `bubble`) is a candidate by its block size on `py-*`, `pt-*` and `pb-*`, and by its inline size on `px-*`, `ps-*` and `pe-*`. `anchor-popup` is never a candidate: it is the offset of a floating box, not a gap between siblings. If no role names it, keep the raw step. `npx @caustic-ui/cli grammar` lists every role.
 
 <a id="space-surface-inset"></a>
 ## space-surface-inset

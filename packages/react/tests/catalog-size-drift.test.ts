@@ -18,6 +18,7 @@ import {
   emptyStateText,
   emptyStateVariants,
 } from '../src/components/empty-state/empty-state.variants.ts';
+import { cn } from '../src/lib/cn.ts';
 import { densitySpace } from '@caustic-ui/tokens/theme-input';
 import { pageContainerVariants } from '../src/components/page-container/page-container.variants.ts';
 import { componentsDir, repoRoot } from './support/paths.ts';
@@ -112,11 +113,27 @@ const rolePx = (classes: string, role: string): number => {
 const px = (classes: string, prefix: string): number => {
   const m = new RegExp(`(?:^|\\s)${prefix}-([a-z0-9-]+)(?=\\s|$)`).exec(classes);
   assert.ok(m?.[1], `${prefix}-* not found in "${classes}"`);
-  // A two-axis role (px-bubble, py-bubble) has no spacing value: each axis reads its own variable.
-  const axis = /^p([xy])$/.exec(prefix)?.[1];
+  // A two-axis role (px-bubble, pb-bubble) has no spacing value: each axis or side reads the variable of its axis.
+  const axis = /^p[xse]$/.test(prefix) ? 'x' : /^p[ytb]$/.test(prefix) ? 'y' : undefined;
   const twoAxis = axis === undefined ? undefined : varPx(`--cs-space-${m[1]}-${axis}`);
   return twoAxis ?? rolePx(classes, m[1]);
 };
+
+void describe('cn() with one side of a two-axis role', () => {
+  // The last class wins where it sets every side the earlier one sets; one side after a wider padding keeps both.
+  for (const [given, merged] of [
+    ['pb-cell p-24', 'p-24'],
+    ['pt-bubble py-8', 'py-8'],
+    ['ps-bar px-cell', 'px-cell'],
+    ['pe-cell pe-16', 'pe-16'],
+    ['pb-8 pb-cell', 'pb-cell'],
+    ['p-24 pb-cell', 'p-24 pb-cell'],
+    ['pt-cell pb-cell', 'pt-cell pb-cell'],
+  ] as const)
+    void it(`${given} gives ${merged}`, () => {
+      assert.equal(cn(given), merged);
+    });
+});
 
 const numbersIn = (text: string): number[] =>
   [...text.matchAll(/\d+(?:\.\d+)?/g)].map((m) => Number(m[0]));

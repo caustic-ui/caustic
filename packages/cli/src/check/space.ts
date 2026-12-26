@@ -1,6 +1,7 @@
 // Space roles in gap and padding utilities: space-role-misuse (a role of the wrong kind) and space-raw-step (a raw
 // ladder step where a role would name the relationship). Role kinds and sizes come from the generated SPACE_ROLE_SCALE.
 import {
+  FLOATING_SPACE_ROLES,
   OFF_POLAR_SIDE_SPACING_RE,
   OFF_POLAR_SPACING_RE,
   SPACE_ROLE_SCALE,
@@ -45,13 +46,14 @@ export function spaceRoleMisuse(
 }
 
 /**
- * Whether `<prefix>-<role>` is `px` by default. A two-axis role (cell, bubble) has its own size on each axis, exists only
- * as `p-*`, `px-*` and `py-*`, and never equals a single `p-<n>` step.
+ * Whether `<prefix>-<role>` is `px` by default. A two-axis role (cell, bar, bubble) has its own size on each axis: `px-*`,
+ * `ps-*` and `pe-*` take the inline one, `py-*`, `pt-*` and `pb-*` the block one. `p-*` sets both, so it never equals a single
+ * `p-<n>` step, and `pl-*` and `pr-*` do not exist for it.
  */
 const defaultSizeIs = (scale: RoleScale, prefix: string, px: number): boolean => {
   if (scale.y === undefined) return scale.default === px;
-  if (prefix === 'px') return scale.default === px;
-  return prefix === 'py' && scale.y.default === px;
+  if (/^p[xse]$/.test(prefix)) return scale.default === px;
+  return /^p[ytb]$/.test(prefix) && scale.y.default === px;
 };
 
 const RAW_STEP_RE = /^(gap(?:-[xy])?|p[xytrblse]?)-(\d+(?:\.\d+)?|px)$/;
@@ -60,7 +62,8 @@ const HAIRLINE_STEP_MAX = 2;
 
 /**
  * A raw ladder step on a gap or padding (`gap-<n>`, `p-<n>`), with the roles of the fitting kind whose default size is
- * the same. Zero, hairline steps and the off-ladder steps that layout-polar-ladder reports are left out.
+ * the same. Zero, hairline steps and the off-ladder steps that layout-polar-ladder reports are left out, and so are the
+ * roles that place a floating box: their distance is an offset, not a gap or a padding.
  */
 export function spaceRawStep(
   utility: string,
@@ -75,7 +78,12 @@ export function spaceRawStep(
     return undefined;
   const family = familyOf(prefix);
   const roles = [...ROLE_SCALE]
-    .filter(([, scale]) => fits(scale, family) && defaultSizeIs(scale, prefix, px))
+    .filter(
+      ([role, scale]) =>
+        !FLOATING_SPACE_ROLES.includes(role) &&
+        fits(scale, family) &&
+        defaultSizeIs(scale, prefix, px),
+    )
     .map(([role]) => role);
   return { px, family, roles };
 }

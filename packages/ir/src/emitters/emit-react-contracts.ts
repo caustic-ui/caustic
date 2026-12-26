@@ -49,6 +49,14 @@ function renderIconStrokeSpecGenerated(): string {
   return [GENERATED_HEADER.trimEnd(), '', ...renderIconStrokeSpecBlock(), ''].join('\n');
 }
 
+/** The px of `anchor-popup`. Radix takes the offset as a number, which cannot follow density, so the role must not either. */
+function anchorPopupPx(): number {
+  const role = T.spaceRoleScale['anchor-popup'];
+  if (role === undefined || role.compact !== role.default || role.spacious !== role.default)
+    throw new Error('space role anchor-popup must exist and have one size in every density');
+  return role.default;
+}
+
 function renderCommonPropsGenerated(): string {
   const radii = Object.keys(T.radius);
   const blockRadii = radii.filter((r) => r !== 'full');
@@ -155,6 +163,8 @@ function renderCommonPropsGenerated(): string {
     ),
     '',
     ...mapLines('gapClass', 'Gap', 'string', semanticGapEntries),
+    '',
+    `export const ANCHOR_GAP: number = ${anchorPopupPx()};`,
     '',
     ...mapLines(
       'sizeNoneClass',
