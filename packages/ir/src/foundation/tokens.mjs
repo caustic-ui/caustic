@@ -576,7 +576,7 @@ export const spaceSemantic = {
 // G-9 in `pnpm ir` (packages/ir/src/foundation/space-role-grammar.ts).
 // A role is one of four shapes:
 // - { compact, default, spacious }: px per density.
-// - { x, y }: a two-axis inset. p-<role>, px-<role> and py-<role> are static Tailwind utilities; there is no
+// - { x, y }: a two-axis inset. p-<role>, px-, py-, pt-, pb-, ps- and pe-<role> are static Tailwind utilities; there is no
 //   --spacing-<role>, because a spacing value would make Tailwind emit a second padding declaration next to the utility.
 // - { alias }: the role reads the target role's variable and has no value of its own (G-10).
 // - { ratio }: a part of a surface, sized as a ratio of the surface inset (surfaceRatioSpace). Each density takes the

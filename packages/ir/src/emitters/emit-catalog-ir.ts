@@ -128,7 +128,7 @@ function spaceRoleWiring(
 ): string[] {
   const problems: string[] = [];
   if ('x' in spec) {
-    // Two-axis: one variable per axis and three static utilities; a --spacing-<role> would add a second padding rule.
+    // Two-axis: one variable per axis and seven static utilities; a --spacing-<role> would add a second padding rule.
     for (const axis of ['x', 'y'])
       if (declarations(rootCss, `--cs-space-${role}-${axis}`) !== 1)
         problems.push(
@@ -140,6 +140,10 @@ function spaceRoleWiring(
       ['p', `padding: var(--cs-space-${role}-y) var(--cs-space-${role}-x);`],
       ['px', `padding-inline: var(--cs-space-${role}-x);`],
       ['py', `padding-block: var(--cs-space-${role}-y);`],
+      ['pt', `padding-top: var(--cs-space-${role}-y);`],
+      ['pb', `padding-bottom: var(--cs-space-${role}-y);`],
+      ['ps', `padding-inline-start: var(--cs-space-${role}-x);`],
+      ['pe', `padding-inline-end: var(--cs-space-${role}-x);`],
     ])
       if (!themeCss.includes(`@utility ${prefix}-${role} { ${body} }`))
         problems.push(`space role ${role}: @utility ${prefix}-${role} must set ${body}`);

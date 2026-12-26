@@ -9,6 +9,7 @@ export function Raw() {
       <div className="gap-6 p-10 mt-24 mx-16 space-y-16" />
       <div className="gap-blocks p-card gap-[24px]" />
       <div className="px-16 py-8" />
+      <div className="pt-8 pb-12 ps-16 pe-16 pl-16" />
     </div>
   );
 }

@@ -45,13 +45,14 @@ export function spaceRoleMisuse(
 }
 
 /**
- * Whether `<prefix>-<role>` is `px` by default. A two-axis role (cell, bubble) has its own size on each axis, exists only
- * as `p-*`, `px-*` and `py-*`, and never equals a single `p-<n>` step.
+ * Whether `<prefix>-<role>` is `px` by default. A two-axis role (cell, bar, bubble) has its own size on each axis: `px-*`,
+ * `ps-*` and `pe-*` take the inline one, `py-*`, `pt-*` and `pb-*` the block one. `p-*` sets both, so it never equals a single
+ * `p-<n>` step, and `pl-*` and `pr-*` do not exist for it.
  */
 const defaultSizeIs = (scale: RoleScale, prefix: string, px: number): boolean => {
   if (scale.y === undefined) return scale.default === px;
-  if (prefix === 'px') return scale.default === px;
-  return prefix === 'py' && scale.y.default === px;
+  if (/^p[xse]$/.test(prefix)) return scale.default === px;
+  return /^p[ytb]$/.test(prefix) && scale.y.default === px;
 };
 
 const RAW_STEP_RE = /^(gap(?:-[xy])?|p[xytrblse]?)-(\d+(?:\.\d+)?|px)$/;

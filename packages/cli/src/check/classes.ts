@@ -5,6 +5,8 @@ import {
   LEGACY_SHADOW_NAMES,
   LEGACY_SPACE_RE,
   LITERAL_COLOR_RE,
+  SPACE_ROLE_SCALE,
+  SPACE_ROLES,
 } from '@caustic-ui/catalog';
 import { defined, distance } from './text.ts';
 
@@ -305,12 +307,23 @@ function colorFamilies(vocabulary: Map<string, Set<string>>): Set<string> {
   return families;
 }
 
+/** Two-axis space roles (cell, bar, bubble): utilities of their own, so the theme has no spacing value with their name. */
+const TWO_AXIS_ROLES: ReadonlySet<string> = new Set(
+  SPACE_ROLES.filter((role) => SPACE_ROLE_SCALE[role].y !== undefined),
+);
+
+/** The two-axis role a padding utility names (`cell` in pl-cell), or undefined. Only paddings: top-bar is a class of the app. */
+export function twoAxisPadding(root: string, value: string): string | undefined {
+  return /^p[xytrblse]?$/.test(root) && TWO_AXIS_ROLES.has(value) ? value : undefined;
+}
+
 /**
  * Whether a class token is meant as a Tailwind utility. A consumer's own class names (card-title, top-bar, text-block)
  * must not be reported, so a token counts only when it has a variant colon, or a theme-dependent root followed by a
  * value Tailwind or the Caustic theme would use: a number, an arbitrary value, a palette colour, a scale keyword, or a
  * theme key of the root's namespace, whole or as its leading or trailing words (text-primary for text.text-primary,
- * bg-surface for surface-base), or one or two letters away from one (bg-surfase-base).
+ * bg-surface for surface-base), or one or two letters away from one (bg-surfase-base). A two-axis space role has no theme key,
+ * so a padding that names one (pl-cell) counts by the role table.
  */
 export function looksLikeUtility(cls: string, vocabulary: Map<string, Set<string>>): boolean {
   if (!/^[!@a-z0-9[(-]/i.test(cls) || /[{}<>"'`;=]/.test(cls.replace(/\[.*?\]/g, ''))) return false;
@@ -328,6 +341,7 @@ export function looksLikeUtility(cls: string, vocabulary: Map<string, Set<string
   if (r.root === 'shadow' && LEGACY_SHADOW_NAMES.has(value)) return true;
   if (/^-?\d|^\[|^\(|^\d+\/\d+$/.test(value)) return true;
   if (PALETTE.test(value) || KEYWORDS.has(value)) return true;
+  if (twoAxisPadding(r.root, value) !== undefined) return true;
   const namespaces = namespacesOf(r.root);
   // A colour utility whose value starts with the name of a theme colour family or a Tailwind hue (text-text-primary,
   // border-border-default, bg-neutral-selected) is a mistyped or retired token, not a consumer's own class: it is reported once it does not compile.

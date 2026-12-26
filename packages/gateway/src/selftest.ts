@@ -1417,6 +1417,29 @@ console.log(
 );
 const roleClashFailed = !clashCaught || clashClean.length > 0;
 
+// ── One side of a two-axis role wins over its axis and over all sides, whatever the order in the class list ──
+const twoAxisRoles = SPACE_ROLES.filter((role) => SPACE_ROLE_SCALE[role].y !== undefined);
+const sideOrderCss = twBuild([
+  ...twoAxisRoles.flatMap((role) =>
+    ['pe', 'ps', 'pb', 'pt', 'py', 'px', 'p'].map((p) => `${p}-${role}`),
+  ),
+  'p-24',
+  'px-24',
+  'py-24',
+]);
+const cssAt = (name: string) => sideOrderCss.indexOf(`.${name} {`);
+const sideOrderMisses = twoAxisRoles.flatMap((role) =>
+  ['pt', 'pb', 'ps', 'pe'].flatMap((side) =>
+    [`p-${role}`, `px-${role}`, `py-${role}`, 'p-24', 'px-24', 'py-24']
+      .filter((wide) => cssAt(wide) < 0 || cssAt(`${side}-${role}`) < cssAt(wide))
+      .map((wide) => `${side}-${role} must come after ${wide}`),
+  ),
+);
+for (const m of sideOrderMisses) console.log(`MISS two-axis sides: ${m}`);
+console.log(
+  `${sideOrderMisses.length === 0 ? 'PASS ' : 'MISS '} one side of ${twoAxisRoles.join(', ')} comes after p-, px- and py- in the CSS`,
+);
+
 // ── G0-S3: a custom property nobody declares is caught; a declared one, a fallback and a Radix variable pass ──
 const cssVarCase = undefinedCssVars(
   [
@@ -1679,6 +1702,7 @@ process.exit(
     nameProblems.length ||
     unknownGates.length ||
     roleClashFailed ||
+    sideOrderMisses.length ||
     cssVarFailed ||
     gateFailed
     ? 1

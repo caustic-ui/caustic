@@ -53,7 +53,7 @@ const roleShape = (r: SpaceRoleOrNone): string => {
   if (s.ratio !== undefined)
     return `${s.kind}, ${fraction(s.ratio)} of the ${code(SURFACE_RATIO_INSET)} inset`;
   if (s.y !== undefined)
-    return `${s.kind}, two-axis: the columns are ${code(`px-${r}`)}, ${code(`py-${r}`)} is ${SPACE_DENSITIES.map((d) => `${s.y?.[d] ?? 0}px`).join(' / ')}; ${code(`p-${r}`)} sets both`;
+    return `${s.kind}, two-axis: the columns are ${code(`px-${r}`)}, ${code(`py-${r}`)} is ${SPACE_DENSITIES.map((d) => `${s.y?.[d] ?? 0}px`).join(' / ')}; ${code(`p-${r}`)} sets both; one side: ${code(`pt-${r}`)}, ${code(`pb-${r}`)} (block size), ${code(`ps-${r}`)}, ${code(`pe-${r}`)} (inline size)`;
   return s.kind;
 };
 const isRatioRole = (r: string): r is SurfaceRatioRole => Object.hasOwn(SURFACE_RATIOS, r);
@@ -188,7 +188,7 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     `- **Size steps (${code('gap-*')}):** ${tokenList(spatial.SL4.steps)}`,
     `- **Padding steps (${code('pad-*')}):** ${tokenList(spatial.SL4.padSteps)}`,
     '',
-    `Inset roles go with ${code('p-*')}, ${code('px-*')}, ${code('py-*')}; gap roles go with ${code('gap-*')}; ${code('both')} goes with either. Density columns as in SL3.`,
+    `Inset roles go with ${code('p-*')}, ${code('px-*')}, ${code('py-*')}, and on one side with ${code('pt-*')}, ${code('pb-*')}, ${code('ps-*')}, ${code('pe-*')} (a two-axis role has no ${code('pl-*')} or ${code('pr-*')}); gap roles go with ${code('gap-*')}; ${code('both')} goes with either. Density columns as in SL3.`,
     '',
     '| Role | Kind | Compact | Default | Spacious |',
     '|---|---|---|---|---|',
