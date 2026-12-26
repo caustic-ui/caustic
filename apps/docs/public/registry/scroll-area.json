@@ -3,7 +3,7 @@
   "id": "scroll-area",
   "kind": "component",
   "title": "scroll-area",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "components/scroll-area/index.ts",

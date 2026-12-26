@@ -3,7 +3,7 @@
   "id": "lib-cva-types",
   "kind": "lib",
   "title": "lib/cva-types.ts",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "lib/cva-types.ts",

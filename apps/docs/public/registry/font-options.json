@@ -3,7 +3,7 @@
   "id": "font-options",
   "kind": "component",
   "title": "font-options",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "components/font-options/font-options.tsx",

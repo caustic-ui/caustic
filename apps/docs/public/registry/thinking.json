@@ -3,7 +3,7 @@
   "id": "thinking",
   "kind": "component",
   "title": "thinking",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "components/thinking/index.ts",

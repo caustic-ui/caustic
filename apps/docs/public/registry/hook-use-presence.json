@@ -3,7 +3,7 @@
   "id": "hook-use-presence",
   "kind": "lib",
   "title": "hooks/use-presence.ts",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "hooks/use-presence.ts",

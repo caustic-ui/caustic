@@ -3,7 +3,7 @@
   "id": "hook-use-focus-return",
   "kind": "lib",
   "title": "hooks/use-focus-return.ts",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "hooks/use-focus-return.ts",

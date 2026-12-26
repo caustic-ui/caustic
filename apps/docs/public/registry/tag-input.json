@@ -3,7 +3,7 @@
   "id": "tag-input",
   "kind": "component",
   "title": "tag-input",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "components/tag-input/index.ts",

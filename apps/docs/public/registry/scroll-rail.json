@@ -3,7 +3,7 @@
   "id": "scroll-rail",
   "kind": "component",
   "title": "scroll-rail",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "components/scroll-rail/index.ts",

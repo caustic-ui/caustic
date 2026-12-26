@@ -3,7 +3,7 @@
   "id": "corner-radius",
   "kind": "component",
   "title": "corner-radius",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "components/corner-radius/corner-radius.tsx",

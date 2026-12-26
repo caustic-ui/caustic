@@ -3,7 +3,7 @@
   "id": "auto-grid",
   "kind": "component",
   "title": "auto-grid",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "components/auto-grid/auto-grid.tsx",

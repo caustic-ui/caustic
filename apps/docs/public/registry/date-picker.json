@@ -3,7 +3,7 @@
   "id": "date-picker",
   "kind": "component",
   "title": "date-picker",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "components/date-picker/date-picker.tsx",

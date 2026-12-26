@@ -3,7 +3,7 @@
   "id": "table",
   "kind": "component",
   "title": "table",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "components/table/index.ts",

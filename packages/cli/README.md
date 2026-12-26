@@ -164,10 +164,10 @@ a11y: needs an accessible name (aria-label, aria-labelledby or label)
 
 $ npx @caustic-ui/cli info
 ...
-catalog: 2.0.0-alpha.4, 117 components, 32 archetypes
-  built from @caustic-ui/react 2.0.0-alpha.4, @caustic-ui/tokens 2.0.0-alpha.4
+catalog: 2.0.0-alpha.5, 117 components, 32 archetypes
+  built from @caustic-ui/react 2.0.0-alpha.5, @caustic-ui/tokens 2.0.0-alpha.5
 ...
-tokens: Caustic 2.0.0-alpha.4, 128 semantic tokens, package 2.0.0-alpha.4
+tokens: Caustic 2.0.0-alpha.5, 128 semantic tokens, package 2.0.0-alpha.5
 ```
 
 ## For agents

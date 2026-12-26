@@ -1,5 +1,332 @@
 # @caustic-ui/catalog
 
+## 2.0.0-alpha.5
+
+### Minor Changes
+
+- d727097: Two new space roles name spaces that had only a raw step before (#165).
+  
+  - **`code-body`** is the room between the edge of a code or diff body and its first and last line: 4 in compact density, 8 by default and in spacious. Write `py-code-body`. The lines pad their own sides.
+  - **`anchor-popup`** is the distance between an anchor and the box that floats beside it: 8 in every density. It is an offset, not a gap between siblings, so `caustic check` does not offer it for a raw `gap-8`. Pass 8 as `sideOffset`, or read the variable where CSS places the box:
+  
+  ```css
+  .chart-tooltip {
+    margin-top: var(--cs-space-anchor-popup);
+  }
+  ```
+  
+  `Select`, `Combobox`, `DatePicker` and `SuggestionList` take their distance from `anchor-popup`. It was 8 and stays 8.
+  
+  **What you will see.** With `data-density="compact"`, the body of a `CodeDiff` has 4 above the first line and below the last one (was 8). Nothing else changes: `CodeBlock` keeps its 16, and `Menu`, `Tooltip`, `Popover` and `ColorPicker` keep their distance.
+  
+  **What to change in your code.** Nothing. Where you suppressed `space-raw-step` for a code body, use `py-code-body` and remove the comment.
+- 7809aad: The space roles with two sizes, `cell`, `bar` and `bubble`, now pad one side too: `pt-cell`, `pb-cell`, `ps-cell` and `pe-cell` (#168). Before, only `p-`, `px-` and `py-` existed, so `pb-cell` produced no CSS and nothing said so.
+  
+  `pt-` and `pb-` take the block size of the role, `ps-` and `pe-` its inline size, and all four follow density. One side wins over `p-`, `px-` and `py-` on the same element:
+  
+  ```tsx
+  <div className="p-card-sm pb-cell">…</div>
+  ```
+  
+  `cn()` merges them like any padding: `cn('pb-cell', 'p-24')` is `p-24`, and `cn('p-24', 'pb-cell')` keeps both.
+  
+  There is no `pl-` or `pr-` for these three roles. `ps-` and `pe-` are the same sides and also turn with the text direction.
+  
+  **`caustic check`.** `space-raw-step` offers the one-sided forms where their size fits (`pb-8` can be `pb-cell`). `token-unknown-class` reports a padding of these roles that has no CSS, such as `pl-cell`, and names the one to use (`ps-cell`). Your own classes, such as `top-bar`, are still left alone.
+  
+  **What to change in your code.** Nothing. If `caustic check` now reports `pl-cell` or `pr-cell`, that class never had an effect: write `ps-cell` or `pe-cell`.
+- c6afaf4: **Breaking: `InfoTip` is removed**, with `InfoTipProps`, `InfoTipTriggerProps` and `InfoTipButtonSize`. It was an `IconButton` and a `Popover` put together, so the app writes the two itself and has all their props.
+  
+  What to write instead depends on who needs the text. A `Tooltip` alone does not replace every `InfoTip`: it opens on hover and keyboard focus, and a tap opens nothing.
+  
+  ```tsx
+  // A short extra hint that nobody needs in order to finish the task
+  <Tooltip content="Kept for 30 days.">
+    <IconButton label="About retention" size="xs" radius="full"><Info /></IconButton>
+  </Tooltip>
+  
+  // Help that touch users must be able to read, or that holds links
+  <Popover aria-label="About retention" side="top"
+    anchor={<IconButton label="About retention" size="xs" radius="full"><Info /></IconButton>}>
+    <PopoverDescription>Kept for 30 days.</PopoverDescription>
+  </Popover>
+  ```
+  
+  `Info` comes from `@caustic-ui/react/icons`. The `Popover` is what `InfoTip` drew. Text that everyone needs belongs in a visible description, such as `description` of `SettingsRow` or `SectionHeader`.
+  
+  - **Props.** `label` becomes the `label` of the `IconButton` and the `aria-label` of the `Popover`; leave the `aria-label` out when the panel has a `title`. `triggerProps` go on the `IconButton`, and `side`, `align`, `open`, `defaultOpen` and `onOpenChange` on the `Popover`. `InfoTip` opened on the top side, and a `Popover` opens at the bottom unless `side` is set.
+  - **`buttonSize="inline"` (20px) has no equivalent.** The smallest `IconButton` is `xs`, 28px, so a label line that held the inline button can become taller.
+  - **Files copied with `caustic add`** stay in your app and keep working: `caustic update` reports `info-tip` as removed from the registry and keeps the local files. Naming it, as in `caustic add info-tip` or `caustic update info-tip`, ends with "unknown registry item".
+  
+  `caustic find` leads from "info icon" and "help button" to `Popover` and `Tooltip`. It also answers a question of filler words only, such as "what is this", when that is a keyword of a component; before, it found nothing.
+
+### Patch Changes
+
+- 0c2bdcd: `caustic audit` measures a page that is already open, at the window sizes you choose, and says which rules did not run (#164).
+  
+  ```sh
+  npx @caustic-ui/cli audit http://localhost:5173 --viewport 1440x900 --viewport 390x844
+  npx @caustic-ui/cli audit --cdp http://127.0.0.1:9222
+  ```
+  
+  - `--cdp <address>` connects to a browser started with `--remote-debugging-port` (Chrome also needs `--user-data-dir=<folder>`) and measures the page it has open, for example one behind a sign-in. Give the address of the page too when several tabs are open. The page is not loaded, reloaded or closed, and its size, focus and scroll position are put back. `--theme` and `--route` cannot be combined with it.
+  - On an open page `audit-region-focus` runs only when `--rules` names it, because it presses Tab.
+  - `--viewport <width>x<height>` can be repeated. The default is still 1440x900, or the size of the open page with `--cdp`. Each finding has its `viewport`, and the same fault at two sizes is two findings.
+  - A `not run:` line names each skipped rule with the reason. With `--json`, `rules` lists every rule for each page and size with `status` `ran` or `skipped`. When no rule could run, the exit code is 2 and not 0.
+  - The MCP tool `audit` takes `cdp` and `viewports`, and needs no `url` with `cdp`.
+  - Playwright is still needed. `--cdp` needs version 1.60 or newer, but no browser download.
+  
+  **What to change in your code.** Nothing. A script that reads the text output now finds the window size after the address: `http://localhost:5173/ at 1440x900`.
+- bc6c222: More of the text that Caustic writes itself can be set through a prop, so a page in another language has no English left for a screen reader. Unset, each text stays as it was.
+  
+  - **`ReadingOrder`**: `instructions` (the hidden hint) and `announce` (the live messages), with the names and the event shape of a reorderable `List`.
+  - **`TagInput`**: `removeLabel`, `addedLabel` and `removedLabel`.
+  - **`ChannelSlider`**: `labels` with `lightness`, `chroma`, `hue`, `saturation` and `hex`.
+  - **`ActivityTree`**: `callLabel` and `failedCallLabel`, the hidden words before a tool call.
+  - **`AppShellSidebar`**: `closeLabel`, the close button of the mobile navigation sheet.
+  - **`ColorTile`**: `passLabel` and `failLabel`, the hidden result of an audit.
+  - **`TokenDiff`**: `changeLabel`, the accessible name of a row.
+  - **`ResizableSplit`**: `collapsedLabel`, the value text of the handle of a collapsed panel.
+  - **`AutoLayout`**: `labels.paddingTopShort`, `paddingRightShort`, `paddingBottomShort` and `paddingLeftShort`, the letters T, R, B and L.
+  - **`PropertyStack`**: `labels.color`, the swatch button of a paint row. The styles button, the replace-all button, the opacity field and the close button of a detail now have an English name when their label is not set; they had none.
+  
+  **What to change in your code.** Nothing. To translate a text, pass its prop:
+  
+  ```tsx
+  <TagInput
+    removeLabel="Entfernen:"
+    addedLabel={(tags) => `Hinzugefügt: ${tags.join(', ')}`}
+    removedLabel={(tag) => `Entfernt: ${tag}`}
+  />
+  ```
+- ea64c06: **Breaking: the footer presets of `Calendar` have no built-in text.** "Today", "Next 7 days" and "This month" appear only when your code gives their text, each on its own. Without one there is no footer.
+  
+  **What to change in your code.** To bring the three presets back, give their texts:
+  
+  ```tsx
+  <Calendar labels={{ today: 'Today', next7Days: 'Next 7 days', thisMonth: 'This month' }} />
+  ```
+  
+  `shortcuts` works as before: an array of your own shortcuts replaces the presets, and `false` hides the footer.
+  
+  New props for a page in another language:
+  
+  - **`locale`** (default `"en-US"`) sets the language of the month title, the month list, the weekdays, the day names and the digits. The title keeps the order of the language, for example the year first in Korean. The grid stays Gregorian and the week still starts on Sunday.
+  - **`labels`** (type `CalendarLabels`) also takes the accessible names `previousMonth`, `nextMonth`, `chooseMonthYear`, `month` and `year`. A key that is left out keeps its English default.
+  
+  In a right-to-left page a selected range is rounded at its ends; it was rounded on the wrong sides.
+- 991fc33: `ChangeDetail` has no English on screen. The tag of a row shows a pencil, a plus or a minus instead of "MOD", "ADD" or "DEL". The new `labels` prop sets the tag texts (`mod`, `add`, `del`) and the accessible name of a row (`change`), which is still the English "Modified …, from … to …" when unset.
+  
+  **What to change in your code.** To keep the words:
+  
+  ```tsx
+  <ChangeDetail labels={{ mod: 'MOD', add: 'ADD', del: 'DEL' }}>
+  ```
+- 321e41f: `caustic check` no longer reports a chart drawn by hand as `inline-svg`. The rule asks for an icon from `@caustic-ui/react/icons`, and no icon replaces a chart, so every chart needed a disable comment. A chart is now told from its code: it is larger than an icon, and the place, size or outline of its shapes is calculated from data. Hand-drawn icons are still reported, also when they map over a list of paths or have a name.
+  
+  If the check cannot see the shapes, because another file or a library draws them, mark the chart:
+  
+  ```tsx
+  <svg ref={ref} role="graphics-document" aria-label="Orders per month" className="h-240 w-full" />
+  ```
+  
+  **What to change in your code.** Nothing. You can remove `caustic-disable-next-line inline-svg` comments above charts.
+- 76eccab: `CodeDiff` `layout="split"` shows the old text on the left and the new text on the right (#156). The default stays `unified`.
+  
+  ```tsx
+  <CodeDiff
+    aria-label="Changes to parser.ts"
+    filename="parser.ts"
+    layout="split"
+    labels={{ before: 'Version 3', after: 'Version 4' }}
+  >
+    <CodeDiffLine oldNumber={12} number={12}>…</CodeDiffLine>
+    <CodeDiffLine kind="remove" number={13}>…</CodeDiffLine>
+    <CodeDiffLine kind="add" number={13}>…</CodeDiffLine>
+  </CodeDiff>
+  ```
+  
+  - Removed lines and the added lines after them pair by position, and the shorter side stays empty. A comment sits under its own side.
+  - `oldNumber` on `CodeDiffLine` is the old number of an unchanged line. Without it the left number of that line stays blank.
+  - `labels.before` and `labels.after` name the columns. Without them no heading row shows, and screen readers get "Before" and "After".
+  - Under 720px of its own width, and in the server render, the diff draws one column. The layout does not change while focus is inside the lines.
+  - `wrap` is on by default while two columns show. `wrap={false}` scrolls both columns together.
+  - A line inside your own component cannot be paired: it spans both columns.
+  - The hunk header draws an edge in forced colours and in increased contrast, in both layouts.
+  
+  **What to change in your code.** Nothing.
+- ea64c06: **Breaking: the calendar panel of `DatePicker` shows no footer presets until your code gives their text**, like `Calendar`.
+  
+  **What to change in your code.** To bring "Today", "Next 7 days" and "This month" back:
+  
+  ```tsx
+  <DatePicker labels={{ today: 'Today', next7Days: 'Next 7 days', thisMonth: 'This month' }} />
+  ```
+  
+  New props for a page in another language: `locale` (default `"en-US"`) formats the date in the trigger and goes to the calendar, `labels` goes to the calendar, and `panelLabel` names the panel (default "Choose dates", or "Choose a date" in single mode). A range within one year writes the year once, on the side where the language puts it.
+  
+  `placeholder` and `formatRangeLength` have no default text. Give them in the language of the page:
+  
+  ```tsx
+  <DatePicker
+    locale="de-DE"
+    placeholder="Datum wählen"
+    panelLabel="Zeitraum wählen"
+    formatRangeLength={(days) => (days === 1 ? '1 Tag' : `${days} Tage`)}
+  />
+  ```
+- 0300955: `FontOptions` names the slider and the field of an axis with the `label` of that axis as it is. It added the English word "axis" ("Weight axis"). Nothing changes on screen.
+  
+  **What to change in your code.** To keep the word, or if a test finds the slider by its name, put it in the label:
+  
+  ```tsx
+  <FontOptions axes={[{ tag: 'wght', label: 'Weight axis', min: 200, max: 800 }]} />
+  ```
+- 0300955: `GradientEditorStrip` has no built-in name. `GradientEditor` names its strip with `labels.stops`; it was always "Gradient stops" in English. A strip used on its own has a name when you pass `aria-label`. Nothing changes on screen.
+  
+  **What to change in your code.** To keep the name on a strip of your own:
+  
+  ```tsx
+  <GradientEditor.Strip aria-label="Gradient stops" stopLabel={stopLabel} stops={stops} />
+  ```
+- 0300955: `GridTracks` is named by its `heading`, also inside `AutoLayout`. It was always "Grid tracks" in English unless you passed `aria-label`, which still wins. Without a heading and without `aria-label` the group has no name. Nothing changes on screen.
+  
+  **What to change in your code.** To keep the name where there is no heading, pass it next to the labels you already give:
+  
+  ```tsx
+  <GridTracks aria-label="Grid tracks" {...labels} />
+  ```
+- 0300955: `List` takes `rowActionsLabel`, the name of the group of hover actions in a row. The group was always named "Row actions" in English. Unset, the buttons are no group; each button keeps the name of its action. Nothing changes on screen.
+  
+  **What to change in your code.** To keep the group:
+  
+  ```tsx
+  <List rowActions="hover" rowActionsLabel="Row actions">
+  ```
+- bcc62b3: `NavListItem` and `NavListSubItem` have `itemProps`: attributes and a `ref` for the outer `li`. Every other prop still goes to the link or button inside it, so a list that mounts only the rows in view had no place for `aria-posinset`, `aria-setsize` or the ref that measures a row.
+  
+  ```tsx
+  <NavListItem itemProps={{ 'aria-posinset': 41, 'aria-setsize': 500, ref: measureRow }}>
+    Run 41
+  </NavListItem>
+  ```
+  
+  `className` and `style` merge with those of the row, and `data-*` keys are accepted. The type is exported as `NavListItemElementProps`. In a windowed list, set `aria-posinset` and `aria-setsize` on every mounted row. The space for a leading icon is computed from the mounted rows only, so labels can shift while scrolling if only some rows have an icon.
+  
+  **What to change in your code.** Nothing.
+- c628c1e: **Breaking: `Pagination` writes no English words.** The previous and next buttons are chevrons only by default, as with `stepLabel="icon"`, which is now the default. Their height, minimum width and accessible names stay.
+  
+  New props: `previousLabel` and `nextLabel` name the two buttons (default "Previous page" and "Next page"), and `pageLabel` names a page number (default "Page n"). With `stepLabel="text"` the two labels are also written beside the chevrons. A button without its label stays a chevron.
+  
+  **What to change in your code.** To bring the words back, give them:
+  
+  ```tsx
+  <Pagination pageCount={12} stepLabel="text" previousLabel="Prev" nextLabel="Next" />
+  ```
+  
+  The written word is then also the accessible name of the button, so "Prev" replaces "Previous page" for a screen reader. In a page in another language, set all three labels:
+  
+  ```tsx
+  <Pagination
+    pageCount={12}
+    aria-label="Seiten"
+    previousLabel="Vorherige Seite"
+    nextLabel="Nächste Seite"
+    pageLabel={(page) => `Seite ${page}`}
+  />
+  ```
+  
+  In a right-to-left page the chevrons of `Pagination`, of the `Table` pager and of the `Calendar` header now point outward.
+- 175e5c7: `PolicyFindingsSummary` has no English on screen. A chip shows the mark of its severity (a cross, a warning triangle, a check) and the number, instead of "1 error", "2 warnings" and "38 pass". `countLabel` sets the text of a chip. The summary is no longer a group named "Summary"; it is a group when you pass `aria-label`.
+  
+  `labels` on `PolicyFindingsSummary` and `PolicyFindingsList` sets the hidden words "Error", "Warning" and "Pass", which a screen reader reads.
+  
+  **What to change in your code.** To keep the words:
+  
+  ```tsx
+  <PolicyFindingsSummary
+    aria-label="Summary"
+    counts={counts}
+    countLabel={(severity, count) =>
+      severity === 'pass' || count === 1 ? `${count} ${severity}` : `${count} ${severity}s`
+    }
+  />
+  ```
+- 57171bd: **Breaking: components write no English text of their own, except on buttons.** Where a text carried meaning, an icon or a number stays. Screen readers still get an English name.
+  
+  | Component | Before | Now, until you give the text |
+  |---|---|---|
+  | `Tree` `loadingLabel` | Loading | the busy mark |
+  | `Tree` `emptyLabel` | Empty | no line |
+  | `Thinking` `label` | Thinking | the moving orb, or the chevron |
+  | `BranchGraphFold` `label` | 31 commits folded | a fold icon and 31 |
+  | `BranchGraphLane` `forkLabel`, `mergeLabel` | Forked from main 3c9e1f2 | an icon and main 3c9e1f2 |
+  | `Table` `summary` | 3 of 12 selected | 3 / 12 |
+  | `AgentRequest` `lead` | Proposal: | the title |
+  | `FileUpload` `label` | Drop files or browse | browse |
+  | `DatePicker` `placeholder` | Select a date | the calendar icon |
+  | `DatePicker` `formatRangeLength` | 7 days | nothing |
+  | `OverflowCluster` `popoverLabel` | More items | no heading |
+  | `AppShell` `mobileNavTitle` | Navigation | no title |
+  
+  Texts on buttons stay, such as "Accept", "Allow once" and "browse": without them nothing says what a press does.
+  
+  New props set the hidden texts: `statusLabel` on `Thinking`, `labels` on `BranchGraph` (`folded`, `forkedFrom`, `mergedInto`) and `selectedLabel` on `Table`. An empty `DatePicker` without a placeholder takes its hidden name from `panelLabel`, so that name is now "Choose dates" or "Choose a date".
+  
+  **What to change in your code.** To bring a text back, give it:
+  
+  ```tsx
+  <Tree loadingLabel="Loading" emptyLabel="Empty" />
+  <Thinking label="Thinking" />
+  <BranchGraphFold count={31} label="31 commits folded" />
+  <BranchGraphLane
+    id="menu"
+    name="feat/menu"
+    forkFrom="3c9e1f2"
+    forkLabel="Forked from main 3c9e1f2"
+    mergedInto="9f2a1c0"
+    mergeLabel="Merged into main 9f2a1c0"
+  />
+  <Table selectable selectedKeys={keys} summary={`${keys.length} of ${rows.length} selected`} />
+  <AgentRequest lead="Proposal" title="Add saved cards" />
+  <FileUpload label="Drop files or" />
+  <DatePicker
+    placeholder="Select a date"
+    formatRangeLength={(days) => (days === 1 ? '1 day' : `${days} days`)}
+  />
+  <OverflowCluster items={tags} popoverLabel="More items" />
+  <AppShell mobileNavTitle="Navigation" />
+  ```
+- fa6855c: Neutral soft parts are readable inside a selected row (#166). A selected item inverts to ink with paper text, but a soft `Badge` in it kept its page fill, so in light it showed light text on a light fill (1.4:1), and in dark the reverse (1.3:1). The `selected` utility now gives neutral fills inside it a fill of the ink. The text of that badge has 7.1:1 in light and 8.6:1 in dark.
+  
+  The same fix reaches every neutral fill in a selected item: soft `Button`, `IconButton` and `Chip` with their hover and pressed states, `Kbd`, the neutral `Avatar`, the token form of `Badge`, and soft fields with their placeholder. The hover of an outline `Button`, `IconButton` or number field in there no longer turns to the page colour. A focused field in there shows its halo, which was almost the colour of the row. In forced colours and increased contrast these parts are readable in a selected item too, and keep a visible edge.
+  
+  **What you will see.** These parts are now a quiet dark fill on the ink in light, and a quiet light fill in dark, instead of a patch in the page colour. Status and category colours have not changed, and neither has anything outside a selected item. A menu or popover opened from a selected row keeps its normal colours.
+  
+  **What to change in your code.** Nothing. If you set `--color-surface-muted` or `--color-bg-sunken` on parts inside a selected row to work around this, you can remove it. Your own element in a selected row gets the new fill from the classes `bg-surface-muted` and `bg-bg-sunken`; `var(--cs-color-surface-muted)` still names the page's fill there.
+- 51b50e4: A `Switch` that is on, and a `Badge` or a category `Chip` with `variant="outline"`, can be seen inside a selected row. A selected item inverts to ink with paper text, but these kept the colours made for the page: the track of a neutral switch was the colour of the row itself (1:1), a status track was as low as 1.3:1 against the row, and an outline badge or category chip wrote its dark text on the dark row.
+  
+  - **`Switch`, on, neutral tone.** Inside a selected row the track is the inverted text colour and the thumb is the colour of the row. The track has 9.1:1 against the row in light and 12:1 in dark. A switch that is off or disabled has not changed.
+  - **`Badge variant="outline"` with a status tone.** Inside a selected row it is filled with the solid colour of its tone and takes the text colour made for that fill. The colours are the same in light and dark, and the text has at least 4.9:1 in all four tones. The size of the badge does not change.
+  - **`Switch`, on, with a status tone.** The track keeps its colour. Inside a selected row it has a 1px line inside its edge, made from the inverted text colour, with 4.6:1 against the row in light and 5.8:1 in dark. The size of the switch does not change.
+  - **`Badge` and `Chip`, `variant="outline"` with `tone="category"`.** Inside a selected row they are filled with the solid colour of their category and take its dark text. The text has at least 4.6:1 in all nine categories; it had 1.1:1 to 1.7:1. In a chip the count, the token icon and the label of a running chip follow that text, and hover and press make the fill lighter, so the text stays readable. A chip that is on keeps its pale face, with the dark text on it.
+  - **Keyboard focus.** The focus line of a control inside a selected row now has at least 3:1 against the row. It had 2.3:1 in light and 2.6:1 in dark. On a filled category chip the focus line of the remove button is the text colour of the chip.
+  
+  In increased contrast these badges, chips and switches also draw a line that stands off the row. The thumb of a switch with a status tone draws one too, because white is about 2.2:1 on green, yellow and blue. In forced colours they use the system colours of the row.
+  
+  **What you will see.** Only these parts inside a selected row look different, for example in a `Timeline` with `selectionMode="single"` or in your own row with the `selected` class. Outside a selected row nothing has changed. Neutral and soft badges keep their colours, and so do chips with a status tone. A menu or popover opened from a selected row keeps its normal colours.
+  
+  **What to change in your code.** Nothing. If you changed the colours of a switch, a badge or a category chip inside a selected row to work around this, you can remove that code.
+- e07cd28: Every accessible name of `Table` and `FileUpload` can be set, so a page in another language has no English left in them.
+  
+  - **`Table`**: `selectAllLabel` ("Select all"), `selectRowLabel` (a function of the row name, "Select Mina"), and `previousLabel` and `nextLabel` for the pager ("Previous page", "Next page").
+  - **`FileUpload`**: `uploadingLabel` (a function of the file name, "Uploading photo.png"), `cancelLabel` ("Cancel upload") and `removeLabel` ("Remove"), which is also the text of the button on a failed row.
+  
+  **What to change in your code.** Nothing. The values in brackets are the defaults, as before.
+- 02ccbfe: `Table` takes `rowActionsLabel`, the visually hidden header of the `rowActions` column, so a page in another language can name it. The header was always the English "Actions".
+  
+  **What to change in your code.** Nothing. Unset, the header stays "Actions".
+
 ## 2.0.0-alpha.4
 
 ### Minor Changes

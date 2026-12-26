@@ -3,7 +3,7 @@
   "id": "alignment-pad",
   "kind": "component",
   "title": "alignment-pad",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "components/alignment-pad/alignment-pad.tsx",

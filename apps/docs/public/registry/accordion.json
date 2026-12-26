@@ -3,7 +3,7 @@
   "id": "accordion",
   "kind": "component",
   "title": "accordion",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "components/accordion/accordion.tsx",

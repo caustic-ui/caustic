@@ -3,7 +3,7 @@
   "id": "stroke-editor",
   "kind": "component",
   "title": "stroke-editor",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "components/stroke-editor/index.ts",

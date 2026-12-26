@@ -3,7 +3,7 @@
   "id": "section-header",
   "kind": "component",
   "title": "section-header",
-  "version": "2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
   "files": [
     {
       "path": "components/section-header/index.ts",

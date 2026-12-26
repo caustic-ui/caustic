@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0-alpha.4",
-  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.4, @caustic-ui/tokens 2.0.0-alpha.4",
+  "version": "2.0.0-alpha.5",
+  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.5, @caustic-ui/tokens 2.0.0-alpha.5",
   "archetypes": [
     {
       "id": "contextual-product-shell",
@@ -55725,7 +55725,7 @@
   },
   "semantic": {
     "name": "Caustic",
-    "version": "2.0.0-alpha.4",
+    "version": "2.0.0-alpha.5",
     "groups": {
       "surface": "Backgrounds and surfaces",
       "text": "Text",
