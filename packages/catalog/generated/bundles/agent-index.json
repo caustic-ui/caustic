@@ -1921,11 +1921,14 @@
       "jobs": [
         "show-diff"
       ],
-      "intent": "Let a person review code the agent wrote as a unified diff with line numbers and Accept or Reject.",
+      "intent": "Let a person review code the agent wrote as a diff, in one column or side by side, with line numbers and Accept or Reject.",
       "keywords": [
         "patch",
         "changes",
         "unified diff",
+        "split diff",
+        "side by side",
+        "compare versions",
         "pull request",
         "code review",
         "changeset",
