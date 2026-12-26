@@ -1,6 +1,7 @@
 'use client';
 import { Minus } from '../../icons/index.ts';
 import {
+  useId,
   useRef,
   useState,
   type ComponentProps,
@@ -66,7 +67,9 @@ export interface GridTracksProps extends Omit<ComponentProps<'div'>, 'onChange' 
   /** Uncontrolled initial tracks: 1fr, 240px, Auto. */
   defaultTracks?: TrackList;
   onTracksChange?: (tracks: TrackList) => void;
-  /** Optional heading above the list. */
+  /** Accessible name of the group when there is no heading. */
+  'aria-label'?: string;
+  /** Optional heading above the list; it also names the group unless aria-label or aria-labelledby is set. */
   heading?: ReactNode;
   /** Layout space under the list for the caller's own action, for example a Button "Add column" that appends a track through onTracksChange. The component draws no action of its own. */
   footer?: ReactNode;
@@ -95,9 +98,13 @@ export function GridTracks({
   disabled = false,
   size: sizeProp,
   className,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
   ...props
 }: GridTracksProps): JSX.Element {
   const size: Exclude<Size, 'xl'> = sizeProp ?? 'md';
+  const headingId = useId();
+  const headed = heading !== null && heading !== undefined;
   const [list, setList] = useControllableState<Track[]>({
     value: tracks,
     defaultValue: defaultTracks,
@@ -123,13 +130,16 @@ export function GridTracks({
     <div
       data-slot="grid-tracks"
       role="group"
-      aria-label="Grid tracks"
+      aria-label={ariaLabel}
+      aria-labelledby={
+        ariaLabelledBy ?? (headed && ariaLabel === undefined ? headingId : undefined)
+      }
       aria-disabled={disabled || undefined}
       className={cn(gridTracksVariants({ size }), className)}
       {...props}
     >
-      {heading !== null && heading !== undefined && (
-        <div data-slot="grid-tracks-heading" className={gridTracksHeading()}>
+      {headed && (
+        <div data-slot="grid-tracks-heading" id={headingId} className={gridTracksHeading()}>
           {heading}
         </div>
       )}

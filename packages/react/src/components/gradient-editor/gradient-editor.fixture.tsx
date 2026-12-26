@@ -40,6 +40,7 @@ export const fixture: Fixture = defineFixture({
     'gradient-strip-part': () => (
       <div className="w-392">
         <GradientEditor.Strip
+          aria-label="Gradient stops"
           stopLabel={labels.stop}
           stops={[
             { position: 0, color: '#E2763F' },
