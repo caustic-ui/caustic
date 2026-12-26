@@ -35,6 +35,8 @@ export const entry: CatalogEntryInput = defineEntry({
     defaultSpace: 'Uncontrolled initial color space.',
     spaces: 'The spaces the switch offers, in order; a single space hides the switch.',
     spaceLabel: 'Accessible name of the space switch.',
+    labels:
+      'Accessible names of the sliders and fields: lightness, chroma, hue, saturation and hex. A key left out keeps its English default.',
     note: 'Footnote under the rows.',
     disabled: 'Disables all rows.',
   },
@@ -58,7 +60,7 @@ export const entry: CatalogEntryInput = defineEntry({
       'choosing a space in the switch swaps the rows; the colour stays',
     ],
     a11yNotes: [
-      'Rows are labelled Lightness, Chroma and Hue (the visible L, C, H are abbreviations).',
+      'Rows are named Lightness, Chroma and Hue unless labels says otherwise (the visible L, C, H are abbreviations).',
       'The readout is a polite live region so value changes are announced once per commit.',
       'Track gradients leave sRGB at high chroma; the browser maps the out-of-gamut part, which is why a numeric field is always present.',
     ],

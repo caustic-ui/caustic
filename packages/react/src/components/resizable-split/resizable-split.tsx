@@ -102,6 +102,8 @@ export interface ResizableSplitProps extends ComponentProps<'div'> {
   gap?: ResizableSplitGap;
   /** Accessible name for the splitter handle. Default "Resize panels". */
   handleLabel?: string;
+  /** Value text of the splitter handle while the sized panel is collapsed. Default "Collapsed". */
+  collapsedLabel?: string;
 }
 
 /**
@@ -132,6 +134,7 @@ export function ResizableSplit({
   stackBelow,
   gap,
   handleLabel = 'Resize panels',
+  collapsedLabel = 'Collapsed',
   className,
   style,
   ref,
@@ -356,11 +359,11 @@ export function ResizableSplit({
 
   const formatValueText = useCallback(
     (px: number) => {
-      if ((collapsible || collapsed !== undefined) && px <= 0) return 'Collapsed';
+      if ((collapsible || collapsed !== undefined) && px <= 0) return collapsedLabel;
       if (isPxMode) return `${Math.round(px)}px`;
       return `${Math.round((px / effectiveSize) * 100)}%`;
     },
-    [collapsible, collapsed, isPxMode, effectiveSize],
+    [collapsible, collapsed, collapsedLabel, isPxMode, effectiveSize],
   );
 
   const primaryCollapsed = sizedPane === 'primary' && isCollapsed;

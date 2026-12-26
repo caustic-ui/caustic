@@ -65,8 +65,12 @@ export interface ActivityTreeProps extends Omit<ComponentProps<'div'>, 'children
   nodes: ActivityNode[];
   /** Shows the worker line. */
   worker?: { name: ReactNode; meta?: ReactNode };
-  /** Hidden status word before a failed step or call. */
+  /** Hidden status word before a failed step. A failed call reads failedCallLabel. */
   failedLabel?: string;
+  /** Hidden words before a call, naming the kind of row. Default "Tool call". */
+  callLabel?: string;
+  /** Hidden words before a failed call. Default: callLabel and failedLabel in lower case ("Tool call failed"). */
+  failedCallLabel?: string;
   /** Hidden status word before a pending step. */
   pendingLabel?: string;
   /** Hidden status word before a skipped step. */
@@ -98,6 +102,8 @@ export function ActivityTree({
   nodes,
   worker,
   failedLabel = 'Failed',
+  callLabel = 'Tool call',
+  failedCallLabel = `${callLabel} ${failedLabel.toLowerCase()}`,
   pendingLabel = 'Pending',
   skippedLabel = 'Skipped',
   gap,
@@ -262,9 +268,7 @@ export function ActivityTree({
           );
           const name = (
             <span data-slot="activity-tree-name" className={activityNameVariants({ size })}>
-              <span className="sr-only">
-                {n.failed ? `Tool call ${failedLabel.toLowerCase()}` : 'Tool call'}:{' '}
-              </span>
+              <span className="sr-only">{n.failed ? failedCallLabel : callLabel}: </span>
               {n.label}
             </span>
           );

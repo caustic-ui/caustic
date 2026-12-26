@@ -22,11 +22,17 @@ export interface TokenDiffProps extends Omit<ComponentProps<'div'>, 'children'> 
   radius?: Radius;
   size?: Exclude<Size, 'xl'>;
   rows: TokenDiffRow[];
+  /** Accessible name of a row. Default "<name> changed from <from> to <to>". */
+  changeLabel?: (row: TokenDiffRow) => string;
 }
+
+const defaultChangeLabel = ({ name, from, to }: TokenDiffRow) =>
+  `${name} changed from ${from} to ${to}`;
 
 /** Compact before / after list of token changes. Read-only machine output. */
 export function TokenDiff({
   rows,
+  changeLabel = defaultChangeLabel,
   variant,
   radius,
   size,
@@ -47,7 +53,7 @@ export function TokenDiff({
           role="listitem"
           data-slot="token-diff-row"
           data-stripe={i % 2 === 1 ? '' : undefined}
-          aria-label={`${row.name} changed from ${row.from} to ${row.to}`}
+          aria-label={changeLabel(row)}
           className="contents"
         >
           <span

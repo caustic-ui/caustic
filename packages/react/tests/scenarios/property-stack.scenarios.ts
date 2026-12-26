@@ -171,4 +171,61 @@ export const scenarios = [
       },
     ],
   },
+  {
+    name: 'controls without a given name keep an English one',
+    props: {
+      labels: {
+        list: 'Ebenen',
+        hide: 'Ausblenden',
+        show: 'Einblenden',
+        remove: 'Entfernen',
+        moveUp: 'Nach oben',
+        moveDown: 'Nach unten',
+      },
+    },
+    steps: [],
+    expect: [
+      { named: 'Linear color' },
+      { named: 'Opacity' },
+      { slot: 'styles', attr: { 'aria-label': 'Styles' } },
+    ],
+  },
+  {
+    name: 'the replace button is never empty',
+    props: {
+      mixed: true,
+      labels: {
+        list: 'Ebenen',
+        hide: 'Ausblenden',
+        show: 'Einblenden',
+        remove: 'Entfernen',
+        moveUp: 'Nach oben',
+        moveDown: 'Nach unten',
+      },
+    },
+    steps: [],
+    expect: [{ slot: 'replace', text: 'Replace all' }],
+  },
+  {
+    name: 'labels.color names the swatch',
+    props: {
+      labels: {
+        list: 'Ebenen',
+        hide: 'Ausblenden',
+        show: 'Einblenden',
+        remove: 'Entfernen',
+        moveUp: 'Nach oben',
+        moveDown: 'Nach unten',
+        color: 'Farbe',
+        styles: 'Stile',
+        opacity: 'Deckkraft',
+      },
+    },
+    steps: [],
+    expect: [
+      { named: 'Farbe Linear' },
+      { named: 'Deckkraft' },
+      { slot: 'styles', attr: { 'aria-label': 'Stile' } },
+    ],
+  },
 ] satisfies Scenario[];

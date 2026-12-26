@@ -31,6 +31,10 @@ export interface ColorTileProps extends Omit<ComponentProps<'div'>, 'children' |
   /** Value text, as written ("#B4532A"). */
   value: string;
   audit: ColorTileAudit[];
+  /** Hidden word after the ratio of a passing audit; the check mark is decorative. Default "passes". */
+  passLabel?: string | undefined;
+  /** Hidden word after the ratio of a failing audit; the cross is decorative. Default "fails". */
+  failLabel?: string | undefined;
   /** Width and type: xs, sm, md (default), lg. The tile is always portrait, 3:4 (taller than wide). */
   size?: Exclude<Size, 'xl'> | undefined;
   /** Corner of the tile. Default lg. */
@@ -57,6 +61,8 @@ export function ColorTile({
   onColor,
   value,
   audit,
+  passLabel = 'passes',
+  failLabel = 'fails',
   size,
   radius,
   className,
@@ -101,7 +107,7 @@ export function ColorTile({
                 >
                   {/* The glyph is decorative: the hidden word carries the result. */}
                   <span aria-hidden="true">{a.pass ? '✓' : '✗'}</span> {a.ratio.toFixed(1)}
-                  <span className="sr-only"> {a.pass ? 'passes' : 'fails'}</span>
+                  <span className="sr-only"> {a.pass ? passLabel : failLabel}</span>
                 </span>
               </span>
             );

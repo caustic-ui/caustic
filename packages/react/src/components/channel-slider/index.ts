@@ -1,1 +1,6 @@
-export { ChannelSlider, type ChannelSliderProps, type OklchValue } from './channel-slider.tsx';
+export {
+  ChannelSlider,
+  type ChannelSliderProps,
+  type ChannelSliderLabels,
+  type OklchValue,
+} from './channel-slider.tsx';
