@@ -116,6 +116,21 @@ export const scenarios = [
     ],
   },
   {
+    name: 'a key on the tab opened the dialog and that tab is left: focus goes to the selected tab',
+    props: { from: 'tab' },
+    steps: [
+      { do: 'click', slot: 'tab-plan' },
+      { do: 'press', key: 'o' },
+      { do: 'press', key: 'Enter' },
+    ],
+    expect: [
+      { hidden: 'root' },
+      { focused: 'tab-result' },
+      { slot: 'tab-result', attr: { 'aria-selected': 'true' } },
+      { slot: 'tabs', attr: { 'data-changes': '0' } },
+    ],
+  },
+  {
     name: 'onCloseAutoFocus with preventDefault keeps the focus where the app put it',
     props: { from: 'button', sendsFocus: true },
     steps: [...openAndClose],

@@ -115,7 +115,8 @@ function OpenedByState({ from, sendsFocus, marks }: OpenedByStateProps): JSX.Ele
 
 /**
  * A dialog opened from the panel of one tab. Its confirm button closes it and selects the other tab in one update, so the
- * opener is gone when the focus comes back. data-changes counts the calls of onValueChange.
+ * opener is gone when the focus comes back. The key "o" opens it too, so the opener can be the tab itself. data-changes
+ * counts the calls of onValueChange.
  */
 function OpenedInTab(): JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
@@ -127,6 +128,9 @@ function OpenedInTab(): JSX.Element {
         data-slot="dialog-tabs"
         data-changes={changes}
         value={tab}
+        onKeyDown={(e) => {
+          if (e.key === 'o') setIsOpen(true);
+        }}
         onValueChange={(next) => {
           setTab(next);
           setChanges((n) => n + 1);
