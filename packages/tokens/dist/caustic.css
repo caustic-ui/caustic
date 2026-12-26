@@ -773,6 +773,11 @@
   --cs-color-fill-selected--on-surface-muted: color-mix(in srgb, var(--cs-gray-light-950) 9%, var(--cs-color-surface-muted));
   --cs-color-fill-selected--on-surface-raised: color-mix(in srgb, var(--cs-gray-light-950) 9%, var(--cs-color-surface-raised));
   --cs-color-fill-selected--on-surface-inverse: color-mix(in srgb, oklch(1 0 0) 10%, var(--cs-color-surface-inverse));
+  /* the neutral fill inside a selected item (see inverseFill) */
+  --cs-color-surface-muted--on-surface-inverse: color-mix(in srgb, var(--cs-color-text) 30%, var(--cs-color-surface-inverse));
+  --cs-color-fill-hover--on-surface-muted--on-surface-inverse: color-mix(in srgb, var(--cs-color-text) 45%, var(--cs-color-surface-inverse));
+  --cs-color-fill-pressed--on-surface-muted--on-surface-inverse: color-mix(in srgb, var(--cs-color-text) 55%, var(--cs-color-surface-inverse));
+  --cs-color-fill-selected--on-surface-muted--on-surface-inverse: color-mix(in srgb, var(--cs-color-text) 60%, var(--cs-color-surface-inverse));
   --cs-elevation-edge: inset 0 0 0 1px var(--cs-color-border-subtle);
   --cs-elevation-edge-strong: inset 0 0 0 1px var(--cs-color-border-strong);
   --cs-elevation-outline: 0 0 0 1px var(--cs-color-border-strong);
@@ -1013,6 +1018,11 @@
     --cs-color-fill-selected--on-surface-muted: color-mix(in srgb, oklch(1 0 0) 10%, var(--cs-color-surface-muted));
     --cs-color-fill-selected--on-surface-raised: color-mix(in srgb, oklch(1 0 0) 10%, var(--cs-color-surface-raised));
     --cs-color-fill-selected--on-surface-inverse: color-mix(in srgb, oklch(1 0 0) 10%, var(--cs-color-surface-inverse));
+    /* the neutral fill inside a selected item (see inverseFill) */
+    --cs-color-surface-muted--on-surface-inverse: color-mix(in srgb, var(--cs-color-text) 30%, var(--cs-color-surface-inverse));
+    --cs-color-fill-hover--on-surface-muted--on-surface-inverse: color-mix(in srgb, var(--cs-color-text) 45%, var(--cs-color-surface-inverse));
+    --cs-color-fill-pressed--on-surface-muted--on-surface-inverse: color-mix(in srgb, var(--cs-color-text) 55%, var(--cs-color-surface-inverse));
+    --cs-color-fill-selected--on-surface-muted--on-surface-inverse: color-mix(in srgb, var(--cs-color-text) 60%, var(--cs-color-surface-inverse));
     --cs-elevation-edge: inset 0 0 0 1px var(--cs-color-border-subtle);
     --cs-elevation-edge-strong: inset 0 0 0 1px var(--cs-color-border-strong);
     --cs-elevation-outline: 0 0 0 1px var(--cs-color-border-strong);
@@ -1219,6 +1229,11 @@
   --cs-color-fill-selected--on-surface-muted: color-mix(in srgb, oklch(1 0 0) 10%, var(--cs-color-surface-muted));
   --cs-color-fill-selected--on-surface-raised: color-mix(in srgb, oklch(1 0 0) 10%, var(--cs-color-surface-raised));
   --cs-color-fill-selected--on-surface-inverse: color-mix(in srgb, oklch(1 0 0) 10%, var(--cs-color-surface-inverse));
+  /* the neutral fill inside a selected item (see inverseFill) */
+  --cs-color-surface-muted--on-surface-inverse: color-mix(in srgb, var(--cs-color-text) 30%, var(--cs-color-surface-inverse));
+  --cs-color-fill-hover--on-surface-muted--on-surface-inverse: color-mix(in srgb, var(--cs-color-text) 45%, var(--cs-color-surface-inverse));
+  --cs-color-fill-pressed--on-surface-muted--on-surface-inverse: color-mix(in srgb, var(--cs-color-text) 55%, var(--cs-color-surface-inverse));
+  --cs-color-fill-selected--on-surface-muted--on-surface-inverse: color-mix(in srgb, var(--cs-color-text) 60%, var(--cs-color-surface-inverse));
   --cs-elevation-edge: inset 0 0 0 1px var(--cs-color-border-subtle);
   --cs-elevation-edge-strong: inset 0 0 0 1px var(--cs-color-border-strong);
   --cs-elevation-outline: 0 0 0 1px var(--cs-color-border-strong);
@@ -1427,6 +1442,11 @@
   --cs-color-fill-selected--on-surface-muted: color-mix(in srgb, var(--cs-gray-light-950) 9%, var(--cs-color-surface-muted));
   --cs-color-fill-selected--on-surface-raised: color-mix(in srgb, var(--cs-gray-light-950) 9%, var(--cs-color-surface-raised));
   --cs-color-fill-selected--on-surface-inverse: color-mix(in srgb, oklch(1 0 0) 10%, var(--cs-color-surface-inverse));
+  /* the neutral fill inside a selected item (see inverseFill) */
+  --cs-color-surface-muted--on-surface-inverse: color-mix(in srgb, var(--cs-color-text) 30%, var(--cs-color-surface-inverse));
+  --cs-color-fill-hover--on-surface-muted--on-surface-inverse: color-mix(in srgb, var(--cs-color-text) 45%, var(--cs-color-surface-inverse));
+  --cs-color-fill-pressed--on-surface-muted--on-surface-inverse: color-mix(in srgb, var(--cs-color-text) 55%, var(--cs-color-surface-inverse));
+  --cs-color-fill-selected--on-surface-muted--on-surface-inverse: color-mix(in srgb, var(--cs-color-text) 60%, var(--cs-color-surface-inverse));
   --cs-elevation-edge: inset 0 0 0 1px var(--cs-color-border-subtle);
   --cs-elevation-edge-strong: inset 0 0 0 1px var(--cs-color-border-strong);
   --cs-elevation-outline: 0 0 0 1px var(--cs-color-border-strong);
@@ -1632,6 +1652,11 @@
   --cs-color-fill-selected--on-surface-muted: color-mix(in srgb, oklch(1 0 0) 10%, var(--cs-color-surface-muted));
   --cs-color-fill-selected--on-surface-raised: color-mix(in srgb, oklch(1 0 0) 10%, var(--cs-color-surface-raised));
   --cs-color-fill-selected--on-surface-inverse: color-mix(in srgb, oklch(1 0 0) 10%, var(--cs-color-surface-inverse));
+  /* the neutral fill inside a selected item (see inverseFill) */
+  --cs-color-surface-muted--on-surface-inverse: color-mix(in srgb, var(--cs-color-text) 30%, var(--cs-color-surface-inverse));
+  --cs-color-fill-hover--on-surface-muted--on-surface-inverse: color-mix(in srgb, var(--cs-color-text) 45%, var(--cs-color-surface-inverse));
+  --cs-color-fill-pressed--on-surface-muted--on-surface-inverse: color-mix(in srgb, var(--cs-color-text) 55%, var(--cs-color-surface-inverse));
+  --cs-color-fill-selected--on-surface-muted--on-surface-inverse: color-mix(in srgb, var(--cs-color-text) 60%, var(--cs-color-surface-inverse));
   --cs-elevation-edge: inset 0 0 0 1px var(--cs-color-border-subtle);
   --cs-elevation-edge-strong: inset 0 0 0 1px var(--cs-color-border-strong);
   --cs-elevation-outline: 0 0 0 1px var(--cs-color-border-strong);
@@ -2632,6 +2657,10 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
     --cs-color-fill-selected--on-surface-muted: Highlight !important;
     --cs-color-fill-selected--on-surface-raised: Highlight !important;
     --cs-color-fill-selected--on-surface-inverse: Highlight !important;
+    --cs-color-surface-muted--on-surface-inverse: CanvasText !important;
+    --cs-color-fill-hover--on-surface-muted--on-surface-inverse: transparent !important;
+    --cs-color-fill-pressed--on-surface-muted--on-surface-inverse: transparent !important;
+    --cs-color-fill-selected--on-surface-muted--on-surface-inverse: Highlight !important;
     --cs-elevation-sm: 0 0 0 1px CanvasText !important;
     --cs-elevation-md: 0 0 0 1px CanvasText !important;
     --cs-elevation-lg: 0 0 0 1px CanvasText !important;

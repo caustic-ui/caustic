@@ -623,6 +623,7 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-emphasis.generated",
+        "lib-merge-refs",
         "lib-region-focus",
         "lib-surface-scope"
       ]
@@ -2436,6 +2437,7 @@
         "icons",
         "lib-cn",
         "lib-cva-types",
+        "lib-merge-refs",
         "lib-motion-presets",
         "lib-region-focus"
       ]

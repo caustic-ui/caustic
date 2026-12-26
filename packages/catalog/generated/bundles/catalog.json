@@ -25139,7 +25139,13 @@
           "rowActions": {
             "type": "(row: TableRow) => ReactNode",
             "required": false,
-            "description": "Adds a trailing 40px column with an empty header; render an IconButton xs with aria-label \"Row actions\"."
+            "description": "Adds a trailing 40px column whose header is visually hidden; render an IconButton xs with aria-label \"Row actions\"."
+          },
+          "rowActionsLabel": {
+            "type": "string",
+            "default": "Actions",
+            "required": false,
+            "description": "Visually hidden header of the rowActions column. Defaults to \"Actions\"."
           },
           "rowLabel": {
             "type": "(row: TableRow) => string",

@@ -7,8 +7,8 @@
   "files": [
     {
       "path": "lib/focusable.ts",
-      "content": "const FOCUSABLE_SELECTOR =\n  'a[href], area[href], button:not(:disabled), input:not(:disabled):not([type=\"hidden\"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex=\"-1\"]), [contenteditable=\"true\"]';\n\n/** The elements inside root that Tab can reach, in document order. */\nexport function getFocusableElements(root: HTMLElement): HTMLElement[] {\n  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(\n    (el) => !el.closest('[hidden], [inert]'),\n  );\n}\n\n/** Focuses the element and tells whether it took the focus (a hidden or disabled one does not). */\nexport function takesFocus(el: HTMLElement): boolean {\n  el.focus();\n  return document.activeElement === el;\n}\n",
-      "sha256": "9c30cef491992c6892ec848ec28ba1c2a1eeaaecd9b7046765b43bcd01abab38"
+      "content": "const FOCUSABLE_SELECTOR =\n  ':is(a[href], area[href], button:not(:disabled), input:not(:disabled):not([type=\"hidden\"]), select:not(:disabled), textarea:not(:disabled), [tabindex], [contenteditable=\"true\"]):not([tabindex^=\"-\"])';\n\n/** The elements inside root that Tab can reach, in document order. */\nexport function getFocusableElements(root: HTMLElement): HTMLElement[] {\n  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(\n    (el) => !el.closest('[hidden], [inert]'),\n  );\n}\n\n/**\n * Focuses the element and tells whether it took the focus (a hidden or disabled one does not). A group that hands the\n * focus on to an item inside it, as a tab list does to its selected tab, took it too.\n */\nexport function takesFocus(el: HTMLElement): boolean {\n  const before = document.activeElement;\n  el.focus();\n  const now = document.activeElement;\n  return now === el || (now !== before && el.contains(now));\n}\n",
+      "sha256": "af10e11707674abb865f37890ca092195e6bc37023dfde37e55d5a35c969300d"
     }
   ],
   "dependencies": {},

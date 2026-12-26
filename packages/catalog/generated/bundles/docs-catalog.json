@@ -39035,6 +39035,11 @@
           "code": "const items: PropertyItem[] = [\n  {\n    id: 'linear',\n    color: 'linear-gradient(90deg, #e2763f, #5f4994)',\n    label: 'Linear',\n    meta: '2 stops',\n    opacity: 100,\n  },\n  {\n    id: 'token',\n    color: 'var(--cs-color-surface-inverse)',\n    label: 'accent/solid',\n    meta: 'token',\n    opacity: 100,\n  },\n  { id: 'hidden', color: '#2b1d1480', label: '2B1D14', meta: 'hidden', opacity: 50, hidden: true },\n];\n\nconst labels: PropertyStackLabels = {\n  list: 'Fill layers',\n  styles: 'Styles',\n  add: 'Add fill',\n  mixedPaints: 'Mixed paints',\n  replaceAll: 'Replace all',\n  hide: 'Hide',\n  show: 'Show',\n  remove: 'Remove',\n  moveUp: 'Move up',\n  moveDown: 'Move down',\n  opacity: 'Opacity',\n  mixed: 'Mixed',\n};\n\n<div className=\"grid gap-12\">\n  {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (\n    <PropertyStack key={size} size={size} labels={labels} items={items.slice(0, 2)} />\n  ))}\n</div>"
         },
         {
+          "id": "selected-paint",
+          "title": "Selected paint",
+          "code": "const items: PropertyItem[] = [\n  {\n    id: 'linear',\n    color: 'linear-gradient(90deg, #e2763f, #5f4994)',\n    label: 'Linear',\n    meta: '2 stops',\n    opacity: 100,\n  },\n  {\n    id: 'token',\n    color: 'var(--cs-color-surface-inverse)',\n    label: 'accent/solid',\n    meta: 'token',\n    opacity: 100,\n  },\n  { id: 'hidden', color: '#2b1d1480', label: '2B1D14', meta: 'hidden', opacity: 50, hidden: true },\n];\n\nconst labels: PropertyStackLabels = {\n  list: 'Fill layers',\n  styles: 'Styles',\n  add: 'Add fill',\n  mixedPaints: 'Mixed paints',\n  replaceAll: 'Replace all',\n  hide: 'Hide',\n  show: 'Show',\n  remove: 'Remove',\n  moveUp: 'Move up',\n  moveDown: 'Move down',\n  opacity: 'Opacity',\n  mixed: 'Mixed',\n};\n\n<PropertyStack\n  labels={labels}\n  selected=\"token\"\n  items={[\n    {\n      id: 'token',\n      color: 'var(--cs-color-surface-inverse)',\n      label: 'accent/solid',\n      meta: (\n        <Button size=\"xs\" variant=\"soft\" className=\"focus-visible:-outline-offset-2\">\n          Detach\n        </Button>\n      ),\n      opacity: 100,\n    },\n    { id: 'plain', color: '#e2763f', label: 'E2763F', opacity: 60 },\n  ]}\n/>"
+        },
+        {
           "id": "effects-stack-editing-effect",
           "title": "Effects stack editing effect",
           "code": "const items: PropertyItem[] = [\n  {\n    id: 'linear',\n    color: 'linear-gradient(90deg, #e2763f, #5f4994)',\n    label: 'Linear',\n    meta: '2 stops',\n    opacity: 100,\n  },\n  {\n    id: 'token',\n    color: 'var(--cs-color-surface-inverse)',\n    label: 'accent/solid',\n    meta: 'token',\n    opacity: 100,\n  },\n  { id: 'hidden', color: '#2b1d1480', label: '2B1D14', meta: 'hidden', opacity: 50, hidden: true },\n];\n\nconst labels: PropertyStackLabels = {\n  list: 'Fill layers',\n  styles: 'Styles',\n  add: 'Add fill',\n  mixedPaints: 'Mixed paints',\n  replaceAll: 'Replace all',\n  hide: 'Hide',\n  show: 'Show',\n  remove: 'Remove',\n  moveUp: 'Move up',\n  moveDown: 'Move down',\n  opacity: 'Opacity',\n  mixed: 'Mixed',\n};\n\nconst effects: PropertyItem[] = [\n  { id: 'shadow', icon: <SquareStack />, label: 'Drop shadow', meta: '24 px' },\n  { id: 'blur', icon: <Droplet />, label: 'Background blur', meta: 'hidden', hidden: true },\n];\n\nconst effectLabels: PropertyStackLabels = {\n  list: 'Effects',\n  hide: (n) => `Hide ${n}`,\n  show: (n) => `Show ${n}`,\n  remove: (n) => `Remove ${n}`,\n  moveUp: (n) => `Move ${n} up`,\n  moveDown: (n) => `Move ${n} down`,\n};\n\n<PropertyStack\n  kind=\"effect\"\n  items={effects}\n  labels={effectLabels}\n  selected=\"shadow\"\n  onSelect={() => undefined}\n/>"
@@ -47943,7 +47948,13 @@
         "rowActions": {
           "type": "(row: TableRow) => ReactNode",
           "required": false,
-          "description": "Adds a trailing 40px column with an empty header; render an IconButton xs with aria-label \"Row actions\"."
+          "description": "Adds a trailing 40px column whose header is visually hidden; render an IconButton xs with aria-label \"Row actions\"."
+        },
+        "rowActionsLabel": {
+          "type": "string",
+          "default": "Actions",
+          "required": false,
+          "description": "Visually hidden header of the rowActions column. Defaults to \"Actions\"."
         },
         "rowLabel": {
           "type": "(row: TableRow) => string",
@@ -48107,7 +48118,13 @@
           "rowActions": {
             "type": "(row: TableRow) => ReactNode",
             "required": false,
-            "description": "Adds a trailing 40px column with an empty header; render an IconButton xs with aria-label \"Row actions\"."
+            "description": "Adds a trailing 40px column whose header is visually hidden; render an IconButton xs with aria-label \"Row actions\"."
+          },
+          "rowActionsLabel": {
+            "type": "string",
+            "default": "Actions",
+            "required": false,
+            "description": "Visually hidden header of the rowActions column. Defaults to \"Actions\"."
           },
           "rowLabel": {
             "type": "(row: TableRow) => string",
@@ -48384,7 +48401,7 @@
       "a11y": {
         "labelRequired": false,
         "notes": [
-          "Native table: th scope=\"col\" in thead; the actions column header is empty but present.",
+          "Native table: th scope=\"col\" in thead; the header of the actions column is visually hidden text (rowActionsLabel).",
           "A sorted heading sets aria-sort=\"ascending\" or \"descending\"; the sort control is a real button and its glyph is aria-hidden.",
           "Row checkboxes are named \"Select <name>\"; the header one \"Select all\", with the mixed state.",
           "With selectionMode single or onRowActivate the rows are focusable (roving tabindex, arrow keys); the chosen row is also marked by aria-selected, not by its fill alone.",
@@ -51778,6 +51795,11 @@
           "id": "revision-history-revisions",
           "title": "Revision history revisions",
           "code": "const Revisions = ({ selected, running, ...props }: Partial<TimelineProps> & First) => (\n  <Timeline aria-label=\"Revisions\" selectionMode=\"single\" defaultValue=\"pro-card-copy\" {...props}>\n    <TimelineItem\n      itemId=\"spacing-radius\"\n      {...defined({ selected, running })}\n      title=\"Caustic: spacing and radius\"\n      detail=\"6 tokens, 3 layers\"\n      time=\"2:41\"\n    />\n    <TimelineItem\n      itemId=\"pro-card-copy\"\n      title=\"Mina: Pro card copy\"\n      detail=\"2 layers\"\n      time=\"2:36\"\n    />\n    <TimelineItem\n      itemId=\"contrast-fixes\"\n      title=\"Caustic: contrast fixes\"\n      detail=\"2 tokens\"\n      time=\"2:12\"\n    />\n    <TimelineItem itemId=\"v2-3\" title=\"Published v2.3\" detail=\"orbit-pay.caustic.app\" time=\"1:20\" />\n    <TimelineItem itemId=\"figma-import\" title=\"Imported from Figma\" detail=\"14 frames\" time=\"Mon\" />\n  </Timeline>\n);\n\n<Revisions />"
+        },
+        {
+          "id": "version-badges",
+          "title": "Version badges",
+          "code": "<Timeline aria-label=\"Versions\" selectionMode=\"single\" defaultValue=\"v2\">\n  <TimelineItem\n    itemId=\"v2\"\n    title=\"Release 2.0\"\n    detail={\n      <>\n        Restore with <Kbd>R</Kbd>\n      </>\n    }\n    time={<Badge variant=\"soft\">Current</Badge>}\n  />\n  <TimelineItem\n    itemId=\"v1\"\n    title=\"Release 1.0\"\n    detail=\"First release\"\n    time={<Badge variant=\"soft\">Archived</Badge>}\n  />\n</Timeline>"
         },
         {
           "id": "list-activity-activity-feed",

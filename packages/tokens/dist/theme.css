@@ -686,24 +686,49 @@
   --color-text-secondary: color-mix(in oklab, var(--cs-color-text-inverse) 72%, var(--cs-color-surface-inverse));
   --cs-color-text-tertiary: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse));
   --color-text-tertiary: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse));
+  --cs-color-text-placeholder: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse));
+  --color-text-placeholder: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse));
   /* controls inside (checks, ticks, boxes) read the Tailwind twins; the raw --cs-color-* stay, so a swatch that shows a
      token's colour as content keeps the real colour */
   --color-surface-inverse: var(--cs-color-text-inverse);
   --color-text-inverse: var(--cs-color-surface-inverse);
   --color-border-strong: color-mix(in oklab, var(--cs-color-text-inverse) 40%, var(--cs-color-surface-inverse));
   --color-surface: var(--cs-color-surface-inverse);
-  /* fields and wells inside a selected item read the fills composited over the ink */
+  /* the interaction fills inside a selected item are composited over the ink */
   --cs-color-fill-hover: var(--cs-color-fill-hover--on-surface-inverse);
   --color-fill-hover: var(--cs-color-fill-hover--on-surface-inverse);
   --cs-color-fill-pressed: var(--cs-color-fill-pressed--on-surface-inverse);
   --color-fill-pressed: var(--cs-color-fill-pressed--on-surface-inverse);
   --cs-color-fill-selected: var(--cs-color-fill-selected--on-surface-inverse);
   --color-fill-selected: var(--cs-color-fill-selected--on-surface-inverse);
-  /* The highlight can be as dark as the ink: focus on the item stands off it, and focus on a control inside is paper. */
+  /* neutral faces inside (a soft badge or button, a key cap, a field) take the neutral fill of the ink. The interaction fills
+     follow by surface name, because a face with a surface class reads the ones of that surface */
+  --color-surface-muted: var(--cs-color-surface-muted--on-surface-inverse);
+  --color-bg-sunken: var(--cs-color-surface-muted--on-surface-inverse);
+  --cs-color-fill-hover--on-surface: var(--cs-color-fill-hover--on-surface-inverse);
+  --cs-color-fill-hover--on-surface-muted: var(--cs-color-fill-hover--on-surface-muted--on-surface-inverse);
+  --cs-color-fill-hover--on-bg-sunken: var(--cs-color-fill-hover--on-surface-muted--on-surface-inverse);
+  --cs-color-fill-pressed--on-surface: var(--cs-color-fill-pressed--on-surface-inverse);
+  --cs-color-fill-pressed--on-surface-muted: var(--cs-color-fill-pressed--on-surface-muted--on-surface-inverse);
+  --cs-color-fill-pressed--on-bg-sunken: var(--cs-color-fill-pressed--on-surface-muted--on-surface-inverse);
+  --cs-color-fill-selected--on-surface: var(--cs-color-fill-selected--on-surface-inverse);
+  --cs-color-fill-selected--on-surface-muted: var(--cs-color-fill-selected--on-surface-muted--on-surface-inverse);
+  --cs-color-fill-selected--on-bg-sunken: var(--cs-color-fill-selected--on-surface-muted--on-surface-inverse);
+  /* A focused field inside marks itself with paper. The item keeps its own: an item that is a field lies on the page. */
+  & > * { --cs-focus-field-halo: 0 0 0 3px color-mix(in oklab, var(--cs-color-text-inverse) 16%, var(--cs-color-surface-inverse)); --cs-focus-field: inset 0 0 0 1px color-mix(in oklab, var(--cs-color-text-inverse) 16%, var(--cs-color-surface-inverse)), 0 0 0 3px color-mix(in oklab, var(--cs-color-text-inverse) 16%, var(--cs-color-surface-inverse)); }
+  /* In increased contrast the edges of the theme are ink on ink here, so they turn to paper. */
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { & > * { --cs-color-border-subtle: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); --color-border-subtle: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); --cs-color-border: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); --color-border: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); --cs-color-border-strong: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); --color-border-strong: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); --cs-color-field-edge: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); --color-field-edge: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); --cs-focus-field-halo: 0 0 0 3px color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); --cs-focus-field: inset 0 0 0 1px color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)), 0 0 0 3px color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); } }
+    :where(:root[data-contrast="more"]) & > * { --cs-color-border-subtle: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); --color-border-subtle: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); --cs-color-border: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); --color-border: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); --cs-color-border-strong: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); --color-border-strong: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); --cs-color-field-edge: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); --color-field-edge: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); --cs-focus-field-halo: 0 0 0 3px color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); --cs-focus-field: inset 0 0 0 1px color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)), 0 0 0 3px color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); }
+  }
+  /* The highlight can be as dark as the ink: focus on the item stands off it, and focus on a control inside is paper. So is the
+     line around a neutral face, whose fill is the ink itself there, and GrayText is not made for ink: a disabled label is a mix
+     of paper into it. */
   @media (forced-colors: active) {
     &, & * { forced-color-adjust: none; }
     &:focus-visible { outline-offset: 2px; }
     & * { --cs-color-focus-ring: Canvas; --color-focus-ring: Canvas; }
+    & > * { --cs-color-border-subtle: Canvas; --color-border-subtle: Canvas; --cs-color-border: Canvas; --color-border: Canvas; --cs-color-border-strong: Canvas; --color-border-strong: Canvas; --cs-color-field-edge: Canvas; --color-field-edge: Canvas; --cs-focus-field-halo: 0 0 0 3px Canvas; --cs-focus-field: inset 0 0 0 1px Canvas, 0 0 0 3px Canvas; --cs-color-text-disabled: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); --color-text-disabled: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse)); }
   }
 }
 /* High contrast, the part a token cannot carry (in forced colours the tokens themselves are system colours, caustic.css). Outside
