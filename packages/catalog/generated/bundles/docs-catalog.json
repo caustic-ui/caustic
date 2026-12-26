@@ -47528,6 +47528,11 @@
           "id": "toggles",
           "title": "Toggles",
           "code": "const Row = ({ children }: { children: ReactNode }) => (\n  <div className=\"flex min-h-28 items-center gap-10\">{children}</div>\n);\n\n<div className=\"grid gap-10\">\n  <Row>\n    <span className=\"min-w-0 flex-1\">Snap to pixel grid</span>\n    <Switch defaultChecked aria-label=\"Snap to pixel grid\" />\n  </Row>\n  <Row>\n    <span className=\"min-w-0 flex-1\">Let agent edit shared components</span>\n    <Switch aria-label=\"Let agent edit shared components\" />\n  </Row>\n  <Row>\n    <Checkbox defaultChecked aria-label=\"Light\" />\n    <span className=\"min-w-0 flex-1\">Light theme</span>\n  </Row>\n  <Row>\n    <Checkbox defaultChecked=\"indeterminate\" aria-label=\"All themes\" />\n    <span className=\"min-w-0 flex-1\">\n      All themes <span className=\"text-text-tertiary\">2 of 3</span>\n    </span>\n  </Row>\n  <Row>\n    <Checkbox aria-label=\"High contrast\" />\n    <span className=\"min-w-0 flex-1\">High contrast</span>\n  </Row>\n  <RadioGroup defaultValue=\"hug\" orientation=\"horizontal\" className=\"min-h-28 gap-[22px]\">\n    <RadioGroupItem value=\"hug\" aria-label=\"Hug\">\n      Hug\n    </RadioGroupItem>\n    <RadioGroupItem value=\"fill\" aria-label=\"Fill\">\n      Fill\n    </RadioGroupItem>\n    <RadioGroupItem value=\"fixed\" aria-label=\"Fixed\">\n      Fixed\n    </RadioGroupItem>\n  </RadioGroup>\n</div>"
+        },
+        {
+          "id": "selected-row",
+          "title": "Selected row",
+          "code": "<div className=\"grid gap-4\">\n  {['selected', ''].map((state) => (\n    <div key={state} className={`flex items-center gap-12 rounded-sm px-12 py-8 ${state}`}>\n      <span className=\"min-w-0 flex-1\">{state ? 'Chosen layer' : 'Other layer'}</span>\n      <Switch defaultChecked aria-label={`Visible ${state}`} />\n      <Switch aria-label={`Locked ${state}`} />\n      <Switch defaultChecked disabled aria-label={`Inherited ${state}`} />\n      <Switch disabled aria-label={`Shared ${state}`} />\n    </div>\n  ))}\n</div>"
         }
       ]
     },
@@ -51985,7 +51990,7 @@
         {
           "id": "version-badges",
           "title": "Version badges",
-          "code": "<Timeline aria-label=\"Versions\" selectionMode=\"single\" defaultValue=\"v2\">\n  <TimelineItem\n    itemId=\"v2\"\n    title=\"Release 2.0\"\n    detail={\n      <>\n        Restore with <Kbd>R</Kbd>\n      </>\n    }\n    time={<Badge variant=\"soft\">Current</Badge>}\n  />\n  <TimelineItem\n    itemId=\"v1\"\n    title=\"Release 1.0\"\n    detail=\"First release\"\n    time={<Badge variant=\"soft\">Archived</Badge>}\n  />\n</Timeline>"
+          "code": "<Timeline aria-label=\"Versions\" selectionMode=\"single\" defaultValue=\"v2\">\n  <TimelineItem\n    itemId=\"v2\"\n    title=\"Release 2.0\"\n    detail={\n      <>\n        Restore with <Kbd>R</Kbd>\n      </>\n    }\n    time={\n      <span className=\"flex gap-4\">\n        <Badge variant=\"outline\" tone=\"success\" icon={<Check />}>\n          Passed\n        </Badge>\n        <Badge variant=\"outline\" tone=\"warning\">\n          2 warnings\n        </Badge>\n        <Badge variant=\"outline\" tone=\"danger\">\n          1 failed\n        </Badge>\n        <Badge variant=\"outline\" tone=\"info\">\n          3 notes\n        </Badge>\n        <Badge variant=\"soft\">Current</Badge>\n      </span>\n    }\n  />\n  <TimelineItem\n    itemId=\"v1\"\n    title=\"Release 1.0\"\n    detail=\"First release\"\n    time={<Badge variant=\"soft\">Archived</Badge>}\n  />\n</Timeline>"
         },
         {
           "id": "list-activity-activity-feed",

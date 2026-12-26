@@ -165,7 +165,8 @@ export function measureContrastMode(mode: 'forced' | 'more'): string[] {
     if (!dom.visible(el) || bounded(el)) continue;
     // A pressed look while the popup of the trigger is open: the popup says it.
     if (el.matches('[aria-expanded="true"]')) continue;
-    if (mode === 'more' && (el.matches(OFF) || !el.matches(`button, a, [role="button"], ${ON}`)))
+    // closest: a part of a disabled control (the thumb of a switch) is disabled with it.
+    if (mode === 'more' && (el.closest(OFF) || !el.matches(`button, a, [role="button"], ${ON}`)))
       continue;
     const up = el.parentElement;
     const near = [...el.children, ...(up ? [up, ...up.children] : [])];
