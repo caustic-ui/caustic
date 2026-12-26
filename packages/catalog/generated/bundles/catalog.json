@@ -6769,11 +6769,22 @@
             "required": false,
             "description": "Drops the box whatever variant says (the ghost look), for use inside a well or panel that already draws one."
           },
+          "callLabel": {
+            "type": "string",
+            "default": "Tool call",
+            "required": false,
+            "description": "Visually hidden words before a call, naming the kind of row. Default \"Tool call\"."
+          },
+          "failedCallLabel": {
+            "type": "string",
+            "required": false,
+            "description": "Visually hidden words before a failed call. Unset, callLabel and failedLabel in lower case (\"Tool call failed\")."
+          },
           "failedLabel": {
             "type": "string",
             "default": "Failed",
             "required": false,
-            "description": "Visually hidden status word before a failed step or call."
+            "description": "Visually hidden status word before a failed step."
           },
           "gap": {
             "type": "'auto' | 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -8017,6 +8028,12 @@
           }
         },
         "AppShellSidebar": {
+          "closeLabel": {
+            "type": "string",
+            "default": "Close",
+            "required": false,
+            "description": "Accessible name of the close button of the mobile navigation sheet. Default \"Close\"."
+          },
           "label": {
             "type": "string",
             "default": "Primary navigation",
@@ -8570,7 +8587,7 @@
           "labels": {
             "type": "AutoLayoutLabels",
             "required": true,
-            "description": "Every text and accessible name of this part and of the parts it composes: AlignmentPad (pad, padCells), and GridTracks (tracksHeading, addTrack, and the three index functions). The library ships no English defaults. Example values used in the docs: Free, Horizontal, Vertical, Grid; Alignment; Gap; Packed, Space between; Wrap; Padding; All, Axes, Sides; Horizontal padding, Vertical padding; Clip content; Grid tracks; Add column; Track N; Mixed."
+            "description": "Every text and accessible name of this part and of the parts it composes: AlignmentPad (pad, padCells), and GridTracks (tracksHeading, addTrack, and the three index functions). The library ships no English defaults, except the letters T, R, B and L of the four side fields (paddingTopShort, paddingRightShort, paddingBottomShort, paddingLeftShort). Example values used in the docs: Free, Horizontal, Vertical, Grid; Alignment; Gap; Packed, Space between; Wrap; Padding; All, Axes, Sides; Horizontal padding, Vertical padding; Clip content; Grid tracks; Add column; Track N; Mixed."
           },
           "limits": {
             "type": "Partial<Record<AutoLayoutDraftField, AutoLayoutLimit>>",
@@ -10510,6 +10527,11 @@
             "required": false,
             "description": "Accessible name of the list."
           },
+          "labels": {
+            "type": "Partial<ChangeDetailLabels>",
+            "required": false,
+            "description": "ChangeDetail prop (reaches every item). mod, add and del are the tag texts, short words of three or four letters; unset, a tag shows a pencil, a plus or a minus. change builds the accessible name of a row from kind, path, from and to; unset, an English sentence."
+          },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
             "default": "none",
@@ -10563,7 +10585,7 @@
             "type": "'mod' | 'add' | 'del'",
             "default": "mod",
             "required": false,
-            "description": "Kind of change; selects the tag text and tint.",
+            "description": "Kind of change; selects the tag mark (or its text, see labels of ChangeDetail) and tint.",
             "values": [
               "mod",
               "add",
@@ -10664,6 +10686,11 @@
             "default": false,
             "required": false,
             "description": "Disables all rows."
+          },
+          "labels": {
+            "type": "Partial<ChannelSliderLabels>",
+            "required": false,
+            "description": "Accessible names of the sliders and fields: lightness, chroma, hue, saturation and hex. A key left out keeps its English default."
           },
           "note": {
             "type": "ReactNode",
@@ -11517,11 +11544,14 @@
       "jobs": [
         "show-diff"
       ],
-      "intent": "Let a person review code the agent wrote as a unified diff with line numbers and Accept or Reject.",
+      "intent": "Let a person review code the agent wrote as a diff, in one column or side by side, with line numbers and Accept or Reject.",
       "keywords": [
         "patch",
         "changes",
         "unified diff",
+        "split diff",
+        "side by side",
+        "compare versions",
         "pull request",
         "code review",
         "changeset",
@@ -11539,7 +11569,9 @@
         }
       ],
       "guidance": [
-        "Inside a hunk put removed lines before added ones; removed lines carry the old number, others the new one."
+        "Inside a hunk put removed lines before added ones; removed lines carry the old number, others the new one.",
+        "Split suits comparing two versions on a wide page (720px or more): give unchanged lines an oldNumber too. Unified suits a chat, a side panel or a short patch.",
+        "In split, pass CodeDiffLine and CodeDiffComment directly or in fragments: a line inside your own component is not paired and spans both columns."
       ],
       "labelRequired": true,
       "flags": {
@@ -11570,7 +11602,7 @@
           "el": "span",
           "parent": "CodeDiffHunk",
           "required": false,
-          "description": "One unified diff line: number, sign and content."
+          "description": "One diff line: number, sign and content."
         },
         {
           "name": "CodeDiffToken",
@@ -11611,7 +11643,17 @@
           "labels": {
             "type": "CodeDiffLabels",
             "required": false,
-            "description": "CodeDiff prop. Localizable labels for Accept/Reject buttons and added/removed screen-reader prefixes."
+            "description": "CodeDiff prop. Localizable labels for Accept/Reject buttons, added/removed screen-reader prefixes and, in split, the column headings before and after. Without before and after no heading shows, and screen readers get \"Before\" and \"After\"."
+          },
+          "layout": {
+            "type": "'unified' | 'split'",
+            "default": "unified",
+            "required": false,
+            "description": "unified (default) = one column. split = the old text on the left and the new text on the right, with removed and added lines paired by position. Under 720px of its own width, and in the server render, split draws one column; the layout does not change while focus is inside the lines.",
+            "values": [
+              "unified",
+              "split"
+            ]
           },
           "onAccept": {
             "type": "(event: MouseEvent<HTMLButtonElement>) => void",
@@ -11667,9 +11709,8 @@
           },
           "wrap": {
             "type": "boolean",
-            "default": false,
             "required": false,
-            "description": "Wrap long lines anywhere instead of scrolling the diff sideways; the line number and sign stay on the first line. Default false."
+            "description": "Wrap long lines anywhere instead of scrolling the diff sideways; the line number and sign stay on the first line. Default: on while split shows two columns, else off. With wrap off in split, both columns scroll together and a long old line pushes the new text out of view."
           }
         },
         "CodeDiffComment": {
@@ -11755,6 +11796,11 @@
             "type": "number",
             "required": true,
             "description": "Line number (old for removed, new for added and context)."
+          },
+          "oldNumber": {
+            "type": "number",
+            "required": false,
+            "description": "The old line number of an unchanged line. The split layout shows it in the left column, which has no number without it.\nRemoved and added lines do not need it."
           },
           "onComment": {
             "type": "() => void",
@@ -12497,6 +12543,12 @@
             "required": true,
             "description": "CSS color of the whole tile (a hex or a token var); set as --tile-bg."
           },
+          "failLabel": {
+            "type": "string",
+            "default": "fails",
+            "required": false,
+            "description": "Hidden word after the ratio of a failing audit. Default \"fails\"."
+          },
           "name": {
             "type": "string",
             "required": true,
@@ -12506,6 +12558,12 @@
             "type": "string",
             "required": false,
             "description": "Text color on the tile; set as --tile-fg. Unset: white or black, whichever contrasts more with a hex color (white for any other CSS color)."
+          },
+          "passLabel": {
+            "type": "string",
+            "default": "passes",
+            "required": false,
+            "description": "Hidden word after the ratio of a passing audit. Default \"passes\"."
           },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -15726,7 +15784,7 @@
           "axes": {
             "type": "FontAxis[]",
             "required": true,
-            "description": "Variable axes of the font. label names the axis for assistive tech (\"Weight\", \"Optical size\")."
+            "description": "Variable axes of the font. label is the accessible name of the slider and the field, used as it is (\"Weight\", \"Optical size\")."
           },
           "cssFamily": {
             "type": "string",
@@ -15837,6 +15895,11 @@
       ],
       "exportProps": {
         "GradientEditor": {
+          "aria-label": {
+            "type": "string",
+            "required": false,
+            "description": "GradientEditorStrip prop. Accessible name of the group of stops; the editor passes labels.stops. Unset, the group has no name."
+          },
           "children": {
             "type": "ReactNode",
             "required": false,
@@ -16007,6 +16070,11 @@
           }
         },
         "GradientEditorStrip": {
+          "aria-label": {
+            "type": "string",
+            "required": false,
+            "description": "Accessible name of the group of stops; unset, the group has none (each handle is named by stopLabel)."
+          },
           "disabled": {
             "type": "boolean",
             "default": false,
@@ -16119,6 +16187,11 @@
       "parts": [],
       "exportProps": {
         "GridTracks": {
+          "aria-label": {
+            "type": "string",
+            "required": false,
+            "description": "Accessible name of the group when there is no heading, or instead of it."
+          },
           "autoLabel": {
             "type": "string",
             "required": true,
@@ -16157,7 +16230,7 @@
           "heading": {
             "type": "ReactNode",
             "required": false,
-            "description": "Optional heading above the list."
+            "description": "Optional heading above the list; it also names the group."
           },
           "onTracksChange": {
             "type": "(tracks: TrackList) => void",
@@ -17126,6 +17199,11 @@
               "hover",
               "swipe"
             ]
+          },
+          "rowActionsLabel": {
+            "type": "string",
+            "required": false,
+            "description": "List prop. Names the group of hover action buttons in each row. Unset, the buttons are no group; each keeps the name of its action."
           },
           "rowSize": {
             "type": "'xs' | 'sm' | 'md' | 'lg'",
@@ -19115,6 +19193,12 @@
       "parts": [],
       "exportProps": {
         "OtpInput": {
+          "aria-label": {
+            "type": "string",
+            "default": "Verification code",
+            "required": false,
+            "description": "Accessible name of the group of cells. Default \"Verification code\"."
+          },
           "autoFocus": {
             "type": "boolean",
             "default": false,
@@ -20136,7 +20220,7 @@
           "el": "div",
           "parent": "PolicyFindings",
           "required": false,
-          "description": "The counts of errors, warnings and passes as three chips."
+          "description": "The counts of errors, warnings and passes as three chips: the mark of the severity and the number, or the text of countLabel."
         },
         {
           "name": "PolicyFindingsList",
@@ -20159,7 +20243,7 @@
           "aria-label": {
             "type": "string",
             "required": false,
-            "description": "PolicyFindingsList prop. Accessible name of the findings list."
+            "description": "Accessible name of the findings list, or of the summary. A summary without one is no group."
           },
           "title": {
             "type": "string",
@@ -20168,10 +20252,25 @@
           }
         },
         "PolicyFindingsSummary": {
+          "aria-label": {
+            "type": "string",
+            "required": false,
+            "description": "Names the three counts as a group; unset, they are no group."
+          },
+          "countLabel": {
+            "type": "(severity: 'error' | 'warning' | 'pass', count: number) => string",
+            "required": false,
+            "description": "Visible text of a chip, count included (\"2 warnings\"). Unset, a chip shows the mark of its severity and the number."
+          },
           "counts": {
             "type": "{ errors: number; warnings: number; passes: number }",
             "required": true,
             "description": "Counts shown in the summary chips."
+          },
+          "labels": {
+            "type": "Partial<PolicyFindingsLabels>",
+            "required": false,
+            "description": "Hidden word before the number while countLabel is unset; a key left out keeps its English default (Error, Warning, Pass)."
           }
         },
         "PolicyFindingsList": {
@@ -20179,6 +20278,11 @@
             "type": "ReactNode",
             "required": false,
             "description": "PolicyFindingsItem rows: violations first, passes last."
+          },
+          "labels": {
+            "type": "Partial<PolicyFindingsLabels>",
+            "required": false,
+            "description": "Hidden severity word before each title; a key left out keeps its English default (Error, Warning, Pass)."
           },
           "size": {
             "type": "'xs' | 'sm' | 'md' | 'lg'",
@@ -20920,7 +21024,7 @@
           "labels": {
             "type": "PropertyStackLabels",
             "required": true,
-            "description": "All accessible names and text come from here. The library ships no English defaults. list names the row list (\"Fill layers\", \"Effects\"). The row action labels are a stem that the row name is appended to (\"Hide\" gives \"Hide Linear\"), or a builder (n => \"Hide \" + n). styles and add name the header buttons (\"Styles\", \"Add fill\"), and add is drawn only while it is set. mixedPaints is the mixed summary text, and replaceAll names its Replace all button. opacity is the aria-label of the paint opacity field, and mixed is its placeholder while the value is mixed. detailClose names the popover close button."
+            "description": "All accessible names and text come from here. Only controls that would have no name keep an English default: color (\"Linear color\"), styles, replaceAll, opacity and detailClose. color names the swatch of a paint row. list names the row list (\"Fill layers\", \"Effects\"). The row action labels are a stem that the row name is appended to (\"Hide\" gives \"Hide Linear\"), or a builder (n => \"Hide \" + n). styles and add name the header buttons (\"Styles\", \"Add fill\"), and add is drawn only while it is set. mixedPaints is the mixed summary text, and replaceAll names its Replace all button. opacity is the aria-label of the paint opacity field, and mixed is its placeholder while the value is mixed. detailClose names the popover close button."
           },
           "limits": {
             "type": "| {\n        opacity?:\n          | { min?: number | undefined; max?: number | undefined; step?: number | undefined }\n          | undefined;\n      }",
@@ -21294,6 +21398,11 @@
       ],
       "exportProps": {
         "ReadingOrder": {
+          "announce": {
+            "type": "(event: ReadingOrderAnnouncement) => string",
+            "required": false,
+            "description": "Builds the live message from an event: type (picked, moved, dropped or cancelled), title, position (1-based) and size. Unset, an English sentence. A function written for List fits here too."
+          },
           "aria-label": {
             "type": "string",
             "required": true,
@@ -21308,6 +21417,12 @@
             "type": "string[]",
             "required": false,
             "description": "Uncontrolled initial order. Defaults to the order of the children."
+          },
+          "instructions": {
+            "type": "string",
+            "default": "Press Space to pick up, arrow keys to move, Space to drop, Escape to cancel.",
+            "required": false,
+            "description": "Hidden instruction the rows are described by. Unset, it lists the keys in English."
           },
           "onReorder": {
             "type": "(event: ReadingOrderEvent) => void",
@@ -21469,6 +21584,12 @@
             "default": false,
             "required": false,
             "description": "Controlled collapsed state of the sized panel; keeps the other panel mounted without remounting."
+          },
+          "collapsedLabel": {
+            "type": "string",
+            "default": "Collapsed",
+            "required": false,
+            "description": "Value text of the handle while the sized panel is collapsed. Default \"Collapsed\"."
           },
           "collapsible": {
             "type": "boolean",
@@ -25441,6 +25562,11 @@
       "parts": [],
       "exportProps": {
         "TagInput": {
+          "addedLabel": {
+            "type": "(tags: string[]) => string",
+            "required": false,
+            "description": "Live message after tags are added, from the list of added tags."
+          },
           "allowDuplicates": {
             "type": "boolean",
             "default": false,
@@ -25518,6 +25644,17 @@
               "xl",
               "full"
             ]
+          },
+          "removedLabel": {
+            "type": "(tag: string) => string",
+            "required": false,
+            "description": "Live message after a tag is removed, from the tag."
+          },
+          "removeLabel": {
+            "type": "string",
+            "default": "Remove",
+            "required": false,
+            "description": "Accessible name of the remove button of a tag; the tag is appended. Default \"Remove\"."
           },
           "size": {
             "type": "'sm' | 'md' | 'lg'",
@@ -27176,6 +27313,11 @@
       "parts": [],
       "exportProps": {
         "TokenDiff": {
+          "changeLabel": {
+            "type": "(row: TokenDiffRow) => string",
+            "required": false,
+            "description": "Accessible name of a row, from the row. Unset, \"<name> changed from <from> to <to>\"."
+          },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full'",
             "default": "xs",
