@@ -221,8 +221,11 @@ function renderCategoryGenerated(): string {
       k === 'block' ? 'text-text-secondary' : `text-category-${k}-ink`,
     ),
     '',
-    ...keyRecord('categoryTextClass', (k) =>
-      k === 'block' ? 'text-text-secondary' : `text-category-${k}-text`,
+    '/** A tag without a face: clear, with the text step of the theme. A selected row sets --cs-outline-*, and there it is filled. */',
+    ...keyRecord('categoryClearClass', (k) =>
+      k === 'block'
+        ? 'bg-transparent text-text-secondary'
+        : `bg-[var(--cs-outline-category-${k}-fill,transparent)] text-[color:var(--cs-outline-category-${k}-text,var(--color-category-${k}-text))]`,
     ),
     '',
     ...keyRecord('categoryMarkClass', (k) =>
@@ -234,7 +237,9 @@ function renderCategoryGenerated(): string {
     ),
     '',
     ...keyRecord('categoryEdgeClass', (k) =>
-      k === 'block' ? 'inset-ring inset-ring-border' : `inset-ring inset-ring-category-${k}-edge`,
+      k === 'block'
+        ? 'inset-ring inset-ring-border'
+        : `inset-ring inset-ring-[color:var(--cs-outline-edge,var(--color-category-${k}-edge))]`,
     ),
     '',
     ...keyRecord('categoryOnSolidClass', (k) =>

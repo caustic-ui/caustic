@@ -81,6 +81,19 @@ const Feed = (props: Partial<TimelineProps>) => (
   </Timeline>
 );
 
+/** The nine category hues. */
+const CATEGORIES = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+
+const Plugins = () => (
+  <span className="flex flex-wrap gap-4">
+    {CATEGORIES.map((category) => (
+      <Badge key={category} variant="outline" tone="category" category={category}>
+        {`Plugin ${category}`}
+      </Badge>
+    ))}
+  </span>
+);
+
 export const fixture: Fixture = defineFixture({
   id: 'timeline',
   frame: (children) => <div className="w-800">{children}</div>,
@@ -101,7 +114,8 @@ export const fixture: Fixture = defineFixture({
       <Timeline aria-label="Project history">{checkpoints()}</Timeline>
     ),
     'revision-history-revisions': () => <Revisions />,
-    // The chosen row inverts, and the soft badge and the key cap inside it invert with it. The status badges are filled there.
+    // The chosen row inverts, and the soft badge and the key cap inside it invert with it. The status badges and
+    // the category badges are filled there.
     'version-badges': () => (
       <Timeline aria-label="Versions" selectionMode="single" defaultValue="v2">
         <TimelineItem
@@ -129,13 +143,17 @@ export const fixture: Fixture = defineFixture({
               <Badge variant="soft">Current</Badge>
             </span>
           }
-        />
+        >
+          <Plugins />
+        </TimelineItem>
         <TimelineItem
           itemId="v1"
           title="Release 1.0"
           detail="First release"
           time={<Badge variant="soft">Archived</Badge>}
-        />
+        >
+          <Plugins />
+        </TimelineItem>
       </Timeline>
     ),
     'list-activity-activity-feed': () => (

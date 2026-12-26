@@ -49,7 +49,8 @@ export const fixture: Fixture = defineFixture({
         </RadioGroup>
       </div>
     ),
-    // A row of your own with the selected class inverts, and the switches inside it invert with it.
+    // A row of your own with the selected class inverts, and the switches inside it invert with it. A status tone keeps its
+    // colour there and takes a line.
     'selected-row': () => (
       <div className="grid gap-4">
         {['selected', ''].map((state) => (
@@ -59,6 +60,11 @@ export const fixture: Fixture = defineFixture({
             <Switch aria-label={`Locked ${state}`} />
             <Switch defaultChecked disabled aria-label={`Inherited ${state}`} />
             <Switch disabled aria-label={`Shared ${state}`} />
+            {state
+              ? (['success', 'warning', 'danger', 'info'] as const).map((tone) => (
+                  <Switch key={tone} defaultChecked tone={tone} aria-label={`${tone} ${state}`} />
+                ))
+              : null}
           </div>
         ))}
       </div>
