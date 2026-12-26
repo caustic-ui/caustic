@@ -6,6 +6,7 @@ import {
   createContext,
   isValidElement,
   useContext,
+  useMemo,
   type ComponentProps,
   type CSSProperties,
   type ReactNode,
@@ -28,7 +29,21 @@ import {
 } from './policy-findings.variants.ts';
 import { cssVars } from '../../lib/css-vars.ts';
 
-const SizeContext = createContext<Exclude<Size, 'xl'>>('md');
+type Severity = 'error' | 'warning' | 'pass';
+
+/** The hidden word of each severity, for a screen reader; sighted readers see the colour and the mark. */
+export interface PolicyFindingsLabels {
+  error: string;
+  warning: string;
+  pass: string;
+}
+
+const DEFAULT_LABELS: PolicyFindingsLabels = { error: 'Error', warning: 'Warning', pass: 'Pass' };
+
+const ListContext = createContext<{ size: Exclude<Size, 'xl'>; labels: PolicyFindingsLabels }>({
+  size: 'md',
+  labels: DEFAULT_LABELS,
+});
 
 /** The bare column that holds the parts: the root is only layout, so a summary and a list can be placed in it together or each on its own. */
 export type PolicyFindingsProps = ComponentProps<'div'>;
@@ -36,11 +51,19 @@ export type PolicyFindingsProps = ComponentProps<'div'>;
 export interface PolicyFindingsSummaryProps extends Omit<ComponentProps<'div'>, 'children'> {
   /** Counts shown in the summary chips. */
   counts: { errors: number; warnings: number; passes: number };
+  /** Visible text of a chip, count included ("2 warnings"). Unset, a chip shows the mark of its severity and the number. */
+  countLabel?: (severity: 'error' | 'warning' | 'pass', count: number) => string;
+  /** Hidden word before the number while countLabel is unset; a key left out keeps its English default (Error, Warning, Pass). */
+  labels?: Partial<PolicyFindingsLabels>;
+  /** Names the three counts as a group; unset, they are no group. */
+  'aria-label'?: string;
 }
 
 export interface PolicyFindingsListProps extends ComponentProps<'ul'> {
   /** Type and block padding of the finding rows: xs, sm, md (default), lg. */
   size?: Exclude<Size, 'xl'> | undefined;
+  /** Hidden severity word before each title; a key left out keeps its English default (Error, Warning, Pass). */
+  labels?: Partial<PolicyFindingsLabels>;
   /** PolicyFindingsItem rows: violations first, passes last. */
   children?: ReactNode;
 }
@@ -56,11 +79,8 @@ export interface PolicyFindingsItemProps
   action?: ReactNode;
 }
 
-const SEVERITY = {
-  error: { word: 'Error', Glyph: X },
-  warning: { word: 'Warning', Glyph: TriangleAlert },
-  pass: { word: 'Pass', Glyph: Check },
-} as const;
+const GLYPH = { error: X, warning: TriangleAlert, pass: Check } as const;
+const TONE = { error: 'danger', warning: 'warning', pass: 'success' } as const;
 
 /** The result of the policy check, as a bare column. Put a PolicyFindingsSummary and a PolicyFindingsList inside, or use either one alone. */
 export function PolicyFindings({ className, ...props }: PolicyFindingsProps): JSX.Element {
@@ -73,30 +93,39 @@ export function PolicyFindings({ className, ...props }: PolicyFindingsProps): JS
   );
 }
 
-/** The counts of errors, warnings and passes as three chips. */
+/** The counts of errors, warnings and passes as three chips: the mark of the severity and the number, or the text of countLabel. */
 export function PolicyFindingsSummary({
   counts,
+  countLabel,
+  labels,
   className,
   ...props
 }: PolicyFindingsSummaryProps): JSX.Element {
-  const { errors, warnings, passes } = counts;
+  const words = { ...DEFAULT_LABELS, ...labels };
+  const named = props['aria-label'] !== undefined || props['aria-labelledby'] !== undefined;
+  const chip = (severity: Severity, count: number) => {
+    const Glyph = GLYPH[severity];
+    return countLabel ? (
+      <Chip tone={TONE[severity]} size="sm">
+        {countLabel(severity, count)}
+      </Chip>
+    ) : (
+      <Chip tone={TONE[severity]} size="sm" icon={<Glyph />}>
+        <span className="sr-only">{words[severity]}: </span>
+        {count}
+      </Chip>
+    );
+  };
   return (
     <div
       data-slot="policy-findings-summary"
-      role="group"
-      aria-label="Summary"
+      role={named ? 'group' : undefined}
       className={cn(policyFindingsSummaryVariants(), className)}
       {...props}
     >
-      <Chip tone="danger" size="sm">
-        {errors} {errors === 1 ? 'error' : 'errors'}
-      </Chip>
-      <Chip tone="warning" size="sm">
-        {warnings} {warnings === 1 ? 'warning' : 'warnings'}
-      </Chip>
-      <Chip tone="success" size="sm">
-        {passes} pass
-      </Chip>
+      {chip('error', counts.errors)}
+      {chip('warning', counts.warnings)}
+      {chip('pass', counts.passes)}
     </div>
   );
 }
@@ -104,12 +133,17 @@ export function PolicyFindingsSummary({
 /** The findings, one PolicyFindingsItem per row. Size steps every row; the rows enter with a stagger by their index. */
 export function PolicyFindingsList({
   size = 'md',
+  labels,
   className,
   children,
   ...props
 }: PolicyFindingsListProps): JSX.Element {
+  const context = useMemo(
+    () => ({ size, labels: { ...DEFAULT_LABELS, ...labels } }),
+    [size, labels],
+  );
   return (
-    <SizeContext.Provider value={size}>
+    <ListContext.Provider value={context}>
       <ul
         data-slot="policy-findings-list"
         role="list"
@@ -124,7 +158,7 @@ export function PolicyFindingsList({
             : child,
         )}
       </ul>
-    </SizeContext.Provider>
+    </ListContext.Provider>
   );
 }
 
@@ -137,8 +171,8 @@ export function PolicyFindingsItem({
   className,
   ...props
 }: PolicyFindingsItemProps): JSX.Element {
-  const { word, Glyph } = SEVERITY[severity ?? 'error'];
-  const size = useContext(SizeContext);
+  const Glyph = GLYPH[severity ?? 'error'];
+  const { size, labels } = useContext(ListContext);
   return (
     <li
       data-slot="policy-findings-finding"
@@ -151,7 +185,7 @@ export function PolicyFindingsItem({
         className={policyFindingsSeverityVariants({ severity })}
       >
         <Glyph aria-hidden />
-        <span className="sr-only">{word}</span>
+        <span className="sr-only">{labels[severity ?? 'error']}</span>
       </span>
       <div data-slot="policy-findings-body" className={policyFindingsBodyVariants()}>
         <b data-slot="policy-findings-title" className={policyFindingsTitleVariants({ size })}>
